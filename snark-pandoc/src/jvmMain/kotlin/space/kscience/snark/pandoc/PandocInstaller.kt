@@ -93,15 +93,20 @@ internal object PandocInstaller {
         val installPath = unPack(archivePath, targetPath, os) ?: error("Could not unzip file")
 
 
+        // the property is written with a leading slash; resolving it as is would point at the file system root
         val pandocExecutablePath = installPath.resolve(
-            properties.getProperty("path.to.pandoc." + os.propertySuffix).replace(
-                "{version}",
-                githubResponse.tagName
-            )
+            properties.getProperty("path.to.pandoc." + os.propertySuffix)
+                .replace("{version}", githubResponse.tagName)
+                .trimStart('/')
         )
 
-        if (os == OSType.LINUX_AMD || os == OSType.LINUX_ARM) {
-            Files.setPosixFilePermissions(pandocExecutablePath, setOf(PosixFilePermission.GROUP_EXECUTE))
+        if (os != OSType.WINDOWS) {
+            val permissions = Files.getPosixFilePermissions(pandocExecutablePath) + setOf(
+                PosixFilePermission.OWNER_EXECUTE,
+                PosixFilePermission.GROUP_EXECUTE,
+                PosixFilePermission.OTHERS_EXECUTE,
+            )
+            Files.setPosixFilePermissions(pandocExecutablePath, permissions)
         }
 
         return pandocExecutablePath

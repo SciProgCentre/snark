@@ -37,3 +37,5 @@ output to files, for example for `getVersion()` or `getOutputFormats()`.
 
 If `pandoc` is not available on the system, the latest release is downloaded from GitHub to `./pandoc` on first use.
 Set `pandocExecutablePath` to change the location. Windows, macOS and Linux (x86-64 and ARM) are supported.
+`Pandoc.isAvailable()` tells whether Pandoc can be run without downloading it; the module tests use it to skip
+themselves when Pandoc is absent.

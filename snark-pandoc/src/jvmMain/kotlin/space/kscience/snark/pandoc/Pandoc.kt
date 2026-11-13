@@ -11,16 +11,42 @@ import kotlin.io.path.Path
 public object Pandoc {
     private val logger: Logger = LoggerFactory.getLogger(Pandoc::class.java)
 
-    private fun getOrInstallPandoc(pandocExecutablePath: Path): String = try {
+    private fun isOnPath(): Boolean = try {
         ProcessBuilder("pandoc", "--version").start().waitFor()
-        "pandoc"
+        true
     } catch (ex: IOException) {
-        if (Files.exists(pandocExecutablePath)) {
-            pandocExecutablePath.toAbsolutePath().toString()
-        } else {
-            logger.info("Pandoc not found in the system. Installing it from GitHub")
-            PandocInstaller.installPandoc(pandocExecutablePath).toAbsolutePath().toString()
+        false
+    }
+
+    /**
+     * Finds an installed executable: [pandocExecutablePath] itself or a `pandoc`/`pandoc.exe` file inside it
+     * when it is the installation directory.
+     */
+    private fun findInstalled(pandocExecutablePath: Path): Path? = when {
+        Files.isRegularFile(pandocExecutablePath) -> pandocExecutablePath
+        Files.isDirectory(pandocExecutablePath) -> Files.walk(pandocExecutablePath, 3).use { files ->
+            files.filter { Files.isRegularFile(it) && it.fileName.toString().removeSuffix(".exe") == "pandoc" }
+                .findFirst().orElse(null)
         }
+
+        else -> null
+    }
+
+    /**
+     * Checks whether Pandoc can be run without downloading it: it is on the `PATH` or installed
+     * at [pandocExecutablePath].
+     */
+    public fun isAvailable(pandocExecutablePath: Path = Path("./pandoc").toAbsolutePath()): Boolean =
+        isOnPath() || findInstalled(pandocExecutablePath) != null
+
+    private fun getOrInstallPandoc(pandocExecutablePath: Path): String = if (isOnPath()) {
+        "pandoc"
+    } else {
+        val installed = findInstalled(pandocExecutablePath) ?: run {
+            logger.info("Pandoc not found in the system. Installing it from GitHub")
+            PandocInstaller.installPandoc(pandocExecutablePath)
+        }
+        installed.toAbsolutePath().toString()
     }
 
     /**

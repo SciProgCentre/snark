@@ -4,6 +4,7 @@
 
 ### Added
 
+- `snark-pandoc`: `Pandoc.isAvailable()` tells whether Pandoc can be run without downloading it.
 - `snark-documents`: named labels `${label("counter", "key")}` and `${section(level, "key")}`, and cross-references
   `${ref("key")}` that also resolve forward references (filled in after the document is rendered).
 - `snark-documents`: `stylesheets` and `scripts` descriptor fields, and
@@ -22,6 +23,9 @@
 
 ### Fixed
 
+- `snark-pandoc`: the downloaded executable was resolved against the file system root (`/pandoc-<version>/…`)
+  instead of the installation directory, an existing installation directory was mistaken for the executable, and
+  the Unix executable bit was set incorrectly. Pandoc tests are tagged `external` and skipped when Pandoc is absent.
 - `MarkdownReader` did not register its Markdown extensions, so math, tables and `snark:` links were not parsed.
 - `MarkdownReader` used the link text as the link destination, so every Markdown link pointed to its own text.
 - `MarkdownReader` did not rewrite `${resolveRef(...)}` in image destinations.

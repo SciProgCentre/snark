@@ -1,5 +1,8 @@
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assumptions.assumeTrue
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import space.kscience.snark.pandoc.Pandoc
 import java.nio.file.Files
@@ -11,7 +14,15 @@ import kotlin.io.path.writeBytes
 import kotlin.test.assertContains
 import kotlin.test.assertFails
 
+/** Needs Pandoc on the `PATH` or in `./pandoc`; skipped otherwise, so the build never downloads it. */
+@Tag("external")
 class PandocTest {
+
+    @BeforeEach
+    fun requirePandoc() {
+        assumeTrue(Pandoc.isAvailable(), "Pandoc is not installed: put it on the PATH or into ./pandoc")
+    }
+
     @Test
     fun when_gotPandocAndCorrectArgs_doConverting() {
 

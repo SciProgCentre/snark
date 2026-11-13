@@ -5,3 +5,6 @@ build/
 logs/
 
 !gradle/wrapper/gradle-wrapper.jar
+
+# Pandoc downloaded by snark-pandoc on first use
+snark-pandoc/pandoc/
