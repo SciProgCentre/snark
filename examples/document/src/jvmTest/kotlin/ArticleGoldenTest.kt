@@ -15,6 +15,15 @@ import kotlin.io.path.Path
 import kotlin.io.path.exists
 import kotlin.io.path.readText
 import kotlin.io.path.writeText
+import kotlinx.coroutines.runBlocking
+import space.kscience.dataforge.data.await
+import space.kscience.dataforge.data.get
+import space.kscience.dataforge.meta.Meta
+import space.kscience.dataforge.names.asName
+import space.kscience.snark.html.document.DocumentDescriptor
+import space.kscience.snark.html.document.ExportPageContext
+import space.kscience.snark.html.document.ResolvedDocument
+import space.kscience.snark.html.document.renderDocument
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -47,8 +56,19 @@ class ArticleGoldenTest {
         return body(directory.resolve("article.html").readText())
     }
 
+    /** The article rendered for an export directory: the third topology. */
+    private fun exportedArticle(): ResolvedDocument {
+        val context = Context { plugin(SnarkHtml) }
+        val data = context.request(SnarkHtml).parseDirectory(Path("data"))
+        val name = "article".asName()
+        return runBlocking {
+            val descriptor = DocumentDescriptor.read(data["article.document"]!!.await() as Meta)
+            ExportPageContext(context, name).renderDocument(data, name, descriptor)
+        }
+    }
+
     @Test
-    fun articleMatchesGoldenInBothTopologies(@TempDir directory: Path) = testApplication {
+    fun articleMatchesGoldenInAllTopologies(@TempDir directory: Path) = testApplication {
         val static = staticArticle(directory)
 
         // one line per block keeps the golden file diffs readable; whitespace is collapsed again on comparison
@@ -59,10 +79,15 @@ class ArticleGoldenTest {
         application { renderAllDocuments() }
         val served = body(client.get("/article").bodyAsText())
 
-        // the same references in the static site and on the server; every target exists, except the sections of
-        // the chapters that are not part of the example (only Section 4 of the paper is included)
+        // the same references in the static site, on the server and in the export; every target exists, except the
+        // sections of the chapters that are not part of the example (only Section 4 of the paper is included)
         val references = references(static)
         assertEquals(references, references(served))
+        val exported = exportedArticle()
+        assertEquals(references, references(exported.bodyHtml))
+        // in the export the files of the article are linked relative to the article file
+        assertTrue("src=\"figures/content-tree.png\"" in exported.bodyHtml)
+        assertEquals(setOf("ref.unknown"), exported.diagnostics.map { it.code }.toSet())
         assertEquals(
             setOf("sec-architecture", "sec-dataforge", "sec-failures", "sec-mapping", "sec-topologies"),
             references.filterNot { it.second }.map { it.first }.toSet(),

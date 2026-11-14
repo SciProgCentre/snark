@@ -198,7 +198,8 @@ public class FtlDocumentProcessor(
             put("documentRef", TemplateMethodModelEx { args: List<Any?> ->
                 page.resolveRef(document.route.toWebPath() + "/" + (args.stringArg(0) ?: ""))
             })
-            put("homeRef", page.homeRef)
+            // resolved when used: a document that does not link to the site root should not ask for its address
+            put("homeRef", TemplateScalarModel { page.homeRef })
             put("resolveRef", TemplateMethodModelEx { args: List<Any?> -> page.resolveRef(args.stringArg(0) ?: "") })
             put("resolvePageRef", TemplateMethodModelEx { args: List<Any?> ->
                 page.resolvePageRef((args.stringArg(0) ?: "").parseAsName())

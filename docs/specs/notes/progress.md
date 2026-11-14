@@ -528,3 +528,39 @@ one online build on each machine until the JS target question is decided.
     for `snark-documents`: its description exists only in the committed README, not in a build script). One
     `./gradlew generateReadme` run and a review of the diff would bring them up to date.
 - Questions: none
+
+## R0-04 T6 — 2026-11-14
+
+- Status: done
+- Changed: `snark-documents/src/jvmMain/kotlin/ExportPageContext.kt` (new: `ExportPageContext`,
+  `ExportPageContext.renderDocument`); `snark-documents/src/jvmMain/kotlin/FtlDocumentProcessor.kt` (`homeRef` is
+  resolved when used); `snark-documents/src/jvmTest/kotlin/ExportPageContextTest.kt` (new);
+  `examples/document/src/jvmTest/kotlin/ArticleGoldenTest.kt` (third topology); `CHANGELOG.md`
+- Tests: `ExportPageContextTest` — links to files of the document and to the document itself are relative; links
+  to other pages and site files are absolute with `site.baseUrl` and give `#` with one diagnostic without it; a
+  document rendered for export has relative image addresses. `ArticleGoldenTest.articleMatchesGoldenInAllTopologies`
+  compares the set "reference key → target exists" of the static site, the Ktor server and the export.
+  `./gradlew :snark-documents:jvmTest`, `:examples:document:jvmTest`: passed. `./gradlew check --offline`: passed;
+  the golden file is unchanged.
+- Deviations from the spec:
+  - Constructor: `ExportPageContext(context, pageRoute, pageMeta, fileName)`. The "base path" of the sketch is the
+    document route: a file under `<route>/` becomes a path relative to the document file. The file name defaults
+    to `<last token of the route>.html`.
+  - An unresolvable link is rendered as `#`. Besides `link.external.page` of the spec there is
+    `link.external.file` for a site file outside the document directory. Both are warnings without a location (the
+    context does not know the fragment) and are reported once per target.
+  - `ExportPageContext.renderDocument(data, dataName, descriptor, options)` is added: it renders without a site
+    and appends the link diagnostics to the result. This closes the finding of T3 ("`renderDocument` needs a page
+    of a site").
+  - `FtlDocumentProcessor` resolved `homeRef` for every document in advance; it is now resolved when a template
+    uses it, otherwise every export would report a link to the site root.
+- Findings outside the task scope:
+  - DataForge fails to read a file shorter than 3 bytes ("Source doesn't contain required number of bytes (3)"
+    while it looks for a front matter marker), so a directory with such a file cannot be parsed.
+  - `${documentRef(...)}` in a Markdown image `![..](..)` is not resolved (only `resolveRef`, `resolvePageRef`,
+    `homeRef`, `pageMeta.get` are rewritten in link destinations); the article uses raw HTML blocks instead.
+  - Inline raw HTML that contains a `${...}` expression is escaped as text by the Markdown reader; a block of raw
+    HTML works.
+  - The export context has no location for link diagnostics; passing the current fragment to the page context
+    would need a change of `PageContext`.
+- Questions: none
