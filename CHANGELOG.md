@@ -15,6 +15,8 @@
 
 ### Changed
 
+- `snark-html`: a front matter block or a YAML/JSON file that can't be parsed fails with `DataParseException`, which
+  names the data item and the file and keeps the parser message.
 - `snark-documents`: binary files in subdirectories of a document are served under their relative path
   (`figures/plot.png` at `<route>/figures/plot.png`) instead of the file name only.
 - `snark-html`: postprocessing escapes text before processing, so a text processor may return HTML. Text inside
@@ -45,4 +47,4 @@
 
 ### Known issues
 
-- Front matter values with `:` must be quoted (the YAML parser rejects them otherwise).
+- Front matter values with `: ` must be quoted: an unquoted `title: a: b` is read as a nested node, not as text.

@@ -31,6 +31,9 @@ order: 1
 # Hello
 ```
 
+Quote values that contain `: ` (`title: "SNARK: a tool"`): an unquoted value is read as a nested node, not as
+text. If a front matter block or a YAML file can't be parsed, the error (`DataParseException`) names the file.
+
 Metadata fields used by SNARK:
 
 | Field          | Meaning                                                                     |

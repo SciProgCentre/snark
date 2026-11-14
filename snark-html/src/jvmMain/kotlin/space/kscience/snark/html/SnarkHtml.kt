@@ -27,8 +27,11 @@ import space.kscience.dataforge.provider.dfType
 import space.kscience.dataforge.workspace.*
 import space.kscience.snark.*
 import java.net.URLConnection
+import java.nio.file.Files
 import java.nio.file.Path
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.io.path.extension
+import kotlin.io.path.isRegularFile
 import kotlin.reflect.typeOf
 
 context(snark: SnarkHtml)
@@ -143,14 +146,22 @@ public class SnarkHtml : WorkspacePlugin() {
                 val preprocessor = meta[TextProcessor.TEXT_PREPROCESSOR_KEY]?.let {
                     snark.preprocessor(it)
                 }
-                //parse without preprocessing if no preprocessor is defined
-                if (preprocessor == null) {
-                    parser.readFrom(data)
-                } else {
-                    //if preprocessor is defined, read data as string and process it
-                    //TODO provide encoding
-                    val string = data.toByteArray().decodeToString()
-                    parser.readFrom(preprocessor.process(string))
+                try {
+                    //parse without preprocessing if no preprocessor is defined
+                    if (preprocessor == null) {
+                        parser.readFrom(data)
+                    } else {
+                        //if preprocessor is defined, read data as string and process it
+                        //TODO provide encoding
+                        val string = data.toByteArray().decodeToString()
+                        parser.readFrom(preprocessor.process(string))
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // name the data item and its file: parser messages do not tell where the text comes from
+                    val source = meta[FileDataTree.FILE_PATH_KEY].string?.let { " (file '$it')" } ?: ""
+                    throw DataParseException("Can't parse data '$name'$source: ${e.messageChain()}", e)
                 }
             }
         }
@@ -237,8 +248,28 @@ public fun SnarkHtml.parseDirectory(
 ): DataTree<Any>{
     val rawDataTree = io.readDirectory(path, monitor = observe, includeExtensions = true)
 
-    return parseDataTree(rawDataTree)
+    return try {
+        parseDataTree(rawDataTree)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        // DataForge reads front matter while the tree is built and does not tell which file is broken: find it
+        val (file, cause) = Files.walk(path).use { files ->
+            files.filter { it.isRegularFile() }.sorted().toList()
+        }.firstNotNullOfOrNull { file ->
+            runCatching { io.readEnvelopeFile(file, true) }.exceptionOrNull()?.let { file to it }
+        } ?: throw e
+        throw DataParseException("Can't read metadata of file '$file': ${cause.messageChain()}", cause)
+    }
 }
+
+/**
+ * A data item or a file can't be parsed. The message names the item or the file and keeps the parser message.
+ */
+public class DataParseException(message: String, cause: Throwable) : RuntimeException(message, cause)
+
+private fun Throwable.messageChain(): String =
+    generateSequence(this) { it.cause }.mapNotNull { it.message }.distinct().joinToString(": ")
 
 ///**
 // * Read directory

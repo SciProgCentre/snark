@@ -180,3 +180,32 @@ Task reports for the R0 specifications, newest last. Template: `KICKOFF.md`, sec
   - Will the missing chapters of the article (Sections 3 and 5, with figures 4–6 and listings 1–10) be added to
     `examples/document/data/article`? If yes, the golden file and the expected numbers are updated then; if no, the
     five dangling references should be removed from the text, and R0-01 T6 and `00-architecture.md` corrected.
+
+## R0-01 T7 — 2026-11-14
+
+- Status: done, with a deviation in the acceptance example
+- Changed: `snark-html/src/jvmMain/kotlin/space/kscience/snark/html/SnarkHtml.kt` (`parseAction` and
+  `parseDirectory` wrap parser failures in the new public `DataParseException`);
+  `snark-html/src/jvmTest/kotlin/YamlErrorTest.kt` (new); `snark-html/docs/data.md` (quoting note, error note);
+  `CHANGELOG.md` (Changed, Known issues wording)
+- Tests: `YamlErrorTest` — a broken front matter block makes `parseDirectory` fail with a message that contains the
+  file name and the YAML parser message; a broken `document.yaml` fails the same way when its data is awaited.
+  `./gradlew :snark-html:jvmTest`: passed. `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - The acceptance example `title: a: b` does not raise an error at all. The YAML parser of DataForge 0.12 (yamlkt)
+    reads it as a nested node `title { a = "b" }`, so the title is silently lost. The tests use really invalid YAML
+    (`title: [a, b`). The spec and the old Known issues line ("the YAML parser rejects them") were wrong about
+    the failure mode; the CHANGELOG line and `data.md` now describe the actual behaviour.
+  - Front matter is parsed inside DataForge (`FileDataTree`) while the tree is built, not in `parseAction`, and its
+    exception carries no file name. `parseDirectory` therefore catches the failure and re-reads the files one by one
+    with `IOPlugin.readEnvelopeFile` to find the broken one. This happens on the failure path only.
+  - A new public exception type `DataParseException` is added (the spec only asks for the message).
+- Findings outside the task scope:
+  - A silent wrong value is worse than an error: `title: SNARK: lazy trees` in `document.yaml` gives a document
+    without a title. A check "scalar expected, node found" for known descriptor fields belongs to R0-02 (manifest
+    validation) or R0-07.
+  - With `observe = true` a file that becomes broken after the start fails inside the DataForge watcher and is not
+    wrapped; relevant for `snark preview` (R0-10).
+  - `parseDataTree` and `buildDataTree` called directly (not through `parseDirectory`) still report front matter
+    errors without the file name.
+- Questions: none
