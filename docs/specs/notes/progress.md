@@ -100,3 +100,26 @@ Task reports for the R0 specifications, newest last. Template: `KICKOFF.md`, sec
     tests outside `snark-html` must go through `staticSite` and read files (as `DocumentBuilderTest` does).
   - Test runs print "SLF4J: No SLF4J providers were found"; `snark-html` has no logging backend in `jvmTest`.
 - Questions: none
+
+## R0-01 T4 — 2026-11-14
+
+- Status: done
+- Changed: `snark-documents/src/jvmTest/kotlin/FtlDocumentProcessorTest.kt` (new)
+- Tests: `FtlDocumentProcessorTest`, four tests covering the six items of the task: labels with and without a key
+  (values 1, 2, 3, `id` equals the key); independent section level counters; forward `ref` filled by
+  `resolveReferences` and the current `??` for an unknown key (items 3 and 4 in one test); `documentMeta.get('key')`
+  and the counter start value from `documentMeta` `counter[figure]` (items 5 and 6 in one test).
+  `./gradlew :snark-documents:jvmTest`: passed. `./gradlew check --offline`: passed.
+- Deviations from the spec: six items are covered by four tests to avoid repeating the setup (AGENTS.md: minimal
+  number of tests). No CHANGELOG entry: the task adds tests only.
+- Findings outside the task scope:
+  - The level 2 section counter is not reset by a new level 1 section (`1, 1, 2, 2, 3`); the test fixes it as the
+    current behaviour (counters run continuously through the document).
+  - A label without a key gets the id `snark_counter_<counter>_<n>`, which does not match the logical name pattern
+    `[a-z][a-z0-9-]*` of `00-architecture.md`; relevant for `LabelIndex` in R0-04.
+  - The generated id of a section without a key is built from the already incremented upper level counter
+    (`${section(1)} ${section(2)}` gives the id `2_1` for the second one), so it can collide or mislead. Not covered
+    by a test.
+  - A FreeMarker error (for example a call of an unknown function) is logged and the output is cut at that point;
+    there is no exception (becomes `template.error` in R0-04 T1).
+- Questions: none
