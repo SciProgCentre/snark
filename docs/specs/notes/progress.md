@@ -209,3 +209,25 @@ Task reports for the R0 specifications, newest last. Template: `KICKOFF.md`, sec
   - `parseDataTree` and `buildDataTree` called directly (not through `parseDirectory`) still report front matter
     errors without the file name.
 - Questions: none
+
+## R0-01 T8 — 2026-11-14
+
+- Status: partial — version done, CI file not added (decision D7 is open)
+- Changed: `build.gradle.kts` (version `0.3.0-dev-4`)
+- Tests: none added. `./gradlew check --offline`: passed (16 tests in 4 modules and the example run, 5 Pandoc tests
+  skipped as `external`).
+- Deviations from the spec: no CI file. The only remote is `git.sciprog.center/SPC/snark` (self-hosted, not
+  GitHub), and the repository has no CI configuration to follow. Which CI the server runs (and whether runners with
+  JDK 23 exist) is not visible from the repository, so the file was not guessed; the D7 default "`./gradlew check`
+  locally only" applies until the owner decides.
+- Findings outside the task scope:
+  - Generated `README.md` files still show `0.3.0-dev-3` (and `snark-documents/README.md` the old `markup` row)
+    until the readme generation task is run.
+  - The POM URL in `build.gradle.kts` points to `github.com/SciProgCentre/snark`; if that mirror is used for CI,
+    `.github/workflows/check.yml` from the spec is the right file.
+  - Acceptance of the whole R0-01 "30 starts of the example, all documents present": covered by `AllDocumentsTest`
+    (20 synthetic documents, 30 starts in the test host); the example itself is started once per build by
+    `ArticleGoldenTest`. It was not started 30 times by hand.
+- Questions:
+  - D7: which CI should run `./gradlew check` — Gitea/Forgejo Actions on `git.sciprog.center`, the GitHub mirror, or
+    none for now?
