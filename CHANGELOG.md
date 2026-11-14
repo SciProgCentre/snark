@@ -14,7 +14,9 @@
   `SnarkHtml.readPackage(directory)` returns a `ResearchPackage`: both descriptors, the parsed content, the files
   and the version hash.
 - `snark-package`: `JournalProfile` with the built-in `JournalProfile.DEFAULT`, read from `defaults.yaml` in the
-  module resources: counters start from 1 and show the number alone.
+  module resources: a counter shows the number alone; a profile sets only its prefix and format. `JournalProfile.read(directory)` reads
+  `profile.yaml` over these defaults; `ResearchPackage.effectiveMeta(profile)` resolves a value through the layers
+  item, branch, package, profile, defaults.
 - `snark-documents`: `ExportPageContext` resolves links for a document exported to a single directory (files of
   the document relative to the document file, other pages through `site.baseUrl`), and
   `ExportPageContext.renderDocument(data, …)` renders a document without a site.
@@ -38,7 +40,7 @@
 ### Changed
 
 - `examples/document`: the article manifest has package fields (`id`, `version`, `license`, `language`,
-  `contributors`, `declarations`) and the article directory has a `.gitattributes` that keeps LF line endings; the
+  `contributors`) and the article directory has a `.gitattributes` that keeps LF line endings; the
   page is unchanged.
 - `snark-documents`: labels carry `data-snark-counter` and `data-snark-number` attributes, references carry
   `data-snark-counter`. For a section `data-snark-number` (and `Label.number`) is composite (`2.1`); the visible

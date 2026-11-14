@@ -3,6 +3,9 @@ package space.kscience.snark.pkg
 import kotlinx.io.Buffer
 import kotlinx.io.writeString
 import space.kscience.dataforge.io.yaml.YamlMetaFormat
+import space.kscience.dataforge.data.branch
+import space.kscience.dataforge.data.get
+import space.kscience.dataforge.data.meta
 import space.kscience.dataforge.meta.Laminate
 import space.kscience.dataforge.meta.Meta
 import space.kscience.dataforge.meta.get
@@ -13,17 +16,19 @@ import space.kscience.dataforge.names.Name
 import space.kscience.dataforge.names.NameToken
 import space.kscience.dataforge.names.asName
 import space.kscience.dataforge.names.parseAsName
+import space.kscience.dataforge.names.cutLast
+import space.kscience.dataforge.names.isEmpty
 import java.nio.file.Path
 import kotlin.io.path.exists
+import kotlin.io.path.readText
 
 /**
  * How a counter is shown.
  *
- * @param start number of the first item
  * @param prefix word before the number in a caption (`Figure`), by language; null if the number stands alone
  * @param format pattern of the number, `{n}` is replaced by the number: `({n})` gives `(3)`
  */
-public class CounterRule(public val start: Int, public val prefix: LocalizedText?, public val format: String) {
+public class CounterRule(public val prefix: LocalizedText?, public val format: String) {
     /** The number [n] in the [format] of the counter. */
     public fun format(n: Int): String = format.replace("{n}", n.toString())
 }
@@ -59,7 +64,6 @@ public class JournalProfile(
         val numbering = meta["numbering"]
         val rule = Laminate(numbering?.get("counters")?.get(NameToken(counter).asName()), numbering?.get("default"))
         return CounterRule(
-            start = rule["start"].int ?: 1,
             prefix = rule["prefix"].localizedText(),
             format = rule["format"].string ?: "{n}",
         )
@@ -82,5 +86,52 @@ public class JournalProfile(
 
         /** The built-in profile used when a package names no profile: the behaviour of the engine without a journal. */
         public val DEFAULT: JournalProfile by lazy { JournalProfile(null, defaults) }
+
+        /** Name of the profile manifest in a profile directory. */
+        public const val MANIFEST_FILE: String = "profile.yaml"
+
+        /**
+         * Reads the profile in the directory [root]. Its manifest is laminated over the SNARK defaults.
+         *
+         * @throws ProfileReadException if the directory has no `profile.yaml`, the file is not valid YAML, or the
+         * required fields `id` and `version` are absent or have a wrong type; the message names the field
+         */
+        public fun read(root: Path): JournalProfile {
+            val file = root.resolve(MANIFEST_FILE)
+            if (!file.exists()) throw ProfileReadException("No profile manifest '$file'.")
+            val manifest = try {
+                readYaml(file.readText())
+            } catch (e: Exception) {
+                throw ProfileReadException("Profile manifest '$file' can't be parsed: ${e.message}", e)
+            }
+            fun broken(field: String, expected: String): Nothing =
+                throw ProfileReadException("Profile manifest '$file': field `$field` must be $expected.")
+            if (manifest["id"].string.isNullOrBlank()) broken("id", "a non-empty string")
+            if (manifest["version"].string?.toIntOrNull() == null) broken("version", "an integer")
+            return JournalProfile(root, Laminate(manifest, defaults))
+        }
     }
+}
+
+/**
+ * A directory is not a readable journal profile. The message names the file and the field.
+ */
+public class ProfileReadException(message: String, cause: Throwable? = null) : RuntimeException(message, cause)
+
+/**
+ * Metadata of the package laminated over the profile: package manifest, then [profile], then SNARK defaults.
+ * The first value found for a full path wins.
+ */
+public fun ResearchPackage.effectiveMeta(profile: JournalProfile): Laminate =
+    Laminate(descriptor.meta, profile.meta)
+
+/**
+ * Metadata of the data item [name] of the package: the item itself (front matter), then the branches that
+ * contain it from the nearest one (`@meta.yaml`), then the package manifest, the [profile] and SNARK defaults.
+ */
+public fun ResearchPackage.effectiveMeta(profile: JournalProfile, name: Name): Laminate {
+    val branches = generateSequence(name.cutLast()) { if (it.isEmpty()) null else it.cutLast() }
+        .filterNot { it.isEmpty() }
+        .mapNotNull { content.branch(it)?.meta }
+    return Laminate(listOfNotNull(content[name]?.meta) + branches + descriptor.meta + profile.meta)
 }

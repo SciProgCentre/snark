@@ -147,6 +147,39 @@ pkg.files           // files of the version
 `readPackage` fails with `PackageReadException` if the directory has no `document` manifest or the manifest has
 no `id`.
 
+## Journal profile
+
+A journal profile is a directory with a `profile.yaml`: required fields, numbering rules, citation style, theme and
+check settings of one journal. It is always passed as a parameter; there is no current profile.
+
+```yaml
+# profile.yaml
+id: my-journal          # required
+version: 1              # required
+required: [title.en, license]
+numbering:
+  counters:
+    figure: { prefix: { ru: "Рисунок", en: "Figure" } }
+    equation: { format: "({n})" }
+checks:
+  "cite.doi.exists": { severity: warning }
+```
+
+```kotlin
+val profile = JournalProfile.read(profileDirectory)   // or JournalProfile.DEFAULT
+profile.requiredPaths                 // title.en, license
+profile.counter("figure").prefix      // localized prefix
+profile.checkConfig("cite.doi.exists")
+profile.resource("theme/article.css") // a file of the profile or null
+
+pkg.effectiveMeta(profile)                                // package over profile over SNARK defaults
+pkg.effectiveMeta(profile, "text.body".parseAsName())     // item, then its branches, then the layers above
+```
+
+A value is taken from the first layer that has it: data item (front matter), branch (`@meta.yaml`), package
+manifest, profile, SNARK defaults. `JournalProfile.read` fails with `ProfileReadException` naming the file and the
+field if `profile.yaml` is missing or has no `id` or integer `version`.
+
 ## Version hash
 
 A package version is identified by the hash of its files:

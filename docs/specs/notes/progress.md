@@ -642,3 +642,45 @@ one online build on each machine until the JS target question is decided.
     profile may change `start` or only `prefix` and `format`.
   - Section numbering (`numbering.sections.depth`) has no default: the engine does not limit the depth.
 - Questions: none
+
+## Owner decisions — 2026-11-14 (second batch)
+
+- Counter rules of a journal profile: a profile sets only `prefix` and `format` of a counter. The first number is
+  never configurable; counting starts from 1. `start` was removed from `CounterRule` and from `defaults.yaml`
+  (follow-up to R0-03 T1).
+- Article manifest (R0-02 T4): the statement that the markup was prepared with an LLM is deleted. The
+  `declarations` block held only that entry and is removed with it; the pinned version hash of the article is
+  updated to `sha256:18fb28aa…dbbb00`. `id: snark-2026-0001` and `license: CC-BY-4.0` were not objected to and
+  stay; they remain placeholders until the owner confirms them explicitly.
+
+## R0-03 T2 — 2026-11-14
+
+- Status: done
+- Changed: `snark-package/src/jvmMain/kotlin/space/kscience/snark/pkg/JournalProfile.kt` (`JournalProfile.read`,
+  `MANIFEST_FILE`, `ProfileReadException`, two `ResearchPackage.effectiveMeta` functions; `CounterRule` without
+  `start`); `snark-package/src/jvmMain/resources/space/kscience/snark/pkg/defaults.yaml` (no `start`);
+  `snark-package/src/jvmTest/kotlin/JournalProfileTest.kt` (three tests added);
+  `snark-package/docs/README-TEMPLATE.md` and generated `snark-package/README.md` (section "Journal profile");
+  `CHANGELOG.md`. Separate commit for the article manifest: `examples/document/data/article/document.yaml`,
+  `snark-package/src/jvmTest/kotlin/ReadPackageTest.kt`.
+- Tests: `profileIsReadFromDirectory` (id, version, required paths, check settings with a dotted key, resources,
+  counter rules over the default rule); `brokenProfileNamesTheFileAndTheField` (no file, no `id`, no `version`,
+  non-integer `version`, invalid YAML — each message names the file, and the field where there is one);
+  `layersAreResolvedFromElementToDefaults` (item over branch `@meta.yaml` over package over profile over SNARK
+  defaults). `./gradlew :snark-package:jvmTest`: passed. `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - Two `effectiveMeta` functions: `effectiveMeta(profile)` for the package as in the sketch, and
+    `effectiveMeta(profile, name)` for a data item, which adds the item and branch layers that the layer-order
+    test needs.
+  - A new exception type `ProfileReadException`.
+  - Only `id` (non-empty string) and `version` (integer) are validated; other keys of `profile.yaml` are read
+    lazily by their accessors.
+  - The "issue" layer of the spec is empty in R0 and is not represented.
+- Findings outside the task scope:
+  - The layers are plain `Laminate`: a list value of an upper layer replaces the list of a lower one as a whole
+    (for example `required`), which is the intended "first value by full path" rule but worth knowing for profiles.
+  - Item metadata includes technical keys written by the reader (`file.path`, `contentType`), so they also appear
+    in the effective metadata of an item.
+  - `renderDocument` does not use the effective metadata yet: `ResolvedDocument.meta` is still the descriptor
+    `documentMeta` over the page meta. Connecting them is T4.
+- Questions: none

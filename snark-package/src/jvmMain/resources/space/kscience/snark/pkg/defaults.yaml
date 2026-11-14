@@ -4,7 +4,7 @@ id: snark-default
 version: 1
 
 numbering:
-  # rule of a counter that a profile does not describe: counted from 1, the number alone, no prefix
+  # rule of a counter that a profile does not describe: the number alone, no prefix.
+  # A profile sets only `prefix` and `format`; counting always starts from 1.
   default:
-    start: 1
     format: "{n}"
