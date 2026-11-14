@@ -27,6 +27,8 @@
 
 ### Fixed
 
+- `snark-html`: a static site failed with `NoSuchFileException` on a binary without a source file in a directory
+  that was not created yet (the `article` example could not be rendered as a static site).
 - `snark-documents`: `markup` fragments of a document descriptor were parsed but not added to the page. They are
   rendered now; the markup type is taken from `contentType` in the fragment meta, Markdown by default.
 - `snark-documents`: `allDocuments` registered documents from parallel coroutines, so a Ktor site could throw

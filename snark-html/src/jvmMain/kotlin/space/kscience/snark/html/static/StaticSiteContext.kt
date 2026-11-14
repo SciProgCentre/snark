@@ -48,6 +48,7 @@ internal class StaticSiteContext(
 
         if (data.type != typeOf<Binary>()) error("Can't directly serve file of type ${data.type}")
         val targetPath = outputPath.resolve(route.toWebPath())
+        targetPath.parent.createDirectories()
         runBlocking(Dispatchers.IO) {
             val binary = data.await()
             targetPath.outputStream().asSink().buffered().use {

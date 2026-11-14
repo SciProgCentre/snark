@@ -1,0 +1,80 @@
+package center.sciprog.snark.documents
+
+import io.ktor.client.request.get
+import io.ktor.client.statement.bodyAsText
+import io.ktor.server.testing.testApplication
+import org.junit.jupiter.api.io.TempDir
+import space.kscience.dataforge.context.Context
+import space.kscience.dataforge.context.request
+import space.kscience.snark.html.SnarkHtml
+import space.kscience.snark.html.document.allDocuments
+import space.kscience.snark.html.parseDirectory
+import space.kscience.snark.html.static.staticSite
+import java.nio.file.Path
+import kotlin.io.path.Path
+import kotlin.io.path.exists
+import kotlin.io.path.readText
+import kotlin.io.path.writeText
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/**
+ * Fixes the rendered article of `data/article`. Run the tests with `-Dsnark.updateGolden=true` to rewrite the
+ * golden file after an intended change of the output.
+ */
+class ArticleGoldenTest {
+
+    private val golden = Path("src/jvmTest/resources/golden/article.html")
+
+    private val labelRegex = Regex("""<a class="snark-label" id="([a-z]+)-[^"]*" href="#[^"]*">(\d+)</a>""")
+    private val refRegex = Regex("""<a class="snark-ref" href="#([^"]*)">""")
+    private val idRegex = Regex(""" id="([^"]*)"""")
+
+    /** The page body with all whitespace runs collapsed. */
+    private fun body(html: String): String =
+        html.substringAfter("<body>").substringBeforeLast("</body>").replace(Regex("""\s+"""), " ").trim()
+
+    /** Reference key to "its target exists on the page". */
+    private fun references(body: String): Set<Pair<String, Boolean>> {
+        val ids = idRegex.findAll(body).map { it.groupValues[1] }.toSet()
+        return refRegex.findAll(body).map { it.groupValues[1] }.map { it to (it in ids) }.toSet()
+    }
+
+    private fun staticArticle(directory: Path): String {
+        val snark = Context { plugin(SnarkHtml) }.request(SnarkHtml)
+        snark.staticSite(snark.parseDirectory(Path("data")), directory, siteUri = "http://localhost") { allDocuments() }
+        return body(directory.resolve("article.html").readText())
+    }
+
+    @Test
+    fun articleMatchesGoldenInBothTopologies(@TempDir directory: Path) = testApplication {
+        val static = staticArticle(directory)
+
+        // one line per block keeps the golden file diffs readable; whitespace is collapsed again on comparison
+        if (System.getProperty("snark.updateGolden") == "true") golden.writeText(static.replace("> <", ">\n<") + "\n")
+        assertTrue(golden.exists(), "No golden file $golden, run with -Dsnark.updateGolden=true")
+        assertEquals(body(golden.readText()), static, "Static article differs from $golden")
+
+        application { renderAllDocuments() }
+        val served = body(client.get("/article").bodyAsText())
+
+        // the same references in the static site and on the server; every target exists, except the sections of
+        // the chapters that are not part of the example (only Section 4 of the paper is included)
+        val references = references(static)
+        assertEquals(references, references(served))
+        assertEquals(
+            setOf("sec-architecture", "sec-dataforge", "sec-failures", "sec-mapping", "sec-topologies"),
+            references.filterNot { it.second }.map { it.first }.toSet(),
+            "References without targets"
+        )
+        assertTrue(references.any { it.second })
+
+        // generated numbers by the key prefix of the label
+        val numbers = labelRegex.findAll(static).groupBy({ it.groupValues[1] }, { it.groupValues[2].toInt() })
+        assertEquals((1..13).toList(), numbers["def"], "Definitions")
+        assertEquals((1..5).toList(), numbers["prop"], "Propositions")
+        assertEquals((1..3).toList(), numbers["fig"], "Figures")
+        assertEquals((1..74).toList(), numbers["ref"], "Bibliography entries")
+    }
+}

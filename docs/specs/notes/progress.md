@@ -140,3 +140,43 @@ Task reports for the R0 specifications, newest last. Template: `KICKOFF.md`, sec
   - `Postprocessor` handles `snark` links only for `a[href]` and `img[src]`; other attributes with URLs
     (`link[href]`, `script[src]`, `source[src]`) are not processed.
 - Questions: none
+
+## R0-01 T6 — 2026-11-14
+
+- Status: done, with deviations that need an owner decision (see Questions)
+- Changed: `examples/document/src/jvmTest/kotlin/ArticleGoldenTest.kt` (new);
+  `examples/document/src/jvmTest/resources/golden/article.html` (new, 121 KB, one block per line);
+  `examples/document/build.gradle.kts` (passes `-Dsnark.updateGolden` to the test JVM);
+  `snark-html/src/jvmMain/kotlin/space/kscience/snark/html/static/StaticSiteContext.kt` (one line, see Deviations);
+  `CHANGELOG.md` (Fixed)
+- Tests: `ArticleGoldenTest.articleMatchesGoldenInBothTopologies` renders `data/` through `SnarkHtml.staticSite`
+  (site URI `http://localhost`) and through the example module `renderAllDocuments` in the Ktor test host; compares
+  the static article body with the golden file after collapsing whitespace; compares the sets "reference key →
+  target exists" of both topologies; checks generated numbers by label key prefix. The golden file is rewritten with
+  `./gradlew :examples:document:jvmTest -Dsnark.updateGolden=true`. `./gradlew :examples:document:jvmTest`: passed
+  (twice, without rewriting). `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - Counter values. The spec expects definitions 1–13, propositions 1–5, figures 1–6, listings 1–10 (from
+    `docs/changes/2026-11-10-article/index.md`). The committed article contains Section 4 only: definitions 1–13,
+    propositions 1–5, figures 1–3, one table, no listings, 74 bibliography entries. The test asserts the actual
+    values (definitions, propositions, figures 1–3, references 1–74).
+  - "All targets exist" does not hold: five references point to sections that are not in the example
+    (`sec-architecture`, `sec-dataforge`, `sec-failures`, `sec-mapping`, `sec-topologies`) and are rendered as `??`.
+    The test asserts that exactly these five keys are unresolved and that the set is the same in both topologies.
+  - Fix outside the listed files: `StaticSiteContext.static` did not create the parent directory for a binary
+    without a source file, so the article could not be rendered as a static site at all (`NoSuchFileException`).
+    One line added; without it the task cannot be done.
+  - The body is cut out with string functions and the labels are found with regular expressions: no HTML parser is
+    available in this task (jsoup is allowed from R0-04).
+- Findings outside the task scope:
+  - `model/@meta.yaml` produces a `Binary` data item named `article.model` without a file path. The document
+    registers it as a static file: the static site writes an extra file `article/model`, the Ktor site serves
+    `/article/model`.
+  - The article has six figure files but uses three; `modules.png`, `pipeline.png`, `topologies.png` belong to the
+    missing chapters.
+  - `00-architecture.md` says "417 formulas, 5 diagrams, 74 sources" for the article; formulas and diagrams were not
+    counted here.
+- Questions:
+  - Will the missing chapters of the article (Sections 3 and 5, with figures 4–6 and listings 1–10) be added to
+    `examples/document/data/article`? If yes, the golden file and the expected numbers are updated then; if no, the
+    five dangling references should be removed from the text, and R0-01 T6 and `00-architecture.md` corrected.

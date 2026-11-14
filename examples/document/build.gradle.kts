@@ -31,3 +31,8 @@ kscience {
 kotlin {
     explicitApi = org.jetbrains.kotlin.gradle.dsl.ExplicitApiMode.Disabled
 }
+
+tasks.withType<Test>().configureEach {
+    // -Dsnark.updateGolden=true rewrites the golden files in src/jvmTest/resources/golden
+    systemProperty("snark.updateGolden", providers.systemProperty("snark.updateGolden").getOrElse("false"))
+}
