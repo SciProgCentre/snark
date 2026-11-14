@@ -564,3 +564,28 @@ one online build on each machine until the JS target question is decided.
   - The export context has no location for link diagnostics; passing the current fragment to the page context
     would need a change of `PageContext`.
 - Questions: none
+
+## R0-04 T7 — 2026-11-14
+
+- Status: done
+- Changed: `snark-documents/src/jvmMain/kotlin/FtlDocumentProcessor.kt` (`strict` parameter, `label.format`);
+  `snark-documents/src/jvmMain/kotlin/ResolvedDocument.kt` (`RenderOptions.strict`, `ResolvedDocument.errors`,
+  `requireNoErrors()`, `DocumentErrorsException`); `snark-documents/src/jvmTest/kotlin/FtlDocumentProcessorTest.kt`
+  and `ResolvedDocumentTest.kt` (one test each); `CHANGELOG.md`
+- Tests: `fourKindsOfDiagnosticsInStrictAndLenientMode` — `label.duplicate` (error), `label.format` (warning),
+  `template.error` (error) and `ref.unknown` (warning, error in strict mode), each with the fragment name;
+  `strictRenderRejectsAnUnknownReference` — a strict `renderDocument` reports the unknown reference as an error and
+  `requireNoErrors()` fails with a message that names the key and the fragment.
+  `./gradlew :snark-documents:jvmTest`: passed. `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - A strict render does not throw: it returns all diagnostics, so `snark check` can report them. Stopping a build
+    is `ResolvedDocument.requireNoErrors()`, which throws the new `DocumentErrorsException`.
+  - `RenderOptions(strict, passes)`: `strict` is the first parameter, as in the spec sketch; callers of T4 used
+    the named `passes` argument.
+  - `document()` and `allDocuments()` stay lenient and take no options.
+- Findings outside the task scope:
+  - The article has no key that breaks the logical name format: its only diagnostics are the five known
+    `ref.unknown`.
+  - Link diagnostics of `ExportPageContext` stay warnings in strict mode; the spec does not grade them.
+  - `label.format` is reported for each definition, including a repeated one.
+- Questions: none

@@ -27,6 +27,7 @@ import kotlin.io.path.writeText
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 
 class ResolvedDocumentTest {
@@ -117,6 +118,17 @@ class ResolvedDocumentTest {
             override val tag: PluginTag = PluginTag("test.stubPass")
             override fun build(context: Context, meta: Meta): StubPassPlugin = StubPassPlugin()
         }
+    }
+
+    @Test
+    fun strictRenderRejectsAnUnknownReference(@TempDir directory: Path) {
+        val resolved = render(directory, RenderOptions(strict = true))
+
+        assertEquals(listOf("ref.unknown"), resolved.errors.map { it.code })
+        // a build stops here; the message names the key and the fragment
+        val failure = assertFailsWith<DocumentErrorsException> { resolved.requireNoErrors() }
+        assertContains(failure.message!!, "'missing'")
+        assertContains(failure.message!!, "doc.intro")
     }
 
     @Test

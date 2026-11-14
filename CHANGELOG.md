@@ -16,6 +16,9 @@
 - `snark-documents`: `ExportPageContext` resolves links for a document exported to a single directory (files of
   the document relative to the document file, other pages through `site.baseUrl`), and
   `ExportPageContext.renderDocument(data, …)` renders a document without a site.
+- `snark-documents`: `RenderOptions.strict` makes a reference to an unknown label an error; a label key that is not
+  a logical name (`[a-z][a-z0-9-]*`) gives the warning `label.format`; `ResolvedDocument.errors` and
+  `requireNoErrors()` let a build stop on errors.
 - `snark-documents`: `ResolvedDocument.ownerOf(label)` finds the element a label numbers (figure, table, listing,
   display formula, heading, bibliography item or paragraph); `ResolvedDocument.body` is the body parsed with jsoup
   (new dependency `org.jsoup:jsoup`).

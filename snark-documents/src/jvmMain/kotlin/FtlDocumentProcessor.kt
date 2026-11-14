@@ -20,12 +20,14 @@ import java.io.StringWriter
  * `${ref("key")}` writes an empty link; [resolveReferences] fills it after the render, when all numbers are known.
  *
  * @param page page context used for link functions, if available
+ * @param strict a reference to an unknown key is an error instead of a warning
  */
 public class FtlDocumentProcessor(
     override val context: Context,
     private val document: DocumentBuilder,
     counters: Map<String, Int> = emptyMap(),
     private val page: PageContext? = null,
+    private val strict: Boolean = false,
 ) : TextProcessor, ContextAware {
 
     private val counters = counters.toMutableMap()
@@ -89,7 +91,7 @@ public class FtlDocumentProcessor(
         get() = collectedDiagnostics + referenceUses.filter { it.key !in assignedLabels }.map { (key, fragment) ->
             Diagnostic(
                 code = "ref.unknown",
-                severity = Severity.WARNING,
+                severity = if (strict) Severity.ERROR else Severity.WARNING,
                 message = "Reference to an unknown label '$key'.",
                 location = Location(fragment),
                 hint = "Define a label with the key '$key' or correct the key.",
@@ -98,6 +100,13 @@ public class FtlDocumentProcessor(
 
     private fun assignLabel(key: String?, counter: String, value: Int, number: String = value.toString()) {
         if (key == null) return
+        if (!keyFormat.matches(key)) collectedDiagnostics += Diagnostic(
+            code = "label.format",
+            severity = Severity.WARNING,
+            message = "Label key '$key' is not a logical name: lower case Latin letters, digits and '-' are expected.",
+            location = Location(currentFragment),
+            hint = "Use a key like 'fig-tree': it becomes an element id in every output format.",
+        )
         val first = assignedLabels[key]
         if (first == null) {
             assignedLabels[key] = Label(key, counter, number, currentFragment)
@@ -121,6 +130,9 @@ public class FtlDocumentProcessor(
     private fun compositeSectionNumber(level: Int, value: Int): String = (1..level).joinToString(".") {
         if (it == level) value.toString() else ((counters["section[$it]"] ?: 1) - 1).toString()
     }
+
+    // a logical name: it is used as an element id in HTML and JATS
+    private val keyFormat = Regex("[a-z][a-z0-9-]*")
 
     private val refRegex = Regex("""<a class="snark-ref" href="#([^"]*)"></a>""")
 

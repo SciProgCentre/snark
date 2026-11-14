@@ -67,6 +67,15 @@ public class ResolvedDocument(
         diagnostics: List<Diagnostic> = this.diagnostics,
     ): ResolvedDocument = ResolvedDocument(descriptor, meta, bodyHtml, labels, references, assets, diagnostics)
 
+    /** Diagnostics of severity [Severity.ERROR]. */
+    public val errors: List<Diagnostic> get() = diagnostics.filter { it.severity == Severity.ERROR }
+
+    /**
+     * Returns this document if it has no errors, otherwise fails with a [DocumentErrorsException] that lists them.
+     * A build calls it to stop on a document that must not be published.
+     */
+    public fun requireNoErrors(): ResolvedDocument = if (errors.isEmpty()) this else throw DocumentErrorsException(errors)
+
     /**
      * [bodyHtml] parsed with jsoup. It is parsed once and shared: clone an element before changing it.
      */
@@ -110,9 +119,21 @@ public interface DocumentPass {
 }
 
 /**
+ * A document has diagnostics of severity [Severity.ERROR]. The message lists them with their fragments.
+ */
+public class DocumentErrorsException(public val errors: List<Diagnostic>) : RuntimeException(
+    errors.joinToString(separator = "\n", prefix = "The document has ${errors.size} error(s):\n") { error ->
+        "  [${error.code}] ${error.message}" + (error.location?.let { " (fragment '${it.fragment}')" } ?: "")
+    }
+)
+
+/**
+ * @param strict a reference to an unknown label is an error instead of a warning; used by builds and checks,
+ * while a site is rendered without it
  * @param passes passes applied in addition to the passes found in the context
  */
 public class RenderOptions(
+    public val strict: Boolean = false,
     public val passes: List<DocumentPass> = emptyList(),
 )
 
@@ -140,7 +161,7 @@ public suspend fun renderDocument(
         documentBlock()
     }
 
-    val templates = FtlDocumentProcessor(page.context, documentBuilder, page = page)
+    val templates = FtlDocumentProcessor(page.context, documentBuilder, page = page, strict = options.strict)
     val links = WebPageTextProcessor(page)
 
     // text is processed as a template; snark:// links in href and src attributes are resolved as well.

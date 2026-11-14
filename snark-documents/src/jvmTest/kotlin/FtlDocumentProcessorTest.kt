@@ -13,7 +13,7 @@ import kotlin.test.assertEquals
 
 class FtlDocumentProcessorTest {
 
-    private fun processor(meta: Meta = Meta.EMPTY) = FtlDocumentProcessor(
+    private fun processor(meta: Meta = Meta.EMPTY, strict: Boolean = false) = FtlDocumentProcessor(
         Global,
         object : DocumentBuilder {
             override val route: Name = "doc".asName()
@@ -21,8 +21,37 @@ class FtlDocumentProcessorTest {
             override val data: DataTree<*> = DataTree.EMPTY
             override suspend fun fragment(fragment: Data<*>, overrideMeta: Meta?) = Unit
             override suspend fun fragment(fragment: DocumentFragment, overrideMeta: Meta?) = Unit
-        }
+        },
+        strict = strict,
     )
+
+    @Test
+    fun fourKindsOfDiagnosticsInStrictAndLenientMode() {
+        fun diagnostics(strict: Boolean): List<Pair<String, Severity>> {
+            val processor = processor(strict = strict)
+            processor.currentFragment = "doc.body"
+            processor.process(
+                "\${label(\"figure\", \"fig-a\")} \${label(\"figure\", \"fig-a\")} \${label(\"figure\", \"Fig_B\")} " +
+                        "\${ref(\"missing\")} \${unknownFunction()}"
+            )
+            // every diagnostic names the fragment
+            assertEquals(setOf(Location("doc.body")), processor.diagnostics.map { it.location }.toSet())
+            return processor.diagnostics.map { it.code to it.severity }
+        }
+
+        val lenient = diagnostics(strict = false)
+        assertEquals(
+            listOf(
+                "label.duplicate" to Severity.ERROR,
+                "label.format" to Severity.WARNING,
+                "template.error" to Severity.ERROR,
+                "ref.unknown" to Severity.WARNING,
+            ),
+            lenient
+        )
+        // strict mode differs only in the unknown reference, which becomes an error
+        assertEquals(lenient.dropLast(1) + ("ref.unknown" to Severity.ERROR), diagnostics(strict = true))
+    }
 
     private fun label(
         id: String,
