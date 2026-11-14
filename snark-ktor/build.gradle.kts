@@ -22,5 +22,6 @@ kscience{
     }
     jvmTest{
         api("io.ktor:ktor-server-test-host")
+        implementation(projects.snarkDocuments)
     }
 }

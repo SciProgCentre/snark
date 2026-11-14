@@ -23,6 +23,9 @@
 
 ### Fixed
 
+- `snark-documents`: `allDocuments` registered documents from parallel coroutines, so a Ktor site could throw
+  `ConcurrentModificationException` or miss a random document after start. Documents are now registered one by one
+  in the calling thread, ordered by data name.
 - `snark-pandoc`: the downloaded executable was resolved against the file system root (`/pandoc-<version>/…`)
   instead of the installation directory, an existing installation directory was mistaken for the executable, and
   the Unix executable bit was set incorrectly. Pandoc tests are tagged `external` and skipped when Pandoc is absent.
@@ -34,6 +37,4 @@
 
 ### Known issues
 
-- `allDocuments` registers Ktor routes from parallel coroutines; `KtorSiteContext.page` can throw
-  `ConcurrentModificationException`, and a random document is missing after start.
 - Front matter values with `:` must be quoted (the YAML parser rejects them otherwise).

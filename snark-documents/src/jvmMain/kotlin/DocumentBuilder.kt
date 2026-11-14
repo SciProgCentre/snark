@@ -1,6 +1,5 @@
 package space.kscience.snark.html.document
 
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.html.*
 import kotlinx.html.stream.createHTML
@@ -178,20 +177,26 @@ context(site: SiteContextWithData)
 public fun allDocuments(
     headers: MetaDataContent.() -> Unit = {},
 ) {
-    siteData.forEach { documentData ->
-        if (documentData.type == typeOf<Meta>() && documentData.name.endsWith("document")) {
-            site.context.launch {
-                val descriptor = DocumentDescriptor.read(documentData.await() as Meta)
-                val directory = documentData.name.cutLast()
-                val route = descriptor.route?.parseAsName(false) ?: directory
-                site.context.logger.info { "Loading document $route" }
-                document(
-                    dataName = directory,
-                    descriptor = descriptor,
-                    route = route,
-                    headers = headers
-                )
-            }
+    val documentData = buildList {
+        siteData.forEach {
+            if (it.type == typeOf<Meta>() && it.name.endsWith("document")) add(it)
         }
+    }.sortedBy { it.name.toString() }
+
+    val descriptors = runBlocking {
+        documentData.map { it.name.cutLast() to DocumentDescriptor.read(it.await() as Meta) }
+    }
+
+    // Documents are registered one by one in the calling thread, ordered by data name:
+    // route registration of a site (Ktor in particular) is not thread-safe.
+    descriptors.forEach { (directory, descriptor) ->
+        val route = descriptor.route?.parseAsName(false) ?: directory
+        site.context.logger.info { "Loading document $route" }
+        document(
+            dataName = directory,
+            descriptor = descriptor,
+            route = route,
+            headers = headers
+        )
     }
 }

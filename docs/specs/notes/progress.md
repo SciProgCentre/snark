@@ -32,3 +32,26 @@ Task reports for the R0 specifications, newest last. Template: `KICKOFF.md`, sec
     scripts" only?
   - F: allow R0-03 T4 and R0-04 T1–T2 to extend `FtlDocumentProcessor` (profile-driven counters, `caption()`,
     composite section number in `data-snark-number`, diagnostics list) while keeping visible output unchanged?
+
+## R0-01 T1 — 2026-11-14
+
+- Status: done
+- Changed: `snark-documents/src/jvmMain/kotlin/DocumentBuilder.kt` (`allDocuments` collects the descriptors, sorts
+  them by data name and calls `document()` sequentially in the calling thread); `snark-ktor/build.gradle.kts`
+  (test dependency on `snark-documents`); `snark-ktor/src/jvmTest/kotlin/AllDocumentsTest.kt` (new); `CHANGELOG.md`
+  (race removed from Known issues, line added to Fixed)
+- Tests: `AllDocumentsTest` — 20 documents in a temporary data directory, 30 application starts in the Ktor test
+  host, every route answers 200. On the previous code the same test fails at the first start (404 for `doc1`).
+  `./gradlew :snark-ktor:jvmTest`: passed. `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - The sketch uses `siteData.asSequence()`; the implementation collects the items with the `DataTree.forEach`
+    already used in this function (discrepancy I of `development-plan.md`). Behaviour is as specified.
+  - `snark-ktor` did not depend on `snark-documents`, where `allDocuments` lives, so the test needs
+    `implementation(projects.snarkDocuments)` in `jvmTest`. It is a project module, not a new external dependency.
+  - KICKOFF template step 1 ("list the files and wait for ok") was skipped: the owner asked to start the task
+    directly; the file list is given here instead (discrepancy K).
+- Findings outside the task scope:
+  - With the old code the documents were registered after `allDocuments` returned, so the failure was deterministic
+    in the test host (404), not only an occasional `ConcurrentModificationException`.
+  - `document()` still blocks with `runBlocking` inside the page renderer (existing `TODO`); left as the spec says.
+- Questions: none
