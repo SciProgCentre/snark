@@ -123,3 +123,20 @@ Task reports for the R0 specifications, newest last. Template: `KICKOFF.md`, sec
   - A FreeMarker error (for example a call of an unknown function) is logged and the output is cut at that point;
     there is no exception (becomes `template.error` in R0-04 T1).
 - Questions: none
+
+## R0-01 T5 — 2026-11-14
+
+- Status: done
+- Changed: `snark-html/src/jvmTest/kotlin/PostprocessorTest.kt` (new; uses `renderInPage` from T3)
+- Tests: `PostprocessorTest`, two tests for the three behaviours of the task: text is HTML-escaped before processing
+  (so a processor may return HTML) and text inside `<code>` is not processed; `snark://` in `href` and `src` is
+  resolved (`snark://page/a.b` and `snark://ref/x.png` in a static page). `./gradlew :snark-html:jvmTest`: passed.
+  `./gradlew check --offline`: passed.
+- Deviations from the spec: none. No CHANGELOG entry: the task adds tests only.
+- Findings outside the task scope:
+  - `WebPageTextProcessor.process` replaces `snark://…` in any text, not only in `href` and `src`: a paragraph with
+    the literal text `snark://ref/x.png` is rendered as the resolved URL. `snark-html/docs/links.md` describes the
+    replacement for attributes only. Not covered by a test, so the behaviour is free to be corrected.
+  - `Postprocessor` handles `snark` links only for `a[href]` and `img[src]`; other attributes with URLs
+    (`link[href]`, `script[src]`, `source[src]`) are not processed.
+- Questions: none
