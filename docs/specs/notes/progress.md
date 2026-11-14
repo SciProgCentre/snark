@@ -353,3 +353,29 @@ Task reports for the R0 specifications, newest last. Template: `KICKOFF.md`, sec
     consistent. Passes of R0-05 and R0-06 must keep label anchors intact.
   - An exception thrown by a pass aborts the render; converting it to a diagnostic is not specified.
 - Questions: none
+
+## R0-04 T5 — 2026-11-14
+
+- Status: done
+- Changed: `snark-documents/src/jvmMain/kotlin/ResolvedDocument.kt` (`body`, `ownerOf`);
+  `snark-documents/build.gradle.kts` and `gradle/libs.versions.toml` (`org.jsoup:jsoup:1.16.1`, allowed for this
+  module by `00-architecture.md`); `snark-documents/src/jvmTest/kotlin/LabelOwnerTest.kt` (new); `CHANGELOG.md`
+- Tests: `LabelOwnerTest`, one table-driven test for the seven cases of the task (figure, table, listing, display
+  formula, heading, bibliography item, paragraph with a definition), a caption paragraph outside a `figure`, and
+  a label that is not in the body. `./gradlew :snark-documents:jvmTest`: passed. `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - jsoup version 1.16.1 is the one already present in the local Gradle cache, so the build stays offline; it is
+    not the latest release.
+  - `ResolvedDocument.body` (the body parsed once, lazily) is public in addition to `ownerOf`, and jsoup is an
+    `api` dependency because `ownerOf` returns a jsoup `Element`.
+  - The rule is applied literally: the nearest ancestor from the list wins. `li` counts only for the `reference`
+    counter and `p` only for other counters, so a bibliography label inside `li > p` gives the `li`.
+- Findings outside the task scope:
+  - In the article, figure and table captions are ordinary paragraphs next to the image or table, not inside
+    `figure` or `table`. `ownerOf` returns the caption paragraph for them, so PDF and JATS cannot find the figure or
+    table body through the label. Either the article markup changes (`<figure>` with `figcaption`; `${caption()}` of
+    R0-03 T4) or the exporters need an extra rule.
+  - A label written in a table cell or in a list item of a definition list is owned by the table or the paragraph
+    accordingly; nested cases follow "nearest wins".
+  - With a duplicate key `ownerOf` returns the owner of the first element with that id.
+- Questions: none

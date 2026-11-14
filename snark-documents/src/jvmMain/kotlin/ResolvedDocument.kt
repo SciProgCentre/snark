@@ -2,6 +2,8 @@ package space.kscience.snark.html.document
 
 import kotlinx.html.div
 import kotlinx.html.stream.createHTML
+import org.jsoup.Jsoup
+import org.jsoup.nodes.Element
 import space.kscience.dataforge.context.gather
 import space.kscience.dataforge.data.Data
 import space.kscience.dataforge.data.branch
@@ -64,6 +66,30 @@ public class ResolvedDocument(
         assets: Map<String, Data<Binary>> = this.assets,
         diagnostics: List<Diagnostic> = this.diagnostics,
     ): ResolvedDocument = ResolvedDocument(descriptor, meta, bodyHtml, labels, references, assets, diagnostics)
+
+    /**
+     * [bodyHtml] parsed with jsoup. It is parsed once and shared: clone an element before changing it.
+     */
+    public val body: Element by lazy { Jsoup.parseBodyFragment(bodyHtml).body() }
+
+    /**
+     * The element that a label numbers: the nearest ancestor of the label anchor that is a `figure`, `table`, `pre`,
+     * display formula (`.math-block`), heading, `li` (for the `reference` counter) or `p` (for other counters).
+     *
+     * Returns null if the label is not in the body or has no such ancestor.
+     */
+    public fun ownerOf(label: Label): Element? = body.getElementById(label.key)?.parents()?.firstOrNull { element ->
+        when (element.normalName()) {
+            "figure", "table", "pre", "h1", "h2", "h3", "h4", "h5", "h6" -> true
+            "li" -> label.counter == REFERENCE_COUNTER
+            "p" -> label.counter != REFERENCE_COUNTER
+            else -> element.hasClass("math-block")
+        }
+    }
+
+    private companion object {
+        const val REFERENCE_COUNTER = "reference"
+    }
 }
 
 /**

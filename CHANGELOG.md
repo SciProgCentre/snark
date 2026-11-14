@@ -7,6 +7,9 @@
 - `snark-documents`: `renderDocument()` renders a document without registering a page and returns a
   `ResolvedDocument`: body HTML, `LabelIndex`, references, files of the document directory and diagnostics.
   `document()` is built on it.
+- `snark-documents`: `ResolvedDocument.ownerOf(label)` finds the element a label numbers (figure, table, listing,
+  display formula, heading, bibliography item or paragraph); `ResolvedDocument.body` is the body parsed with jsoup
+  (new dependency `org.jsoup:jsoup`).
 - `snark-documents`: `DocumentPass` transforms a `ResolvedDocument` after numbering. Passes come from
   `RenderOptions.passes` and from context plugins (content type `snark.documentPass`) and run in `order`.
 - `snark-pandoc`: `Pandoc.isAvailable()` tells whether Pandoc can be run without downloading it.
