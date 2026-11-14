@@ -78,3 +78,25 @@ Task reports for the R0 specifications, newest last. Template: `KICKOFF.md`, sec
     writes the file name and then overwrites it with the content type; the file name is never stored.
   - `LayoutDocumentFragment` is still `TODO("Layouts are not implemented")` and fails at render time.
 - Questions: none
+
+## R0-01 T3 — 2026-11-14
+
+- Status: done
+- Changed: `snark-html/src/jvmTest/kotlin/MarkdownReaderTest.kt` (new), `snark-html/src/jvmTest/kotlin/testUtils.kt`
+  (new: `renderInPage`, renders a block in a page of an in-memory static site; meant to be reused by T5)
+- Tests: `MarkdownReaderTest`, five tests, one per behaviour of the task: link destination, GFM table, inline and
+  block math without `$`, `${label(...)}` kept verbatim in text and inside `**…**`, `snark:` links.
+  `./gradlew :snark-html:jvmTest`: passed. `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - Item 3: inline math has classes `math math-inline`, not `math` alone; the test accepts any class list that
+    starts with `math`.
+  - Item 5 says `${resolveRef("x.png")}` in an image destination reaches the postprocessor unchanged. In the code
+    (and in `snark-html/docs/links.md`) `SnarkLinkExtension` rewrites it to `snark://ref/x.png` while parsing; a
+    literal `snark:` link is left untouched. The test fixes this actual behaviour. The spec wording should be
+    corrected.
+  - No CHANGELOG entry: the task adds tests only.
+- Findings outside the task scope:
+  - `StaticSiteContext` is internal and there is no public way to get a `PageContext` without rendering a site, so
+    tests outside `snark-html` must go through `staticSite` and read files (as `DocumentBuilderTest` does).
+  - Test runs print "SLF4J: No SLF4J providers were found"; `snark-html` has no logging backend in `jvmTest`.
+- Questions: none
