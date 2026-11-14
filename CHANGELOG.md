@@ -59,6 +59,8 @@
 
 ### Fixed
 
+- `snark-documents`: the README template had template expressions outside its `noparse` block, so the module README
+  could not be generated.
 - `snark-html`: a static site failed with `NoSuchFileException` on a binary without a source file in a directory
   that was not created yet (the `article` example could not be rendered as a static site).
 - `snark-documents`: `markup` fragments of a document descriptor were parsed but not added to the page. They are

@@ -3,6 +3,8 @@ plugins {
     `maven-publish`
 }
 
+description = "Scientific documents built from data trees with automatic numbering"
+
 kscience {
     jvm()
     useSerialization()

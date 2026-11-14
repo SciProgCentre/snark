@@ -589,3 +589,27 @@ one online build on each machine until the JS target question is decided.
   - Link diagnostics of `ExportPageContext` stay warnings in strict mode; the spec does not grade them.
   - `label.format` is reported for each definition, including a repeated one.
 - Questions: none
+
+## R0-04 T8 — 2026-11-14
+
+- Status: done (R0-04 complete)
+- Changed: `snark-documents/docs/README-TEMPLATE.md` (section "Resolved document" with "Diagnostics", "Passes" and
+  "Export"; the end of the `noparse` block moved); `snark-documents/build.gradle.kts` (project `description`);
+  `snark-documents/README.md` (generated with `:snark-documents:generateReadme`); `CHANGELOG.md` (Fixed)
+- Tests: none added (documentation). The template was rendered with `./gradlew :snark-documents:generateReadme`.
+  `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - The README template could not be rendered before this task: two paragraphs with `${...}` expressions stood
+    after `</#noparse>` (since the article commit), and FreeMarker failed on them. The end of the block was moved
+    below them. This is why `snark-documents/README.md` was stale.
+  - The module description existed only in the old generated README; it is now set in the build script, so the
+    regenerated README keeps it.
+  - The CHANGELOG entries of R0-04 were written with T1–T7; this task adds only the template fix.
+- Findings outside the task scope:
+  - The root `README.md` and the READMEs of `snark-core`, `snark-html`, `snark-ktor`, `snark-gradle-plugin` and
+    `examples/document` are still generated from older templates and show `0.3.0-dev-3`.
+  - R0-04 acceptance, state after T8: the article page is built through `renderDocument` and is unchanged (golden
+    test); the three-topology test passes; a strict render with an unknown reference fails in `requireNoErrors()`
+    with the key and the fragment. The acceptance numbers "6 figures, 10 listings" do not apply to the article as
+    committed (3 figures, no listings; owner decision of 2026-11-14).
+- Questions: none

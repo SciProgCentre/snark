@@ -81,6 +81,66 @@ HtmlSite {
 
 See [examples/document](../examples/document) for a complete Ktor application.
 
+## Resolved document
+
+`document()` is built on `renderDocument()`, which renders a document once without registering a page and returns
+a `ResolvedDocument`. Every output format should be produced from it, so numbers and references agree everywhere.
+
+```kotlin
+page("article") {
+    val resolved = runBlocking { renderDocument("article".asName(), descriptor) }
+    body { unsafe { +resolved.bodyHtml } }
+}
+```
+
+| Property      | Content                                                                          |
+|---------------|----------------------------------------------------------------------------------|
+| `bodyHtml`    | HTML of the fragments with numbers and references filled in; no title or `<head>` |
+| `labels`      | `LabelIndex`: `labels["fig-tree"]`, `labels.byCounter("figure")` in document order |
+| `references`  | Every reference with the fragment that contains it                               |
+| `assets`      | Files of the document directory by relative path                                 |
+| `diagnostics` | Problems found during the render                                                 |
+| `meta`        | Effective document metadata                                                      |
+
+A `Label` has a key, a counter, a number and the name of the fragment that defines it.
+`resolved.ownerOf(label)` returns the element that the label numbers: the nearest `figure`, `table`, `pre`, display
+formula, heading, `li` (for the `reference` counter) or `p`. `resolved.body` is the body parsed with jsoup.
+
+### Diagnostics
+
+| Code              | Severity                    | Meaning                                         |
+|-------------------|-----------------------------|-------------------------------------------------|
+| `ref.unknown`     | warning, error in strict mode | A reference to a key that has no label; the text shows `??` |
+| `label.duplicate` | error                       | A key is defined twice; the first definition keeps the number |
+| `label.format`    | warning                     | A key is not a logical name (`[a-z][a-z0-9-]*`) |
+| `template.error`  | error                       | A template expression failed                    |
+| `link.external.page`, `link.external.file` | warning | An export links to a page or file outside the document and no site address is set |
+
+Each diagnostic has a message, a hint and the fragment where it happened. A site logs them and keeps going.
+A build renders in strict mode and stops on errors:
+
+```kotlin
+renderDocument(name, descriptor, RenderOptions(strict = true)).requireNoErrors()
+```
+
+### Passes
+
+A `DocumentPass` changes the resolved document after numbering, for example to render formulas or citations.
+Passes are given in `RenderOptions(passes = ...)` or provided by a context plugin as content of type
+`snark.documentPass`, and run in ascending `order`. A pass returns `document.copy(bodyHtml = ...)` and must keep
+label anchors intact.
+
+### Export
+
+`ExportPageContext` renders a document for a single output directory, without a site. Files of the document
+directory are linked relative to the document file (`figures/plot.png`); links to other pages use `site.baseUrl`
+from the metadata:
+
+```kotlin
+val export = ExportPageContext(context, "article".asName())
+val resolved = export.renderDocument(data, "article".asName(), descriptor, RenderOptions(strict = true))
+```
+
 ## Templates
 
 <#noparse>
@@ -110,7 +170,6 @@ By definition ${ref("def-tree")}, see section ${ref("sec-methods")} and figure $
 <figcaption>Figure ${label("figure", "fig-plot")}. A plot.</figcaption>
 </figure>
 ```
-</#noparse>
 
 A key becomes the anchor of the item, so `${ref(...)}` can point to items defined later in the document. Numbering is
 continuous through the document: each counter (and each section level) starts from `1` and is never reset. A reference
@@ -118,6 +177,7 @@ is filled in after the document is rendered, so the document is not rendered twi
 Text inside code blocks and inline code is not processed.
 
 In an equation, put the label into `\tag{}`: `\tag{${label("equation", "eq-key")}}`.
+</#noparse>
 
 The generated HTML uses `snark-figure`, `snark-image`, `snark-figure-caption`, `snark-label`, `snark-section` and
 `snark-ref` CSS classes, as well as `title`, `author`, `author-name` and `author-affiliation`.
