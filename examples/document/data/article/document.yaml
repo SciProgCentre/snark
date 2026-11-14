@@ -1,7 +1,22 @@
 # The document is assembled from data items of this directory, in the order of `fragments`.
 # Directory paths become data names: model/names.md is `model.names`.
+
+# package fields (snark-package): the publication this directory holds
+id: snark-2026-0001
+version: 1
+license: CC-BY-4.0
+language: ru
+contributors:
+  - name: Serhii Terentiev
+declarations:
+  ai:
+    used: true
+    statement: "The Markdown markup of this example was prepared from the manuscript with the help of an LLM."
+
+# document fields (snark-documents): how the page is built
 route: article
 title: "SNARK: ленивые деревья контента и слоистые метаданные для воспроизводимых научных публикаций"
+# shown on the page; `contributors` above is the publication metadata
 authors:
   - name: Serhii Terentiev
 # page design, served from this directory

@@ -102,21 +102,21 @@ class PackageDescriptorTest {
 
     @Test
     fun oldStyleManifest() {
-        // the article of the example: a document descriptor without package fields
-        val meta = readMeta(Path.of("../examples/document/data/article/document.yaml").readText())
+        // a document of the example without package fields
+        val meta = readMeta(Path.of("../examples/document/data/loremIpsum/document.yaml").readText())
         val descriptor = PackageDescriptor.read(meta)
 
-        assertTrue(descriptor.title!!.resolve()!!.startsWith("SNARK"))
+        assertEquals("Lorem Ipsum", descriptor.title?.resolve())
         assertEquals(1, descriptor.version)
-        assertEquals(listOf("Serhii Terentiev"), descriptor.contributors.map { it.name.resolve() })
+        // `authors` are read as contributors, the single affiliation string as an affiliation
+        val author = descriptor.contributors.single()
+        assertEquals("Alexander Nozik", author.name.resolve())
+        assertEquals("SPC", author.affiliations.single().name?.resolve())
+        assertFalse(descriptor.hasAuthorsAndContributors)
         assertTrue(descriptor.artifacts.isEmpty())
         assertNull(descriptor.license)
         assertFailsWith<IllegalStateException> { descriptor.id }
         // the same metadata is still a valid document descriptor
-        assertEquals("article", DocumentDescriptor.read(meta).route)
-
-        // the single affiliation string of the old form is read as an affiliation
-        val old = PackageDescriptor.read(readMeta("authors:\n  - name: A. Author\n    affiliation: SPC\n"))
-        assertEquals("SPC", old.contributors.single().affiliations.single().name?.resolve())
+        assertEquals("lorem.ipsum", DocumentDescriptor.read(meta).route)
     }
 }

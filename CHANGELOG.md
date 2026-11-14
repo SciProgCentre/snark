@@ -29,6 +29,9 @@
 
 ### Changed
 
+- `examples/document`: the article manifest has package fields (`id`, `version`, `license`, `language`,
+  `contributors`, `declarations`) and the article directory has a `.gitattributes` that keeps LF line endings; the
+  page is unchanged.
 - `snark-documents`: labels carry `data-snark-counter` and `data-snark-number` attributes, references carry
   `data-snark-counter`. For a section `data-snark-number` (and `Label.number`) is composite (`2.1`); the visible
   text is unchanged.

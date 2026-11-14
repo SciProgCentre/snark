@@ -475,3 +475,37 @@ one online build on each machine until the JS target question is decided.
     awaited, not by `PackageReadException`.
   - `readPackage` blocks on reading the manifest (`runBlocking`), like `document()`.
 - Questions: none
+
+## R0-02 T4 — 2026-11-14
+
+- Status: done; three values in the manifest need the owner's confirmation (see Questions)
+- Changed: `examples/document/data/article/document.yaml` (package fields added);
+  `examples/document/data/article/.gitattributes` (new); `snark-package/src/jvmTest/kotlin/ReadPackageTest.kt`
+  (article read as a package, version hash pinned); `snark-package/src/jvmTest/kotlin/PackageDescriptorTest.kt`
+  (the old-style manifest is now `loremIpsum/document.yaml`); `CHANGELOG.md`
+- Tests: `ReadPackageTest.exampleArticleIsAPackage` reads the article with `readPackage` and pins
+  `versionHash = sha256:4edf9ddd…6ed556`; the same value was computed independently with `sha256sum` over the
+  directory. `ArticleGoldenTest` passes without a golden update, so the page is unchanged.
+  `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - `authors` is kept next to the new `contributors`. The page prints `DocumentDescriptor.authors`; removing it
+    would remove the author line from the page. As a result the manifest has both lists, which the spec says
+    `snark check` will warn about.
+  - `title` stays a plain string: `DocumentDescriptor.title` (page title and `h1`) reads a string only.
+  - A `.gitattributes` (`* text=auto eol=lf`) is added to the article directory, as `snark init` will do for new
+    packages: the repository is checked out with `core.autocrlf=true`, and without it the pinned hash would differ
+    between checkouts. The file is part of the package version.
+  - `PackageDescriptorTest.oldStyleManifest` moved to `loremIpsum/document.yaml`, because the article is no longer
+    an old-style manifest; that file also covers the single `affiliation` string.
+- Findings outside the task scope:
+  - To drop the duplicate `authors`, `document()` should take the author line from `contributors` (through the
+    package descriptor or a fallback in `DocumentDescriptor`), and the title from a localized `title`. Candidate
+    for R0-03 T4 / R0-04 T8.
+  - Any edit of the article now requires updating the pinned hash in `ReadPackageTest`, next to the golden file.
+  - `model/@meta.yaml`, `assets/` and the three unused figures are part of the version hash.
+- Questions:
+  - The values written to the manifest are placeholders chosen by the agent and should be confirmed or replaced:
+    `id: snark-2026-0001`, `license: CC-BY-4.0` (taken from the spec example; it is a licence statement for the
+    article text), and the `declarations.ai` statement ("The Markdown markup of this example was prepared from the
+    manuscript with the help of an LLM."). No ORCID, e-mail, roles, affiliation, funding or conflict statements
+    were invented.

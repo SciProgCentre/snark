@@ -4,6 +4,8 @@ import org.junit.jupiter.api.io.TempDir
 import space.kscience.dataforge.context.Context
 import space.kscience.dataforge.context.request
 import space.kscience.dataforge.data.get
+import space.kscience.dataforge.meta.get
+import space.kscience.dataforge.meta.string
 import space.kscience.snark.html.PageFragment
 import space.kscience.snark.html.SnarkHtml
 import java.nio.file.Path
@@ -42,6 +44,20 @@ class ReadPackageTest {
         assertEquals(typeOf<PageFragment>(), pkg.content["text.body"]?.type)
         assertEquals(listOf("document.yaml", "text/body.md"), pkg.files.map { it.path })
         assertEquals(versionHash(listPackageFiles(root)), pkg.versionHash)
+    }
+
+    @Test
+    fun exampleArticleIsAPackage() {
+        val pkg = snark.readPackage(Path.of("../examples/document/data/article"))
+
+        assertEquals("snark-2026-0001", pkg.descriptor.id)
+        assertEquals(listOf("CC-BY-4.0", "ru"), listOf(pkg.descriptor.license, pkg.descriptor.language))
+        assertEquals(listOf("Serhii Terentiev"), pkg.descriptor.contributors.map { it.name.resolve() })
+        assertEquals("true", pkg.descriptor.declarations?.get("ai.used").string)
+        assertEquals("article", pkg.document.route)
+        assertEquals(9, pkg.document.fragments.size)
+        // the hash changes with any byte of the article: update it together with the article
+        assertEquals("sha256:4edf9dddfbbef2d4a65c556f4ba1b422a8bc7f0315e68a8198eeab255d6ed556", pkg.versionHash)
     }
 
     @Test

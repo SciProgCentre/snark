@@ -1,0 +1,2 @@
+# The version hash of a package is computed from file bytes: keep line endings the same on every checkout.
+* text=auto eol=lf
