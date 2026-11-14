@@ -40,6 +40,20 @@ descriptor.contributors.first().name   // localized name
 A text field is a string or a node with one value per language. Only `id` is required; unknown keys are ignored.
 If `contributors` is absent, the `authors` of the document descriptor are used.
 
+## Reading a package
+
+```kotlin
+val pkg = snarkHtml.readPackage(packageDirectory)
+pkg.descriptor      // publication fields
+pkg.document        // the same manifest as a document descriptor
+pkg.content         // parsed data tree of the directory
+pkg.versionHash     // "sha256:…"
+pkg.files           // files of the version
+```
+
+`readPackage` fails with `PackageReadException` if the directory has no `document` manifest or the manifest has
+no `id`.
+
 ## Version hash
 
 A package version is identified by the hash of its files:

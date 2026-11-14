@@ -450,3 +450,28 @@ one online build on each machine until the JS target question is decided.
     `.gitattributes` from `snark init`. The repository itself has no such file, so the article hash fixed in T3/T4
     tests may differ between a Windows and a Linux checkout.
 - Questions: none
+
+## R0-02 T3 — 2026-11-14
+
+- Status: done
+- Changed: `snark-package/src/jvmMain/kotlin/space/kscience/snark/pkg/ResearchPackage.kt` (new: `ResearchPackage`,
+  `PackageReadException`, `SnarkHtml.readPackage`); `snark-package/src/jvmTest/kotlin/ReadPackageTest.kt` (new);
+  `snark-package/docs/README-TEMPLATE.md`; `CHANGELOG.md`
+- Tests: `ReadPackageTest` — a package directory is read into both descriptors, the parsed content, the file list
+  (without `build/`) and the version hash; a directory without a manifest and a manifest without `id` fail with
+  `PackageReadException` whose message names what is missing and the directory.
+  `./gradlew :snark-package:jvmTest`: passed. `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - A new exception type `PackageReadException` carries the two errors.
+  - Only the two errors of the task are checked. "At least one fragment" and the form of `id` (`[a-z0-9-]+`) are
+    not checked here; they belong to the check catalog (R0-07) or need decision D6 for the `id` format.
+- Findings outside the task scope:
+  - The spec acceptance "the version hash of the example article is fixed in a test" is possible only after T4:
+    the article manifest has no `id` yet, so `readPackage` rejects it.
+  - `content` is the parsed tree of the whole directory, including directories that are excluded from the version
+    (`build/`, `.snark/`, `.git/`); `parseDirectory` has no exclusion list. For a package inside a Git working copy
+    this reads `.git` as data.
+  - A broken manifest (invalid YAML) is reported by `DataParseException` of `snark-html` when the manifest is
+    awaited, not by `PackageReadException`.
+  - `readPackage` blocks on reading the manifest (`runBlocking`), like `document()`.
+- Questions: none
