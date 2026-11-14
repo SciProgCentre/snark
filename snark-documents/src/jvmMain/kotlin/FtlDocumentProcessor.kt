@@ -64,6 +64,9 @@ public class FtlDocumentProcessor(
      */
     public var currentFragment: String = document.route.toString()
 
+    // visible text of labelled items by key: for a section it is its own counter, not the composite number
+    private val shownNumbers = mutableMapOf<String, String>()
+
     // labelled items in document order, by key
     private val assignedLabels = linkedMapOf<String, Label>()
 
@@ -90,11 +93,12 @@ public class FtlDocumentProcessor(
             )
         }
 
-    private fun assignLabel(key: String?, counter: String, value: Int) {
+    private fun assignLabel(key: String?, counter: String, value: Int, number: String = value.toString()) {
         if (key == null) return
         val first = assignedLabels[key]
         if (first == null) {
-            assignedLabels[key] = Label(key, counter, value.toString(), currentFragment)
+            assignedLabels[key] = Label(key, counter, number, currentFragment)
+            shownNumbers[key] = value.toString()
         } else {
             // the number of the first definition is kept
             collectedDiagnostics += Diagnostic(
@@ -107,6 +111,14 @@ public class FtlDocumentProcessor(
         }
     }
 
+    /**
+     * Number of a section with the numbers of its upper levels: `2.1` for the first level 2 section after the second
+     * level 1 section. An upper level that has no section yet gives `0`.
+     */
+    private fun compositeSectionNumber(level: Int, value: Int): String = (1..level).joinToString(".") {
+        if (it == level) value.toString() else ((counters["section[$it]"] ?: 1) - 1).toString()
+    }
+
     private val refRegex = Regex("""<a class="snark-ref" href="#([^"]*)"></a>""")
 
     /**
@@ -115,15 +127,20 @@ public class FtlDocumentProcessor(
      */
     public fun resolveReferences(html: String): String = refRegex.replace(html) { match ->
         val key = match.groupValues[1]
+        val label = assignedLabels[key]
         // an unknown key keeps the placeholder; it is reported in diagnostics
-        val number = assignedLabels[key]?.number ?: "??"
-        """<a class="snark-ref" href="#$key">$number</a>"""
+        if (label == null) {
+            """<a class="snark-ref" href="#$key">??</a>"""
+        } else {
+            """<a class="snark-ref" href="#$key" data-snark-counter="${label.counter}">${shownNumbers[key]}</a>"""
+        }
     }
 
     private fun List<Any?>.stringArg(index: Int): String? = getOrNull(index)?.toString()
 
-    private fun anchor(classes: String, id: String, text: String): String =
-        """<a class="$classes" id="$id" href="#$id">$text</a>"""
+    // data attributes describe the item for other formats (PDF, JATS, checks); they are not shown
+    private fun anchor(classes: String, id: String, text: String, counter: String, number: String = text): String =
+        """<a class="$classes" id="$id" href="#$id" data-snark-counter="$counter" data-snark-number="$number">$text</a>"""
 
     private val ftlConfig = Configuration(Configuration.VERSION_2_3_32).apply {
         defaultEncoding = "UTF-8"
@@ -146,7 +163,7 @@ public class FtlDocumentProcessor(
             val value = getAndIncrementCounter(counter)
             val key = args.stringArg(1)
             assignLabel(key, counter, value)
-            anchor("snark-label", key ?: ref(counter, value), value.toString())
+            anchor("snark-label", key ?: ref(counter, value), value.toString(), counter)
         })
 
         // ${section(2)} or ${section(2, "sec-names")}
@@ -154,8 +171,9 @@ public class FtlDocumentProcessor(
             val level: Int = args.stringArg(0)?.toIntOrNull() ?: 1
             val counter = getAndIncrementCounter("section[$level]")
             val key = args.stringArg(1)
-            assignLabel(key, "section[$level]", counter)
-            anchor("snark-section snark-label", key ?: ref("section[$level]", counter), counter.toString())
+            val number = compositeSectionNumber(level, counter)
+            assignLabel(key, "section[$level]", counter, number)
+            anchor("snark-section snark-label", key ?: ref("section[$level]", counter), counter.toString(), "section[$level]", number)
         })
 
         // ${ref("fig-tree")}: a link to a labelled item; its number is filled in by resolveReferences

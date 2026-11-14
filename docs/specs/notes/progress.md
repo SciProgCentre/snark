@@ -267,3 +267,32 @@ Task reports for the R0 specifications, newest last. Template: `KICKOFF.md`, sec
   - A duplicate label still renders a second element with the same `id`.
   - After a template error FreeMarker stops the current text node, so the rest of that node is lost in the output.
 - Questions: none (decision F is needed before T2: composite section number in `data-snark-number`)
+
+## R0-04 T2 — 2026-11-14
+
+- Status: done. Owner decision F: accepted (data attributes and a composite section number in the attribute only,
+  visible numbers unchanged).
+- Changed: `snark-documents/src/jvmMain/kotlin/FtlDocumentProcessor.kt` (attributes, composite section number);
+  `snark-documents/src/jvmTest/kotlin/FtlDocumentProcessorTest.kt` (expected markup);
+  `examples/document/src/jvmTest/kotlin/ArticleGoldenTest.kt` (regular expressions accept extra attributes);
+  `snark-documents/docs/README-TEMPLATE.md`; `CHANGELOG.md`; in a separate commit
+  `examples/document/src/jvmTest/resources/golden/article.html`
+- Tests: existing tests of `FtlDocumentProcessorTest` updated: label and section markup with attributes, composite
+  numbers `1, 1.1, 1.2, 2, 2.3`, references with `data-snark-counter`, a section reference still shows the level
+  counter. `./gradlew :snark-documents:jvmTest`: passed. `./gradlew check --offline`: passed with the new golden
+  file. The golden file was checked mechanically: with the `data-snark-*` attributes removed it is identical to the
+  previous one.
+- Deviations from the spec:
+  - The golden file is a separate commit as the spec asks, so the code commit alone fails `ArticleGoldenTest`; the
+    pair of commits is green.
+  - `Label.number` of a section is the composite number, while the visible text of the label and of a reference to
+    it stays the level counter; the processor keeps the visible text separately.
+  - An upper level without a section gives `0` in the composite number (`0.1`).
+  - A reference to an unknown key has no `data-snark-counter`.
+- Findings outside the task scope:
+  - Because level counters are not reset, composite numbers of the article look like `1.1 … 1.6`, and a second
+    level 1 section would continue with `2.7`. If hierarchical numbering is wanted later (R0-03 T4 counter rules),
+    the composite number changes with it.
+  - A label without a key still gets a generated `id` (`snark_counter_figure_2`, for sections `2_1`) and no entry
+    in `labels`.
+- Questions: none

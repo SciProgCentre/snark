@@ -122,6 +122,16 @@ In an equation, put the label into `\tag{}`: `\tag{${label("equation", "eq-key")
 The generated HTML uses `snark-figure`, `snark-image`, `snark-figure-caption`, `snark-label`, `snark-section` and
 `snark-ref` CSS classes, as well as `title`, `author`, `author-name` and `author-affiliation`.
 
+Labels and references carry data attributes for tools that read the HTML. They do not change the visible text:
+
+```html
+<a class="snark-label" id="fig-tree" href="#fig-tree" data-snark-counter="figure" data-snark-number="3">3</a>
+<a class="snark-section snark-label" id="sec-names" href="#sec-names" data-snark-counter="section[2]" data-snark-number="2.1">1</a>
+<a class="snark-ref" href="#fig-tree" data-snark-counter="figure">3</a>
+```
+
+For a section, `data-snark-number` joins the numbers of the upper levels with its own number.
+
 ## See also
 
 * [snark-html](../snark-html) — parsing data and building sites

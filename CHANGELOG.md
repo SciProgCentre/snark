@@ -15,6 +15,9 @@
 
 ### Changed
 
+- `snark-documents`: labels carry `data-snark-counter` and `data-snark-number` attributes, references carry
+  `data-snark-counter`. For a section `data-snark-number` (and `Label.number`) is composite (`2.1`); the visible
+  text is unchanged.
 - `snark-documents`: `FtlDocumentProcessor` collects problems as `Diagnostic` values (`ref.unknown`,
   `label.duplicate`, `template.error`) with the fragment name instead of writing them to the log, and keeps a `Label`
   (key, counter, number, fragment) for every labelled item. `document()` logs the diagnostics after the render.

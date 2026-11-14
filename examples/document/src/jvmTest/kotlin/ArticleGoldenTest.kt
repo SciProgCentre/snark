@@ -27,8 +27,8 @@ class ArticleGoldenTest {
 
     private val golden = Path("src/jvmTest/resources/golden/article.html")
 
-    private val labelRegex = Regex("""<a class="snark-label" id="([a-z]+)-[^"]*" href="#[^"]*">(\d+)</a>""")
-    private val refRegex = Regex("""<a class="snark-ref" href="#([^"]*)">""")
+    private val labelRegex = Regex("""<a class="snark-label" id="([a-z]+)-[^"]*" href="#[^"]*"[^>]*>(\d+)</a>""")
+    private val refRegex = Regex("""<a class="snark-ref" href="#([^"]*)"[^>]*>""")
     private val idRegex = Regex(""" id="([^"]*)"""")
 
     /** The page body with all whitespace runs collapsed. */
