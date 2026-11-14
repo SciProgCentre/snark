@@ -3,7 +3,9 @@ package space.kscience.snark.html.document
 import kotlinx.coroutines.runBlocking
 import kotlinx.html.*
 import kotlinx.html.stream.createHTML
+import space.kscience.dataforge.context.error
 import space.kscience.dataforge.context.info
+import space.kscience.dataforge.context.warn
 import space.kscience.dataforge.context.logger
 import space.kscience.dataforge.context.request
 import space.kscience.dataforge.data.*
@@ -54,10 +56,14 @@ private class PageBasedDocumentBuilder(
     override val documentMeta: Meta get() = page.pageMeta
     override val data: DataTree<*> = page.data.branch(dataRootName) ?: DataTree.EMPTY
 
-    val fragments = mutableListOf<PageFragment>()
+    // fragments with the name of the data they come from
+    val fragments = mutableListOf<Pair<Name, PageFragment>>()
+
+    // fragments written in the descriptor itself are attributed to the descriptor
+    private var fragmentName: Name = dataRootName + "document"
 
     fun fragment(pageFragment: PageFragment) {
-        fragments.add(pageFragment)
+        fragments.add(fragmentName to pageFragment)
     }
 
     override suspend fun fragment(fragment: DocumentFragment, overrideMeta: Meta?) {
@@ -85,7 +91,13 @@ private class PageBasedDocumentBuilder(
             is DataDocumentFragment -> {
                 val data = data[fragment.name]
                     ?: error("Can't find data with name ${fragment.name} for $fragment")
-                fragment(data)
+                val outerName = fragmentName
+                fragmentName = dataRootName + fragment.name
+                try {
+                    fragment(data)
+                } finally {
+                    fragmentName = outerName
+                }
             }
 
             is ListDocumentFragment -> {
@@ -166,12 +178,21 @@ public fun document(
             // Fragments are rendered once; ${ref(...)} numbers are filled in afterwards, so they can point forward.
             val content = createHTML(prettyPrint = false).div {
                 postprocess(templates, TextProcessor { text -> links.process(templates.process(text)) }) {
-                    documentBuilder.fragments.forEach {
-                        fragment(it)
+                    documentBuilder.fragments.forEach { (name, fragment) ->
+                        templates.currentFragment = name.toString()
+                        fragment(fragment)
                     }
                 }
             }.removePrefix("<div>").removeSuffix("</div>")
             unsafe { +templates.resolveReferences(content) }
+            templates.diagnostics.forEach { diagnostic ->
+                val text = "Document $route, fragment ${diagnostic.location?.fragment}: ${diagnostic.message}"
+                if (diagnostic.severity == Severity.ERROR) {
+                    site.context.logger.error { text }
+                } else {
+                    site.context.logger.warn { text }
+                }
+            }
         }
     }
 }

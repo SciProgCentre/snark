@@ -3,8 +3,6 @@ package space.kscience.snark.html.document
 import freemarker.template.*
 import space.kscience.dataforge.context.Context
 import space.kscience.dataforge.context.ContextAware
-import space.kscience.dataforge.context.error
-import space.kscience.dataforge.context.logger
 import space.kscience.dataforge.meta.int
 import space.kscience.dataforge.meta.string
 import space.kscience.dataforge.meta.toMap
@@ -60,8 +58,54 @@ public class FtlDocumentProcessor(
         }
     }
 
-    // numbers of labelled items assigned during the render, by key
-    private val assignedLabels = mutableMapOf<String, String>()
+    /**
+     * Data name of the fragment that is rendered now. Set it before each fragment is rendered: labels, references
+     * and diagnostics are attributed to it.
+     */
+    public var currentFragment: String = document.route.toString()
+
+    // labelled items in document order, by key
+    private val assignedLabels = linkedMapOf<String, Label>()
+
+    /** Labelled items defined so far, in document order, by key. */
+    public val labels: Map<String, Label> get() = assignedLabels
+
+    // every ${ref("key")}: key to the fragment that uses it
+    private val referenceUses = mutableListOf<Pair<String, String>>()
+
+    private val collectedDiagnostics = mutableListOf<Diagnostic>()
+
+    /**
+     * Problems found during the render: template errors, duplicate label keys and references to unknown keys.
+     * It is complete after all fragments are rendered, because a reference may point to a label defined later.
+     */
+    public val diagnostics: List<Diagnostic>
+        get() = collectedDiagnostics + referenceUses.filter { (key, _) -> key !in assignedLabels }.map { (key, fragment) ->
+            Diagnostic(
+                code = "ref.unknown",
+                severity = Severity.WARNING,
+                message = "Reference to an unknown label '$key'.",
+                location = Location(fragment),
+                hint = "Define a label with the key '$key' or correct the key.",
+            )
+        }
+
+    private fun assignLabel(key: String?, counter: String, value: Int) {
+        if (key == null) return
+        val first = assignedLabels[key]
+        if (first == null) {
+            assignedLabels[key] = Label(key, counter, value.toString(), currentFragment)
+        } else {
+            // the number of the first definition is kept
+            collectedDiagnostics += Diagnostic(
+                code = "label.duplicate",
+                severity = Severity.ERROR,
+                message = "Label '$key' is already defined in fragment '${first.fragment}'.",
+                location = Location(currentFragment),
+                hint = "Label keys must be unique in a document.",
+            )
+        }
+    }
 
     private val refRegex = Regex("""<a class="snark-ref" href="#([^"]*)"></a>""")
 
@@ -71,10 +115,8 @@ public class FtlDocumentProcessor(
      */
     public fun resolveReferences(html: String): String = refRegex.replace(html) { match ->
         val key = match.groupValues[1]
-        val number = assignedLabels[key] ?: run {
-            logger.error { "Unknown reference '$key' in document ${document.route}" }
-            "??"
-        }
+        // an unknown key keeps the placeholder; it is reported in diagnostics
+        val number = assignedLabels[key]?.number ?: "??"
         """<a class="snark-ref" href="#$key">$number</a>"""
     }
 
@@ -86,7 +128,12 @@ public class FtlDocumentProcessor(
     private val ftlConfig = Configuration(Configuration.VERSION_2_3_32).apply {
         defaultEncoding = "UTF-8"
         templateExceptionHandler = TemplateExceptionHandler { te: TemplateException, _, _ ->
-            logger.error(te) { "An exception while rendering template" }
+            collectedDiagnostics += Diagnostic(
+                code = "template.error",
+                severity = Severity.ERROR,
+                message = "Template error: " + (te.message?.lineSequence()?.firstOrNull() ?: te.toString()),
+                location = Location(currentFragment),
+            )
         }
     }
 
@@ -98,7 +145,7 @@ public class FtlDocumentProcessor(
             val counter = args.stringArg(0) ?: "@default"
             val value = getAndIncrementCounter(counter)
             val key = args.stringArg(1)
-            if (key != null) assignedLabels[key] = value.toString()
+            assignLabel(key, counter, value)
             anchor("snark-label", key ?: ref(counter, value), value.toString())
         })
 
@@ -107,13 +154,15 @@ public class FtlDocumentProcessor(
             val level: Int = args.stringArg(0)?.toIntOrNull() ?: 1
             val counter = getAndIncrementCounter("section[$level]")
             val key = args.stringArg(1)
-            if (key != null) assignedLabels[key] = counter.toString()
+            assignLabel(key, "section[$level]", counter)
             anchor("snark-section snark-label", key ?: ref("section[$level]", counter), counter.toString())
         })
 
         // ${ref("fig-tree")}: a link to a labelled item; its number is filled in by resolveReferences
         put("ref", TemplateMethodModelEx { args: List<Any?> ->
-            """<a class="snark-ref" href="#${args.stringArg(0) ?: ""}"></a>"""
+            val key = args.stringArg(0) ?: ""
+            referenceUses += key to currentFragment
+            """<a class="snark-ref" href="#$key"></a>"""
         })
 
         put("documentMeta", document.documentMeta.toMap().plus(

@@ -15,6 +15,10 @@
 
 ### Changed
 
+- `snark-documents`: `FtlDocumentProcessor` collects problems as `Diagnostic` values (`ref.unknown`,
+  `label.duplicate`, `template.error`) with the fragment name instead of writing them to the log, and keeps a `Label`
+  (key, counter, number, fragment) for every labelled item. `document()` logs the diagnostics after the render.
+- `snark-documents`: a repeated label key keeps the number of the first definition (the last one won before).
 - `snark-html`: a front matter block or a YAML/JSON file that can't be parsed fails with `DataParseException`, which
   names the data item and the file and keeps the parser message.
 - `snark-documents`: binary files in subdirectories of a document are served under their relative path

@@ -8,6 +8,7 @@ import space.kscience.dataforge.meta.put
 import space.kscience.dataforge.names.Name
 import space.kscience.dataforge.names.asName
 import kotlin.test.Test
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
 
 class FtlDocumentProcessorTest {
@@ -54,12 +55,40 @@ class FtlDocumentProcessorTest {
     @Test
     fun referencesAreResolvedAfterRender() {
         val processor = processor()
+        processor.currentFragment = "doc.intro"
         val text = processor.process("\${ref(\"fig-b\")}|\${ref(\"missing\")}|\${label(\"figure\")}|\${label(\"figure\", \"fig-b\")}")
         val (forward, unknown) = processor.resolveReferences(text).split("|")
         // a forward reference gets the number assigned later
         assertEquals("""<a class="snark-ref" href="#fig-b">2</a>""", forward)
-        // current behaviour for an unknown key, to be replaced by a diagnostic in R0-04
+        // an unknown key keeps the placeholder and is reported with the fragment that uses it
         assertEquals("""<a class="snark-ref" href="#missing">??</a>""", unknown)
+        val diagnostic = processor.diagnostics.single()
+        assertEquals("ref.unknown", diagnostic.code)
+        assertEquals(Severity.WARNING, diagnostic.severity)
+        assertEquals(Location("doc.intro"), diagnostic.location)
+        assertContains(diagnostic.message, "missing")
+    }
+
+    @Test
+    fun labelsKeepCounterAndFragmentAndDuplicatesAreReported() {
+        val processor = processor()
+        processor.currentFragment = "doc.first"
+        processor.process("\${label(\"figure\", \"fig-a\")} \${section(2, \"sec-a\")}")
+        processor.currentFragment = "doc.second"
+        val text = processor.process("\${label(\"figure\", \"fig-a\")} \${ref(\"fig-a\")} \${unknownFunction()}")
+
+        assertEquals(
+            listOf(Label("fig-a", "figure", "1", "doc.first"), Label("sec-a", "section[2]", "1", "doc.first")),
+            processor.labels.values.toList()
+        )
+        // the number of the first definition is used
+        assertContains(processor.resolveReferences(text), """<a class="snark-ref" href="#fig-a">1</a>""")
+        // a duplicate key and a template error are reported with the fragment where they happen
+        assertEquals(
+            listOf("label.duplicate" to Severity.ERROR, "template.error" to Severity.ERROR),
+            processor.diagnostics.map { it.code to it.severity }
+        )
+        assertEquals(setOf(Location("doc.second")), processor.diagnostics.map { it.location }.toSet())
     }
 
     @Test

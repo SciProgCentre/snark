@@ -231,3 +231,39 @@ Task reports for the R0 specifications, newest last. Template: `KICKOFF.md`, sec
 - Questions:
   - D7: which CI should run `./gradlew check` — Gitea/Forgejo Actions on `git.sciprog.center`, the GitHub mirror, or
     none for now?
+
+## Owner decisions — 2026-11-14
+
+- Article example (question of R0-01 T6): no chapters are added to `examples/document/data/article` for now. The
+  golden file and the expected numbers stay as committed (Section 4 only; five dangling section references are a
+  known state). Spec numbers that assume the full article (R0-01 T6, R0-04 acceptance "6 figures, 10 listings",
+  `00-architecture.md` test data) do not apply until the chapters appear.
+- D7 (question of R0-01 T8): no CI for now; `./gradlew check` is run locally.
+
+## R0-04 T1 — 2026-11-14
+
+- Status: done
+- Changed: `snark-documents/src/jvmMain/kotlin/Diagnostic.kt` (new: `Severity`, `Location`, `Diagnostic`, `Label`);
+  `snark-documents/src/jvmMain/kotlin/FtlDocumentProcessor.kt` (`currentFragment`, `labels`, `diagnostics`; no
+  logger); `snark-documents/src/jvmMain/kotlin/DocumentBuilder.kt` (the builder keeps the data name of every
+  fragment, `document()` sets `currentFragment` before each fragment and logs the diagnostics);
+  `snark-documents/src/jvmTest/kotlin/FtlDocumentProcessorTest.kt` (T4.4 updated, one test added); `CHANGELOG.md`
+- Tests: `referencesAreResolvedAfterRender` now also expects one `ref.unknown` warning with the fragment name;
+  `labelsKeepCounterAndFragmentAndDuplicatesAreReported` checks `Label` values, the first-definition rule and the
+  `label.duplicate` and `template.error` diagnostics. `./gradlew :snark-documents:jvmTest`: passed.
+  `./gradlew check --offline`: passed; the article golden file is unchanged.
+- Deviations from the spec:
+  - `Label` is declared in this task (the task says "keep `Label`"), `LabelIndex` stays in T3.
+  - `ref.unknown` diagnostics are computed when `diagnostics` is read (references whose key has no label), not
+    inside `resolveReferences`, so the list does not depend on how many times the HTML is resolved.
+  - Fragment name is the full data name (`article.model.intro`). Fragments written in the descriptor itself
+    (`markup`, `image`) are attributed to the descriptor (`<document>.document`).
+  - `document()` logs the collected diagnostics (warning or error) so that the site does not become silent before
+    `ResolvedDocument` (T3) carries them. Severity of `ref.unknown` is `WARNING`; strict mode is T7.
+  - `Location.line` is not filled: FreeMarker reports a line inside one text node, not inside the file.
+- Findings outside the task scope:
+  - A template syntax error (for example an unclosed `${`) is thrown by the `Template` constructor and still
+    aborts the render with a FreeMarker `ParseException`; only runtime template errors become `template.error`.
+  - A duplicate label still renders a second element with the same `id`.
+  - After a template error FreeMarker stops the current text node, so the rest of that node is lost in the output.
+- Questions: none (decision F is needed before T2: composite section number in `data-snark-number`)
