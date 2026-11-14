@@ -420,3 +420,33 @@ one online build on each machine until the JS target question is decided.
     2 s each. The cause was not found (the example test starts a Ktor test host with a directory watcher); watch
     for a repetition.
 - Questions: none
+
+## R0-02 T2 — 2026-11-14
+
+- Status: done
+- Changed: `snark-package/src/jvmMain/kotlin/space/kscience/snark/pkg/PackageFiles.kt` (new: `PackageFile`,
+  `listPackageFiles`, `canonicalFileList`, `versionHash`, `SNARK_IGNORE_FILE`);
+  `snark-package/src/jvmTest/kotlin/PackageFilesTest.kt` (new); `snark-package/docs/README-TEMPLATE.md`;
+  `CHANGELOG.md`
+- Tests: `PackageFilesTest` — the canonical list and the hash of a two-file package equal the values computed with
+  `sha256sum`; the order of files does not matter; one changed byte changes the hash; `.git`, `.snark`, `build`
+  and `.snarkignore` patterns exclude files; a Cyrillic path gives the same hash in composed and decomposed
+  Unicode form. `./gradlew :snark-package:jvmTest`: passed. `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - `.git/`, `.snark/` and `build/` are excluded at any depth (they are treated as patterns without a leading
+    `/`), so `code/build/` is excluded too. The spec does not say whether they are root-only.
+  - `.snarkignore` semantics, where the spec says only "simple glob patterns": `*` within a name, `**` across
+    directories, `?`, a trailing `/` for a directory, a leading `/` or a `/` inside anchors the pattern at the
+    package root, a pattern without `/` matches in any directory, `#` starts a comment. No negation (`!`).
+  - `.snarkignore` itself is part of the version.
+  - The functions are top-level; the list is saved as `MANIFEST.sha256` by the build (R0-10), not here.
+- Findings outside the task scope:
+  - The tests ran on Windows only (`\` separators); the Linux run of the acceptance needs CI or another machine.
+  - `sha256sum` of Git for Windows prints ` *` (binary mode) between hash and path; `sha256sum -c` accepts the
+    two-space form produced here.
+  - Symbolic links are followed for files and not for directories (the default of `Files.walk`); a package with
+    links is not specified.
+  - Git may change line endings on checkout (`core.autocrlf`), which changes the hash; the spec relies on
+    `.gitattributes` from `snark init`. The repository itself has no such file, so the article hash fixed in T3/T4
+    tests may differ between a Windows and a Linux checkout.
+- Questions: none

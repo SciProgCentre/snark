@@ -9,7 +9,8 @@
   `document()` is built on it.
 - `snark-package`: new module. `PackageDescriptor` reads the publication fields of `document.yaml` (identifier,
   version, license, localized title and abstract, contributors, artifacts, declarations) next to the document
-  descriptor; documents without the new fields are still read.
+  descriptor; documents without the new fields are still read. `listPackageFiles`, `canonicalFileList` and
+  `versionHash` compute the version hash of a package directory in the `sha256sum` format, honouring `.snarkignore`.
 - `snark-documents`: `ResolvedDocument.ownerOf(label)` finds the element a label numbers (figure, table, listing,
   display formula, heading, bibliography item or paragraph); `ResolvedDocument.body` is the body parsed with jsoup
   (new dependency `org.jsoup:jsoup`).
