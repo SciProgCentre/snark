@@ -40,6 +40,99 @@ descriptor.contributors.first().name   // localized name
 A text field is a string or a node with one value per language. Only `id` is required; unknown keys are ignored.
 If `contributors` is absent, the `authors` of the document descriptor are used.
 
+## Manifest format
+
+Package fields are top-level keys of `document.yaml`, next to the document keys (`route`, `fragments`,
+`stylesheets`, `scripts`, `documentMeta`) described in [snark-documents](../snark-documents).
+
+| Key            | Type                     | Meaning                                                        |
+|----------------|--------------------------|----------------------------------------------------------------|
+| `id`           | string, required         | Package identifier, unique within the journal                  |
+| `version`      | integer, default `1`     | Number of the submitted version                                |
+| `license`      | string                   | SPDX identifier of the text license, for example `CC-BY-4.0`   |
+| `profile`      | string                   | Journal profile identifier                                     |
+| `language`     | string                   | Main language, for example `ru`                                |
+| `type`         | string                   | Article type from the journal profile                          |
+| `title`        | localized text           | Title                                                          |
+| `abstract`     | localized text           | Abstract                                                       |
+| `keywords`     | localized list           | Keywords: `{ ru: [...], en: [...] }` or one list               |
+| `plainSummary` | localized text           | Summary for non-specialists                                    |
+| `contributors` | list                     | Authors and other contributors, see below                      |
+| `artifacts`    | list                     | Code and data, see below                                       |
+| `declarations` | node                     | `ai` (`used`, `statement`), `conflicts`, `funding`, `dataAvailability`, `codeAvailability` |
+| `bibliography` | string                   | Bibliography file, relative to the package directory           |
+| `rinc`         | node                     | Russian Science Citation Index fields: `udc`, `edn`            |
+| `previous`     | node                     | Previous version: `hash`, `reason`                             |
+
+A localized text is a string (`title: "Title"`) or one value per language (`title: { ru: "…", en: "…" }`).
+`Localized.get("en")` returns the value for a language or the value given without a language.
+
+Contributor:
+
+| Key             | Type           | Meaning                                              |
+|-----------------|----------------|------------------------------------------------------|
+| `name`          | localized text, required | Name as printed                            |
+| `orcid`         | string         | ORCID identifier; optional                           |
+| `email`         | string         | E-mail                                               |
+| `corresponding` | boolean        | Corresponding author, default `false`                |
+| `roles`         | list           | CRediT roles, for example `[software, writing-original-draft]` |
+| `affiliations`  | list           | Organisations: `name` (localized text), `ror`        |
+| `spin`          | string         | SPIN code of the Russian Science Citation Index      |
+
+Artifact:
+
+| Key           | Type   | Meaning                                                     |
+|---------------|--------|-------------------------------------------------------------|
+| `kind`        | string | `code`, `data` or `other`                                   |
+| `ref`         | string | Immutable reference: a URL with a commit hash or a DOI      |
+| `license`     | string | SPDX identifier                                             |
+| `description` | string | What the artifact contains                                  |
+
+A full example:
+
+```yaml
+id: snark-2026-0001
+version: 1
+license: CC-BY-4.0
+profile: snark-journal-se
+language: ru
+type: research-article
+
+title: { ru: "Заголовок", en: "Title" }
+abstract: { ru: "Аннотация", en: "Abstract" }
+keywords: { ru: ["дерево контента"], en: ["content tree"] }
+
+contributors:
+  - name: { ru: "Иванов И. И.", en: "Ivanov I. I." }
+    orcid: "0000-0000-0000-0000"
+    email: author@example.org
+    corresponding: true
+    roles: [conceptualization, software]
+    affiliations:
+      - name: { ru: "Центр", en: "Centre" }
+        ror: "https://ror.org/000000000"
+
+artifacts:
+  - kind: code
+    ref: "https://example.org/repo/tree/0123abc"
+    license: Apache-2.0
+  - kind: data
+    ref: "doi:10.5281/zenodo.0000000"
+
+declarations:
+  ai: { used: false }
+  funding: "Grant 00-00-00000"
+
+bibliography: references.bib
+
+route: article
+fragments:
+  - { type: data, name: summary }
+```
+
+Which fields a journal requires is defined by its profile, not by this module. The `agent/` directory and the
+`agentAvailability` key are reserved; they are part of the version hash and are not processed.
+
 ## Reading a package
 
 ```kotlin

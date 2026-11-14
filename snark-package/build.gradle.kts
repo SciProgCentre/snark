@@ -3,6 +3,8 @@ plugins {
     `maven-publish`
 }
 
+description = "Article packages: the publication manifest and the version hash of a document directory"
+
 kscience {
     jvm()
     useSerialization()

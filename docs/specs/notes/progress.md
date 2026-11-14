@@ -509,3 +509,22 @@ one online build on each machine until the JS target question is decided.
     article text), and the `declarations.ai` statement ("The Markdown markup of this example was prepared from the
     manuscript with the help of an LLM."). No ORCID, e-mail, roles, affiliation, funding or conflict statements
     were invented.
+
+## R0-02 T5 — 2026-11-14
+
+- Status: done
+- Changed: `snark-package/docs/README-TEMPLATE.md` (section "Manifest format": tables of package, contributor and
+  artifact fields and a full example); `docs/README-TEMPLATE.md` (link "Article packages" in Guides);
+  `snark-package/build.gradle.kts` (project `description`, used by the README and the POM);
+  `snark-package/README.md` (generated with `:snark-package:generateReadme`)
+- Tests: none added (documentation). The template was rendered with `./gradlew :snark-package:generateReadme`
+  to check it. `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - The `CHANGELOG.md` entries for `snark-package` were written with T1–T4; nothing was added here.
+  - Only `snark-package/README.md` was generated. The root `README.md` and the READMEs of other modules were not
+    regenerated, so the new link appears in the root README after the next `generateReadme` run.
+- Findings outside the task scope:
+  - Generated READMEs of other modules are stale (version `0.3.0-dev-3`, old `markup` row, no module description
+    for `snark-documents`: its description exists only in the committed README, not in a build script). One
+    `./gradlew generateReadme` run and a review of the diff would bring them up to date.
+- Questions: none

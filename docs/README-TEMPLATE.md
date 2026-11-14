@@ -61,6 +61,7 @@ readers and processors: load a plugin with `plugin(SnarkHtml)` and get it with `
 * [Links](snark-html/docs/links.md) — link resolution and postprocessing
 * [Languages](snark-html/docs/languages.md) — multi-language sites
 * [Documents](snark-documents) — scientific documents with automatic numbering
+* [Article packages](snark-package) — publication manifest and version hash of a document directory
 * [Serving with Ktor](snark-ktor) and the [MCP server](snark-ktor/docs/mcp.md)
 * [Gradle plugin](snark-gradle-plugin) — distribution, MCP task and deployment
 
