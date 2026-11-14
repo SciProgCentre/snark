@@ -13,6 +13,8 @@
   `versionHash` compute the version hash of a package directory in the `sha256sum` format, honouring `.snarkignore`.
   `SnarkHtml.readPackage(directory)` returns a `ResearchPackage`: both descriptors, the parsed content, the files
   and the version hash.
+- `snark-package`: `JournalProfile` with the built-in `JournalProfile.DEFAULT`, read from `defaults.yaml` in the
+  module resources: counters start from 1 and show the number alone.
 - `snark-documents`: `ExportPageContext` resolves links for a document exported to a single directory (files of
   the document relative to the document file, other pages through `site.baseUrl`), and
   `ExportPageContext.renderDocument(data, …)` renders a document without a site.

@@ -613,3 +613,32 @@ one online build on each machine until the JS target question is decided.
     with the key and the fragment. The acceptance numbers "6 figures, 10 listings" do not apply to the article as
     committed (3 figures, no listings; owner decision of 2026-11-14).
 - Questions: none
+
+## R0-03 T1 — 2026-11-14
+
+- Status: done
+- Changed: `snark-package/src/jvmMain/resources/space/kscience/snark/pkg/defaults.yaml` (new);
+  `snark-package/src/jvmMain/kotlin/space/kscience/snark/pkg/JournalProfile.kt` (new: `JournalProfile`,
+  `JournalProfile.DEFAULT`, `CounterRule`); `snark-package/src/jvmTest/kotlin/JournalProfileTest.kt` (new);
+  `CHANGELOG.md`
+- Tests: `JournalProfileTest.defaultProfileDescribesTheEngineWithoutAJournal` — id, version, no root, no
+  resources, no required paths, no check settings; for several counters the default rule (start 1, no prefix,
+  the number alone) gives the same first number as `FtlDocumentProcessor`.
+  `./gradlew :snark-package:jvmTest`: passed. `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - `defaults.yaml` lies in the package of the module (`space/kscience/snark/pkg/defaults.yaml`), not at the
+    resource root, so it cannot clash with a file of another module on the class path.
+  - The defaults hold one rule for every counter, `numbering.default { start: 1, format: "{n}" }`, instead of a
+    list of counters: the engine accepts any counter name. `JournalProfile.counter(name)` reads
+    `numbering.counters.<name>` over this default and returns a `CounterRule` (start, prefix, format); this
+    accessor is not in the API sketch.
+  - `JournalProfile` already has all members of the sketch except `read(root)` (T2); `checkConfig` and `resource`
+    are exercised with a real profile in T2.
+  - `JournalProfile.DEFAULT` is a lazily read constant, not state: it is never reassigned and nothing reads it as
+    "the current profile".
+- Findings outside the task scope:
+  - `start` in the default rule describes the present behaviour, but it also makes the first number configurable
+    from a profile. The owner rule recorded earlier is that numbers are not set by hand; T4 should decide whether a
+    profile may change `start` or only `prefix` and `format`.
+  - Section numbering (`numbering.sections.depth`) has no default: the engine does not limit the depth.
+- Questions: none

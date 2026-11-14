@@ -1,0 +1,10 @@
+# SNARK defaults: the lowest metadata layer under every journal profile.
+# The values describe what the engine does without a profile.
+id: snark-default
+version: 1
+
+numbering:
+  # rule of a counter that a profile does not describe: counted from 1, the number alone, no prefix
+  default:
+    start: 1
+    format: "{n}"
