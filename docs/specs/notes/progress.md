@@ -55,3 +55,26 @@ Task reports for the R0 specifications, newest last. Template: `KICKOFF.md`, sec
     in the test host (404), not only an occasional `ConcurrentModificationException`.
   - `document()` still blocks with `runBlocking` inside the page renderer (existing `TODO`); left as the spec says.
 - Questions: none
+
+## R0-01 T2 — 2026-11-14
+
+- Status: done
+- Changed: `snark-documents/src/jvmMain/kotlin/DocumentBuilder.kt` (the `markup` branch adds the parsed fragment;
+  content type from the fragment meta `contentType`, `text/markdown` by default);
+  `snark-documents/src/jvmMain/kotlin/RegexDocumentProcessor.kt` (deleted);
+  `snark-documents/docs/README-TEMPLATE.md` (`markup` row); `snark-documents/src/jvmTest/kotlin/DocumentBuilderTest.kt`
+  (new); `CHANGELOG.md` (Removed, Fixed)
+- Tests: `DocumentBuilderTest.markupFragmentIsRendered` — a `document.yaml` with `type: markup, text: "**bold**"`
+  rendered through `SnarkHtml.staticSite` gives `<strong>bold</strong>`; a second fragment with
+  `meta.contentType: html` is passed through as raw HTML. `./gradlew :snark-documents:jvmTest`: passed.
+  `./gradlew check --offline`: passed.
+- Deviations from the spec: none
+- Findings outside the task scope:
+  - `snark-documents/README.md` is generated from the template and still says "Not rendered yet" until the readme
+    generation task is run (AGENTS.md forbids editing it by hand).
+  - Before the fix a `markup` fragment without `contentType` failed with "Parser ... not found" instead of being
+    silently dropped: `getContentType` returns an empty string for `Name.EMPTY`.
+  - `SnarkHtml.FILE_NAME_KEY` and `SnarkHtml.CONTENT_TYPE_KEY` are both `contentType`, so `prepareHeaderAction`
+    writes the file name and then overwrites it with the content type; the file name is never stored.
+  - `LayoutDocumentFragment` is still `TODO("Layouts are not implemented")` and fails at render time.
+- Questions: none

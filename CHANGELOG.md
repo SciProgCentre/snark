@@ -21,8 +21,14 @@
   `<code>` is not processed.
 - `snark-html`: `${...}` expressions in Markdown are kept as literal text, so math or emphasis syntax does not break them.
 
+### Removed
+
+- `snark-documents`: unused `RegexDocumentProcessor`.
+
 ### Fixed
 
+- `snark-documents`: `markup` fragments of a document descriptor were parsed but not added to the page. They are
+  rendered now; the markup type is taken from `contentType` in the fragment meta, Markdown by default.
 - `snark-documents`: `allDocuments` registered documents from parallel coroutines, so a Ktor site could throw
   `ConcurrentModificationException` or miss a random document after start. Documents are now registered one by one
   in the calling thread, ordered by data name.

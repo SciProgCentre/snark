@@ -54,7 +54,7 @@ Fragment types:
 | `data`   | `name`              | A data item from the document directory             |
 | `image`  | `ref`, meta `caption`, `alt` | A figure with an optional caption          |
 | `list`   | `fragments`         | A nested list of fragments                          |
-| `markup` | `text`              | Not rendered yet                                    |
+| `markup` | `text`, meta `contentType` | Inline markup, Markdown by default           |
 | `layout` | `fragments`         | Not implemented yet                                 |
 
 A `data` item must be a parsed page fragment, for example a Markdown or HTML file.

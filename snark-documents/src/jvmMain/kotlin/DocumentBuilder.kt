@@ -11,6 +11,7 @@ import space.kscience.dataforge.io.Binary
 import space.kscience.dataforge.meta.Laminate
 import space.kscience.dataforge.meta.Meta
 import space.kscience.dataforge.meta.get
+import space.kscience.dataforge.meta.put
 import space.kscience.dataforge.meta.string
 import space.kscience.dataforge.names.*
 import space.kscience.dataforge.workspace.filterByType
@@ -76,7 +77,9 @@ private class PageBasedDocumentBuilder(
 
             is MarkupDocumentFragment -> {
                 val snarkHtml = page.context.request(SnarkHtml)
-                snarkHtml.parseMarkup(Name.EMPTY, fragment.text, fragment.meta)
+                // the content type is taken from the fragment meta, Markdown by default
+                val meta = Laminate(fragment.meta, Meta { SnarkHtml.CONTENT_TYPE_KEY put "text/markdown" })
+                fragment(snarkHtml.parseMarkup(Name.EMPTY, fragment.text, meta))
             }
 
             is DataDocumentFragment -> {
