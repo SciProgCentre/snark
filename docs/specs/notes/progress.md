@@ -388,3 +388,35 @@ change failed in `:kotlinNpmInstall` ("Can't make a request in offline mode" for
 `snark-core` (finding of task 0). One online `./gradlew check` refilled the cache and passed; `./gradlew check
 --offline` passes again after it. No source change was needed. Consequence: every change of the version catalog needs
 one online build on each machine until the JS target question is decided.
+
+## R0-02 T1 — 2026-11-14
+
+- Status: done
+- Changed: new module `snark-package` (`build.gradle.kts`, `docs/README-TEMPLATE.md`,
+  `src/jvmMain/kotlin/space/kscience/snark/pkg/LocalizedText.kt`, `PackageDescriptor.kt`,
+  `src/jvmTest/kotlin/PackageDescriptorTest.kt`); `settings.gradle.kts` (module included); `CHANGELOG.md`
+- Tests: `PackageDescriptorTest.fullManifest` reads every field of a full manifest, including localized fields, a
+  contributor without ORCID and an unknown key; `oldStyleManifest` reads
+  `examples/document/data/article/document.yaml` (title, author as contributor, defaults, `id` fails only when it
+  is read) and the old single `affiliation` string. `./gradlew :snark-package:jvmTest`: passed.
+  `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - Own `Localized<T>` with the alias `LocalizedText` instead of `LocalizedString` of `snark-html`, which resolves
+    values through a page context (discrepancy H of `development-plan.md`). It also reads lists (`keywords`).
+  - The module depends on `snark-documents` (module template, and `ResearchPackage.document` of T3 needs
+    `DocumentDescriptor`), while the module table of `00-architecture.md` names `snark-html`.
+  - Localized fields, `roles`, `contributors`, `affiliations` and `artifacts` are read-only properties; scalar
+    fields are `var` as in the sketch. Nothing in R0 writes a manifest through the descriptor.
+  - Beyond the sketch: `keywords`, `plainSummary`, `rinc`, `previous` (they are in the manifest format), and
+    `hasAuthorsAndContributors` for the warning that `snark check` gives when both lists are present.
+  - Languages of a localized value are kept sorted by code, so `resolve()` without a language does not depend on
+    the order of keys in the file.
+  - The descriptor does not validate the form of `id` (`[a-z0-9-]+`); structural checks are T3 and R0-07.
+- Findings outside the task scope:
+  - `id` is checked lazily: `PackageDescriptor.read` succeeds without it and the error appears when `id` is read.
+    `readPackage` (T3) must read it eagerly to fail with a clear message.
+  - A contributor without `name` fails only when `name` is read, for the same reason.
+  - During the full check `ArticleGoldenTest` once took 686 s instead of 2 s and still passed; three reruns took
+    2 s each. The cause was not found (the example test starts a Ktor test host with a directory watcher); watch
+    for a repetition.
+- Questions: none
