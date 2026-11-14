@@ -379,3 +379,12 @@ Task reports for the R0 specifications, newest last. Template: `KICKOFF.md`, sec
     accordingly; nested cases follow "nearest wins".
   - With a duplicate key `ownerOf` returns the owner of the first element with that id.
 - Questions: none
+
+### Correction to R0-04 T5 — 2026-11-14
+
+The T5 commit was made before the full check had finished green. The first `./gradlew check --offline` after the
+change failed in `:kotlinNpmInstall` ("Can't make a request in offline mode" for the Kotlin karma tarball): changing
+`gradle/libs.versions.toml` invalidated the Kotlin JS tool installation, which belongs to the unused `js()` target of
+`snark-core` (finding of task 0). One online `./gradlew check` refilled the cache and passed; `./gradlew check
+--offline` passes again after it. No source change was needed. Consequence: every change of the version catalog needs
+one online build on each machine until the JS target question is decided.
