@@ -2,7 +2,6 @@ package space.kscience.snark.html.document
 
 import kotlinx.coroutines.runBlocking
 import kotlinx.html.*
-import kotlinx.html.stream.createHTML
 import space.kscience.dataforge.context.error
 import space.kscience.dataforge.context.info
 import space.kscience.dataforge.context.warn
@@ -18,7 +17,6 @@ import space.kscience.dataforge.meta.string
 import space.kscience.dataforge.names.*
 import space.kscience.dataforge.workspace.filterByType
 import space.kscience.snark.SnarkContext
-import space.kscience.snark.TextProcessor
 import space.kscience.snark.html.*
 import kotlin.reflect.typeOf
 
@@ -48,12 +46,12 @@ public suspend fun DocumentBuilder.fragment(fragmentName: String) {
     this.fragment(site.siteData[fragmentName] ?: error("Can't find data fragment for $fragmentName in site data."))
 }
 
-private class PageBasedDocumentBuilder(
+internal class PageBasedDocumentBuilder(
     val page: PageContextWithData,
     private val dataRootName: Name,
+    override val documentMeta: Meta,
 ) : DocumentBuilder {
     override val route: Name get() = page.pageRoute
-    override val documentMeta: Meta get() = page.pageMeta
     override val data: DataTree<*> = page.data.branch(dataRootName) ?: DataTree.EMPTY
 
     // fragments with the name of the data they come from
@@ -140,20 +138,10 @@ public fun document(
         site.static(route + it.name, it)
     }
     page(route, descriptor.documentMeta ?: Meta.EMPTY) {
-        //TODO think about avoiding blocking
-        val documentBuilder = runBlocking {
-            PageBasedDocumentBuilder(contextOf<PageContextWithData>(), dataName).apply {
-                descriptor.fragments.forEach {
-                    fragment(it)
-                }
-                documentBlock()
-            }
-        }
         val pageContext = contextOf<PageContextWithData>()
         val documentPath = route.toWebPath()
-
-        val templates = FtlDocumentProcessor(site.context, documentBuilder, page = pageContext)
-        val links = WebPageTextProcessor(pageContext)
+        //TODO think about avoiding blocking
+        val resolved = runBlocking { renderDocument(dataName, descriptor, documentBlock) }
 
         head {
             title(descriptor.title ?: "Snark document")
@@ -174,18 +162,8 @@ public fun document(
                 }
             }
 
-            // text is processed as a template; snark:// links in href and src attributes are resolved as well.
-            // Fragments are rendered once; ${ref(...)} numbers are filled in afterwards, so they can point forward.
-            val content = createHTML(prettyPrint = false).div {
-                postprocess(templates, TextProcessor { text -> links.process(templates.process(text)) }) {
-                    documentBuilder.fragments.forEach { (name, fragment) ->
-                        templates.currentFragment = name.toString()
-                        fragment(fragment)
-                    }
-                }
-            }.removePrefix("<div>").removeSuffix("</div>")
-            unsafe { +templates.resolveReferences(content) }
-            templates.diagnostics.forEach { diagnostic ->
+            unsafe { +resolved.bodyHtml }
+            resolved.diagnostics.forEach { diagnostic ->
                 val text = "Document $route, fragment ${diagnostic.location?.fragment}: ${diagnostic.message}"
                 if (diagnostic.severity == Severity.ERROR) {
                     site.context.logger.error { text }

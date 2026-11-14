@@ -74,7 +74,10 @@ public class FtlDocumentProcessor(
     public val labels: Map<String, Label> get() = assignedLabels
 
     // every ${ref("key")}: key to the fragment that uses it
-    private val referenceUses = mutableListOf<Pair<String, String>>()
+    private val referenceUses = mutableListOf<ReferenceUse>()
+
+    /** Every `${ref("key")}` processed so far, in document order. */
+    public val references: List<ReferenceUse> get() = referenceUses
 
     private val collectedDiagnostics = mutableListOf<Diagnostic>()
 
@@ -83,7 +86,7 @@ public class FtlDocumentProcessor(
      * It is complete after all fragments are rendered, because a reference may point to a label defined later.
      */
     public val diagnostics: List<Diagnostic>
-        get() = collectedDiagnostics + referenceUses.filter { (key, _) -> key !in assignedLabels }.map { (key, fragment) ->
+        get() = collectedDiagnostics + referenceUses.filter { it.key !in assignedLabels }.map { (key, fragment) ->
             Diagnostic(
                 code = "ref.unknown",
                 severity = Severity.WARNING,
@@ -179,7 +182,7 @@ public class FtlDocumentProcessor(
         // ${ref("fig-tree")}: a link to a labelled item; its number is filled in by resolveReferences
         put("ref", TemplateMethodModelEx { args: List<Any?> ->
             val key = args.stringArg(0) ?: ""
-            referenceUses += key to currentFragment
+            referenceUses += ReferenceUse(key, currentFragment)
             """<a class="snark-ref" href="#$key"></a>"""
         })
 

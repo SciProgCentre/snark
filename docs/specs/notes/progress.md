@@ -296,3 +296,36 @@ Task reports for the R0 specifications, newest last. Template: `KICKOFF.md`, sec
   - A label without a key still gets a generated `id` (`snark_counter_figure_2`, for sections `2_1`) and no entry
     in `labels`.
 - Questions: none
+
+## R0-04 T3 — 2026-11-14
+
+- Status: done
+- Changed: `snark-documents/src/jvmMain/kotlin/ResolvedDocument.kt` (new: `LabelIndex`, `ReferenceUse`,
+  `ResolvedDocument`, `renderDocument`); `snark-documents/src/jvmMain/kotlin/DocumentBuilder.kt` (`document()` calls
+  `renderDocument` and inserts `bodyHtml`; the builder class is internal and takes the document meta);
+  `snark-documents/src/jvmMain/kotlin/FtlDocumentProcessor.kt` (`references`);
+  `snark-documents/src/jvmTest/kotlin/ResolvedDocumentTest.kt` (new); `CHANGELOG.md`
+- Tests: `ResolvedDocumentTest` renders a two-fragment document with `renderDocument` inside a probe page of a
+  static site and checks labels by counter, references with fragments, the `ref.unknown` diagnostic, assets, the
+  effective meta, the body HTML, and that the page made by `document()` contains exactly this body.
+  `./gradlew :snark-documents:jvmTest`: passed. `./gradlew check --offline`: passed; the article golden file is
+  unchanged, so the page output is the same.
+- Deviations from the spec:
+  - `renderDocument` has no `options: RenderOptions` parameter yet: `RenderOptions` has only `passes` (T4) and
+    `strict` (T7), so the class is introduced in T4 as a parameter with a default value.
+  - `ResolvedDocument.meta` is the descriptor `documentMeta` laminated over the page meta; "package over profile"
+    needs R0-02 and R0-03.
+  - `bodyHtml` is the rendered fragments only. Title, authors, stylesheets and scripts stay in `document()`, as the
+    spec says, so they are not part of the resolved document.
+  - `assets` keys are web paths relative to the document directory (`figures/a.png`), sorted.
+  - `document()` still logs the diagnostics of the resolved document.
+- Findings outside the task scope:
+  - Spec acceptance "`labels.byCounter("figure")` returns 6, `listing` 10" for the article does not apply (owner
+    decision of 2026-11-14): the article has 3 figures and no listings.
+  - `assets` of the article contains the spurious `model` binary produced by `model/@meta.yaml` (finding of R0-01
+    T6).
+  - `renderDocument` needs a `PageContextWithData`; outside `snark-html` it can be obtained only inside a page of a
+    site. `ExportPageContext` (T6) should give a direct way.
+  - Title and authors are outside `bodyHtml`, so PDF and JATS must take them from the descriptor (manifest in
+    R0-02).
+- Questions: none
