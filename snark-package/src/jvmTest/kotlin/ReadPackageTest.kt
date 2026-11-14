@@ -16,6 +16,7 @@ import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
 
 class ReadPackageTest {
 
@@ -53,11 +54,11 @@ class ReadPackageTest {
         assertEquals("snark-2026-0001", pkg.descriptor.id)
         assertEquals(listOf("CC-BY-4.0", "ru"), listOf(pkg.descriptor.license, pkg.descriptor.language))
         assertEquals(listOf("Serhii Terentiev"), pkg.descriptor.contributors.map { it.name.resolve() })
-        assertEquals("true", pkg.descriptor.declarations?.get("ai.used").string)
+        assertNull(pkg.descriptor.declarations)
         assertEquals("article", pkg.document.route)
         assertEquals(9, pkg.document.fragments.size)
         // the hash changes with any byte of the article: update it together with the article
-        assertEquals("sha256:4edf9dddfbbef2d4a65c556f4ba1b422a8bc7f0315e68a8198eeab255d6ed556", pkg.versionHash)
+        assertEquals("sha256:18fb28aaa56a9986c7bf6bb69e7419e0b03ac3e1e16916d4201ebbca07dbbb00", pkg.versionHash)
     }
 
     @Test

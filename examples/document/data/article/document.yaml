@@ -8,10 +8,6 @@ license: CC-BY-4.0
 language: ru
 contributors:
   - name: Serhii Terentiev
-declarations:
-  ai:
-    used: true
-    statement: "The Markdown markup of this example was prepared from the manuscript with the help of an LLM."
 
 # document fields (snark-documents): how the page is built
 route: article
