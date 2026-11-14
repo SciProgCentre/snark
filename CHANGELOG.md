@@ -7,6 +7,8 @@
 - `snark-documents`: `renderDocument()` renders a document without registering a page and returns a
   `ResolvedDocument`: body HTML, `LabelIndex`, references, files of the document directory and diagnostics.
   `document()` is built on it.
+- `snark-documents`: `DocumentPass` transforms a `ResolvedDocument` after numbering. Passes come from
+  `RenderOptions.passes` and from context plugins (content type `snark.documentPass`) and run in `order`.
 - `snark-pandoc`: `Pandoc.isAvailable()` tells whether Pandoc can be run without downloading it.
 - `snark-documents`: named labels `${label("counter", "key")}` and `${section(level, "key")}`, and cross-references
   `${ref("key")}` that also resolve forward references (filled in after the document is rendered).

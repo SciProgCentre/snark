@@ -329,3 +329,27 @@ Task reports for the R0 specifications, newest last. Template: `KICKOFF.md`, sec
   - Title and authors are outside `bodyHtml`, so PDF and JATS must take them from the descriptor (manifest in
     R0-02).
 - Questions: none
+
+## R0-04 T4 — 2026-11-14
+
+- Status: done
+- Changed: `snark-documents/src/jvmMain/kotlin/ResolvedDocument.kt` (`DocumentPass`, `RenderOptions`,
+  `ResolvedDocument.copy`, `renderDocument` takes `options` and applies the passes);
+  `snark-documents/src/jvmMain/kotlin/DocumentBuilder.kt` (named argument in the `renderDocument` call);
+  `snark-documents/src/jvmTest/kotlin/ResolvedDocumentTest.kt` (shared setup, one test added); `CHANGELOG.md`
+- Tests: `passesFromContextAndOptionsAreAppliedInOrder` — a stub pass from `RenderOptions` (order 10) and the same
+  stub provided by a test plugin through the context (order 20) change one element, run in ascending order and add
+  diagnostics; the page made by `document()` gets the context pass. `./gradlew :snark-documents:jvmTest`: passed.
+  `./gradlew check --offline`: passed; the article golden file is unchanged.
+- Deviations from the spec:
+  - `RenderOptions` has `passes` only; `strict` is added in T7.
+  - `ResolvedDocument.copy(...)` is added so that a pass can return a changed document (the class is not a data
+    class).
+  - Passes of equal `order` run in a fixed sequence: context passes by the name they are registered under, then
+    the passes of `RenderOptions` in list order.
+  - `document()` and `allDocuments()` take no `RenderOptions`; a site gets passes from context plugins only.
+- Findings outside the task scope:
+  - A pass can replace `bodyHtml` without updating `labels` or `references`; nothing checks that they stay
+    consistent. Passes of R0-05 and R0-06 must keep label anchors intact.
+  - An exception thrown by a pass aborts the render; converting it to a diagnostic is not specified.
+- Questions: none

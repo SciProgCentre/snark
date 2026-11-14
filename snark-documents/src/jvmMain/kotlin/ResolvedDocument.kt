@@ -2,12 +2,14 @@ package space.kscience.snark.html.document
 
 import kotlinx.html.div
 import kotlinx.html.stream.createHTML
+import space.kscience.dataforge.context.gather
 import space.kscience.dataforge.data.Data
 import space.kscience.dataforge.data.branch
 import space.kscience.dataforge.data.forEach
 import space.kscience.dataforge.io.Binary
 import space.kscience.dataforge.meta.Laminate
 import space.kscience.dataforge.meta.Meta
+import space.kscience.dataforge.misc.DfType
 import space.kscience.dataforge.names.Name
 import space.kscience.dataforge.workspace.filterByType
 import space.kscience.snark.TextProcessor
@@ -51,11 +53,47 @@ public class ResolvedDocument(
     public val references: List<ReferenceUse>,
     public val assets: Map<String, Data<Binary>>,
     public val diagnostics: List<Diagnostic>,
+) {
+    /** A copy with some parts replaced; used by [DocumentPass] implementations. */
+    public fun copy(
+        descriptor: DocumentDescriptor = this.descriptor,
+        meta: Meta = this.meta,
+        bodyHtml: String = this.bodyHtml,
+        labels: LabelIndex = this.labels,
+        references: List<ReferenceUse> = this.references,
+        assets: Map<String, Data<Binary>> = this.assets,
+        diagnostics: List<Diagnostic> = this.diagnostics,
+    ): ResolvedDocument = ResolvedDocument(descriptor, meta, bodyHtml, labels, references, assets, diagnostics)
+}
+
+/**
+ * A transformation of a rendered document after numbering: math, citations, diagrams.
+ *
+ * A pass is given in [RenderOptions.passes] or provided by a context plugin as content of type [DF_TYPE].
+ */
+@DfType(DocumentPass.DF_TYPE)
+public interface DocumentPass {
+    /** Passes are applied in ascending order. */
+    public val order: Int
+
+    public suspend fun apply(document: ResolvedDocument): ResolvedDocument
+
+    public companion object {
+        public const val DF_TYPE: String = "snark.documentPass"
+    }
+}
+
+/**
+ * @param passes passes applied in addition to the passes found in the context
+ */
+public class RenderOptions(
+    public val passes: List<DocumentPass> = emptyList(),
 )
 
 /**
  * Renders a document once. Does not register pages or static files.
  *
+ * After numbering, the passes from the context and from [options] are applied in the order of [DocumentPass.order].
  * Links are resolved by the page in the context, so the same document can be rendered for different site topologies.
  *
  * @param dataName name of the document directory in the page data
@@ -65,6 +103,7 @@ context(page: PageContextWithData)
 public suspend fun renderDocument(
     dataName: Name,
     descriptor: DocumentDescriptor,
+    options: RenderOptions = RenderOptions(),
     documentBlock: DocumentBuilder.() -> Unit = {},
 ): ResolvedDocument {
     val meta = Laminate(descriptor.documentMeta, page.pageMeta)
@@ -93,7 +132,7 @@ public suspend fun renderDocument(
         page.data.branch(dataName)?.filterByType<Binary>()?.forEach { put(it.name.toWebPath(), it) }
     }.toSortedMap()
 
-    return ResolvedDocument(
+    val rendered = ResolvedDocument(
         descriptor = descriptor,
         meta = meta,
         bodyHtml = templates.resolveReferences(content),
@@ -102,4 +141,11 @@ public suspend fun renderDocument(
         assets = assets,
         diagnostics = templates.diagnostics,
     )
+
+    // context passes are taken in the order of their names, so that passes of equal order are applied predictably
+    val contextPasses = page.context.gather<DocumentPass>(DocumentPass.DF_TYPE, inherit = true)
+        .entries.sortedBy { it.key.toString() }.map { it.value }
+    return (contextPasses + options.passes).sortedBy { it.order }.fold(rendered) { document, pass ->
+        pass.apply(document)
+    }
 }

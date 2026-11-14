@@ -141,7 +141,7 @@ public fun document(
         val pageContext = contextOf<PageContextWithData>()
         val documentPath = route.toWebPath()
         //TODO think about avoiding blocking
-        val resolved = runBlocking { renderDocument(dataName, descriptor, documentBlock) }
+        val resolved = runBlocking { renderDocument(dataName, descriptor, documentBlock = documentBlock) }
 
         head {
             title(descriptor.title ?: "Snark document")
