@@ -20,6 +20,10 @@
 - `snark-package`: `JournalProfile.find` and `ResearchPackage.findProfile` look a profile up by the identifier in
   the manifest: an explicit directory, `profiles/<id>` next to the package or above it, `~/.snark/profiles/<id>`,
   then the default profile with the warning `profile.notFound`.
+- `snark-agents`: new module with the operation catalog. `Operation` (identifier, effect, required right,
+  serializers), `Actor`, `OperationContext` and `OperationRunner`, which checks the right of the actor, runs the
+  operation and writes an `Event` to the `EventLog`. The `SnarkAgents` plugin gathers operations provided by
+  context plugins.
 - Example journal profile `examples/profiles/snark-journal-se`: manifest, theme, a small numeric CSL style and a
   package template.
 - `snark-documents`: `${caption("figure", "key")}` is a label shown by the rule of its counter (`Figure 3`, `(3)`):

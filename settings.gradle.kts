@@ -48,6 +48,7 @@ include(
     ":snark-pandoc",
     ":snark-documents",
     ":snark-package",
+    ":snark-agents",
     ":snark-gradle-plugin",
     ":examples:document"
 )

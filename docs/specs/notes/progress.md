@@ -794,3 +794,35 @@ one online build on each machine until the JS target question is decided.
     with `getIndexed`. The check `declarations.present` / required fields of R0-07 should use the same rule.
   - `articleTypes` is not validated against `type` of a package yet (R0-07).
 - Questions: none
+
+## R0-11 T1 — 2026-11-15
+
+- Status: done
+- Changed: new module `snark-agents` (`settings.gradle.kts`, `snark-agents/build.gradle.kts`):
+  `Operation.kt` (`Effect`, `Operation`, `ActorKind`, `Actor`, `OperationContext`), `EventLog.kt` (`Event`,
+  `EventLog`, `MemoryEventLog`), `OperationRunner.kt` (`OperationRunner`, `OperationDeniedException`,
+  `UnknownOperationException`, plugin `SnarkAgents`); `snark-agents/src/jvmTest/kotlin/OperationRunnerTest.kt`;
+  `snark-agents/docs/README-TEMPLATE.md` and generated README; `docs/README-TEMPLATE.md` (module list); `CHANGELOG.md`
+- Tests: `callIsCheckedAgainstRightsAndLeavesAnEvent` — the catalog is gathered from a context plugin; a call
+  without the required right fails with `OperationDeniedException` and leaves a `denied` event; a call with the
+  right returns the result and leaves an `ok` event with the actor, the address of the package version and the
+  result hash; an unknown operation is rejected. `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - `Actor` carries the rights granted for the run (`scopes`); the sketch shows only kind, id and owner, while
+    the concept (5.4) lists rights as part of an actor. The runner checks `operation.scope in actor.scopes`.
+  - `EventLog` is an interface with `MemoryEventLog` here; the file log, the JSON schema and `--events` are T8.
+    The fields of `Event` follow the description of `tool_call` in the spec and may be extended in T8.
+  - A denied call and a failed call are written to the log too (outcomes `denied` and `error`), so every call is
+    in the log, as the acceptance asks.
+  - `OperationRunner` takes a clock, so events are reproducible in tests. It also has a JSON entry point
+    (`run(id, context, JsonElement)`) for CLI and MCP.
+  - `OperationContext.address(key)` builds the object address; nodes use it in T1a.
+  - The MCP SDK dependency is declared as the task says, but nothing uses it before T2.
+- Findings outside the task scope:
+  - The address uses `profile.id` as the journal. For the built-in profile this gives `snark://snark-default/…`.
+  - Nothing limits R0 operations to `READ` and `DERIVE`; the catalog has no operations before T2.
+  - The root `README.md` is not regenerated: `generateReadme` would drop the descriptions of `snark-core`,
+    `snark-html`, `snark-ktor`, `snark-pandoc`, `snark-gradle-plugin` and `examples/document`, which exist only in
+    the old generated READMEs and not in the build scripts (see also R0-04 T8). The module list of the root README
+    therefore still lacks `snark-package` and `snark-agents`.
+- Questions: none

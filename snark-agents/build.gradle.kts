@@ -1,0 +1,25 @@
+plugins {
+    id("space.kscience.gradle.mpp")
+    `maven-publish`
+}
+
+description = "Operation catalog over an article package: the base of CLI commands and MCP tools"
+
+kscience {
+    jvm()
+    useSerialization {
+        json()
+    }
+    jvmMain {
+        api(projects.snarkPackage)
+        // the same version as in snark-ktor; MCP tools are generated from the catalog
+        implementation(libs.mcp.server)
+    }
+    jvmTest {
+        implementation(kotlin("test"))
+    }
+}
+
+readme {
+    maturity = space.kscience.gradle.Maturity.EXPERIMENTAL
+}

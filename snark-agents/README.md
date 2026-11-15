@@ -1,0 +1,71 @@
+# Module snark-agents
+
+Operation catalog over an article package: the base of CLI commands and MCP tools
+
+## Usage
+
+## Artifact:
+
+The Maven coordinates of this project are `space.kscience:snark-agents:0.3.0-dev-4`.
+
+**Gradle Kotlin DSL:**
+```kotlin
+repositories {
+    maven("https://repo.kotlin.link")
+    mavenCentral()
+}
+
+dependencies {
+    implementation("space.kscience:snark-agents:0.3.0-dev-4")
+}
+```
+
+## Overview
+
+Everything a person or an agent can do with an article package is an operation of one catalog. CLI commands and MCP
+tools are derived from the catalog, so a new capability is added as an operation.
+
+An operation has an identifier (`object.get`), an effect (`READ`, `DERIVE`, `PROPOSE`, `DECIDE`), the right it
+requires (`package.read`) and serializers of its input and output:
+
+```kotlin
+object PackageTitle : Operation<String, String> {
+    override val id = "package.title"
+    override val title = "Title of the package in a language"
+    override val effect = Effect.READ
+    override val scope = "package.read"
+    override val inputSerializer = String.serializer()
+    override val outputSerializer = String.serializer()
+    override suspend fun invoke(context: OperationContext, input: String): String =
+        context.pkg.descriptor.title?.get(input) ?: ""
+}
+```
+
+A plugin provides its operations as context content of type `snark.operation`; the `SnarkAgents` plugin gathers
+them into the catalog.
+
+## Calling an operation
+
+Operations are called through `OperationRunner`. It checks the right of the actor, runs the operation and writes
+one event to the log, the same way for every caller:
+
+```kotlin
+val runner = context.request(SnarkAgents).runner()
+val events = MemoryEventLog()
+val actor = Actor(ActorKind.AGENT, id = "reference-checker", owner = "editor", scopes = setOf("package.read"))
+val call = OperationContext(pkg, profile, actor, events)
+
+runner.run(PackageTitle, call, "en")                       // typed
+runner.run("package.title", call, JsonPrimitive("en"))     // JSON in and out, as CLI and MCP call it
+```
+
+The package and the journal profile are parameters of every call: there is no current journal. A call without the
+required right fails with `OperationDeniedException` and is written to the log as `denied`.
+
+## Events
+
+An event records the actor, the address of the package version
+(`snark://<journal>/<package-id>@<versionHash>`), the operation, its arguments, the SHA-256 of the result, the
+duration and the outcome (`ok`, `denied`, `error`). `MemoryEventLog` keeps events in memory.
+
+The API is in the `space.kscience.snark.agents` package.
