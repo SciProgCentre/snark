@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LLM generated code: a small Russian CSL locale of the SNARK project with the terms its numeric style uses -->
+<locale xmlns="http://purl.org/net/xbiblio/csl" version="1.0" xml:lang="ru-RU">
+  <info>
+    <rights license="http://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</rights>
+    <updated>2026-11-15T00:00:00+00:00</updated>
+  </info>
+  <style-options punctuation-in-quote="false"/>
+  <date form="text">
+    <date-part name="day" suffix=" "/>
+    <date-part name="month" suffix=" "/>
+    <date-part name="year" suffix=" г."/>
+  </date>
+  <date form="numeric">
+    <date-part name="day" form="numeric-leading-zeros" suffix="."/>
+    <date-part name="month" form="numeric-leading-zeros" suffix="."/>
+    <date-part name="year"/>
+  </date>
+  <terms>
+    <term name="and">и</term>
+    <term name="et-al">и др.</term>
+    <term name="and others">и др.</term>
+    <term name="accessed">дата обращения</term>
+    <term name="available at">URL</term>
+    <term name="edition" form="short">изд.</term>
+    <term name="editor" form="short">
+      <single>ред.</single>
+      <multiple>ред.</multiple>
+    </term>
+    <term name="volume" form="short">
+      <single>т.</single>
+      <multiple>т.</multiple>
+    </term>
+    <term name="issue" form="short">
+      <single>№</single>
+      <multiple>№</multiple>
+    </term>
+    <term name="page" form="short">
+      <single>с.</single>
+      <multiple>с.</multiple>
+    </term>
+    <term name="open-quote">«</term>
+    <term name="close-quote">»</term>
+    <term name="open-inner-quote">„</term>
+    <term name="close-inner-quote">“</term>
+    <term name="page-range-delimiter">–</term>
+    <term name="month-01">января</term>
+    <term name="month-02">февраля</term>
+    <term name="month-03">марта</term>
+    <term name="month-04">апреля</term>
+    <term name="month-05">мая</term>
+    <term name="month-06">июня</term>
+    <term name="month-07">июля</term>
+    <term name="month-08">августа</term>
+    <term name="month-09">сентября</term>
+    <term name="month-10">октября</term>
+    <term name="month-11">ноября</term>
+    <term name="month-12">декабря</term>
+  </terms>
+</locale>

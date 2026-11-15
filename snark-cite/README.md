@@ -36,4 +36,25 @@ item.json                               // the whole CSL-JSON item: authors, dat
 
 A file that can't be read fails with `BibliographyParseException`, which names the file and, for BibTeX, the line.
 
+## Formatting
+
+A `CiteEngine` formats citations and the reference list by a CSL style. `CiteprocEngine` does it with
+citeproc-java:
+
+```kotlin
+val result = CiteprocEngine().format(
+    items,
+    citations = listOf(CitationCluster(listOf("peng2011")), CitationCluster(listOf("knuth2007"), locator = "с. 12")),
+    style = profileDirectory.resolve("csl/snark-numeric.csl"),
+    locale = "ru-RU",
+)
+result.citations     // "[1]", "[2, с. 12]": one text per cluster
+result.entries       // the list in the order of the style: key, number, formatted html, the CSL item
+```
+
+Only cited sources get into the list; a numeric style numbers them by the first mention. The terms of a style
+("и др.", "С.") come from the CSL locale file `locales-<locale>.xml` in the directory of the style, so a journal
+profile holds both files. Given names in Cyrillic are shortened to initials when the style uses initials. A
+missing style, a missing locale file and an unknown key fail with `CiteStyleException`.
+
 The API is in the `space.kscience.snark.cite` package.

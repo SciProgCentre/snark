@@ -13,7 +13,6 @@
       <name initialize-with=". " delimiter=", " name-as-sort-order="all" sort-separator=" "/>
       <substitute>
         <names variable="editor"/>
-        <text variable="title"/>
       </substitute>
     </names>
   </macro>
@@ -21,6 +20,12 @@
     <date variable="issued">
       <date-part name="year"/>
     </date>
+  </macro>
+  <macro name="publisher">
+    <group delimiter=": ">
+      <text variable="publisher-place"/>
+      <text variable="publisher"/>
+    </group>
   </macro>
   <citation collapse="citation-number">
     <sort>
@@ -33,21 +38,31 @@
   <bibliography second-field-align="flush">
     <layout suffix=".">
       <text variable="citation-number" suffix=". "/>
-      <text macro="author" suffix=" "/>
-      <text variable="title"/>
-      <group prefix=" // " delimiter=". ">
-        <text variable="container-title"/>
-        <text macro="year"/>
+      <group delimiter=". ">
+        <group delimiter=" // ">
+          <group delimiter=" ">
+            <text macro="author"/>
+            <text variable="title"/>
+          </group>
+          <text variable="container-title"/>
+        </group>
+        <group delimiter=", ">
+          <text macro="publisher"/>
+          <text macro="year"/>
+        </group>
         <group delimiter=" ">
-          <text term="volume" form="short"/>
+          <text term="volume" form="short" text-case="capitalize-first"/>
           <text variable="volume"/>
         </group>
         <group delimiter=" ">
-          <text term="page" form="short"/>
+          <text term="page" form="short" text-case="capitalize-first"/>
           <text variable="page"/>
         </group>
+        <group delimiter=" ">
+          <text value="URL:"/>
+          <text variable="URL"/>
+        </group>
       </group>
-      <text variable="DOI" prefix=". DOI: "/>
     </layout>
   </bibliography>
 </style>

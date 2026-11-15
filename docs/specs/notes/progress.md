@@ -1008,3 +1008,42 @@ one online build on each machine until the JS target question is decided.
   - Given names are kept as written (`Иван Иванович`). Shortening Cyrillic names to initials is an open
     question of T1, for T3.
 - Questions: none
+
+## Owner decisions — 2026-11-15 (third batch)
+
+- CSL locale files are read from the journal profile, next to the style (`locales-<locale>.xml`). There is no
+  dependency on `org.citationstyles:locales`.
+- Cyrillic given names are shortened to initials in `snark-cite`.
+
+## R0-06 T3 — 2026-11-15
+
+- Status: done
+- Changed: `snark-cite/src/jvmMain/kotlin/space/kscience/snark/cite/CiteEngine.kt` (new: `CitationCluster`,
+  `FormattedEntry`, `CiteResult`, `CiteEngine`, `CiteprocEngine`, `CiteStyleException`);
+  `snark-cite/src/jvmTest/kotlin/CiteEngineTest.kt` (new);
+  `examples/profiles/snark-journal-se/csl/snark-numeric.csl` (corrected), `csl/locales-ru-RU.xml` (new),
+  `csl/GOST.md`; `snark-cite/docs/README-TEMPLATE.md` and generated README; `CHANGELOG.md`
+- Tests: `numericStyleNumbersSourcesByFirstMention` — with the project style, numbers follow the first mention
+  and are kept, a cluster is sorted, a locator follows the number, the list has only cited sources, the entries
+  are compared as text, Cyrillic given names (also a double name) become initials.
+  `listFollowsTheOrderOfTheStyleAndProblemsAreNamed` — with a variant of the style that sorts by title the keys
+  of the entries follow the style; an unknown key, a missing style and a missing locale file are named.
+  `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - The locale is not a parameter of the engine as a file: `locale` is the language (`ru-RU`), and the file
+    `locales-<locale>.xml` is taken from the directory of the style (owner decision).
+  - The locator is free text and is passed to the processor as a suffix of the cited item. As a CSL locator it
+    lost its label: `с. 12` became `. 12`.
+  - `FormattedEntry.html` is the entry without its number: the number is in `number`, and T5 builds the list
+    item. `number` is set for styles with `citation-format="numeric"`.
+  - The processor does not report the keys of the entries; they are taken from its registered items, which are
+    in the order of the list (checked by the test with a sorted style).
+  - Names are shortened only for styles that have `initialize-with`, with the separator of the style.
+  - An unknown key is an exception of the engine; `CitePass` (T5) reports `cite.key.unknown` before it calls
+    the engine.
+  - The project style was reworked: publisher and place, volume and page labels from the locale, URL, no DOI
+    (T5 adds the DOI link), no empty ` // ` group.
+- Findings outside the task scope:
+  - The project locale has only the terms the project style uses. The GOST style needs the full locale.
+  - Citation texts and entries are HTML (`&ndash;` for a dash in page ranges).
+- Questions: none

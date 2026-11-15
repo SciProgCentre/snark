@@ -33,6 +33,9 @@
 - `snark-cite`: new module. `readBibliography(file)` reads BibTeX and CSL-JSON files into `CslItem` (CSL-JSON
   items by citation key), with the language of a source and with the file and line in parse errors
   (new dependency `de.undercouch:citeproc-java`).
+- `snark-cite`: `CiteEngine` and `CiteprocEngine` format citation clusters and the reference list by a CSL style
+  with the locale file next to the style; a numeric style numbers sources by the first mention; Cyrillic given
+  names are shortened to initials. The example profile has a small Russian CSL locale, `csl/locales-ru-RU.xml`.
 - Example journal profile `examples/profiles/snark-journal-se`: manifest, theme, a small numeric CSL style and a
   package template.
 - `snark-documents`: `${caption("figure", "key")}` is a label shown by the rule of its counter (`Figure 3`, `(3)`):
