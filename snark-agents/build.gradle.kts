@@ -19,6 +19,8 @@ kscience {
         implementation(kotlin("test"))
         // the MCP client that calls the generated tools in tests
         implementation(libs.mcp.client)
+        // the article example cites its sources
+        implementation(projects.snarkCite)
     }
 }
 

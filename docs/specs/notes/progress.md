@@ -1113,3 +1113,69 @@ one online build on each machine until the JS target question is decided.
   - Nothing connects the pass to a package build yet: who creates `CitePass` from the manifest and the profile
     is decided in T6 for the example and in R0-10 for the CLI.
 - Questions: none
+
+## Owner decision — 2026-11-15 (R0-06 T6)
+
+- The example article contains only Section 4, which cites 12 of the 74 sources, so the acceptance of T6 "the
+  number of entries and the order match the previous list" cannot hold. Decision: convert, and accept a list of
+  the 12 cited sources numbered by the first mention. All 74 sources stay in `references.bib`; the other 62 are
+  reported as `cite.unused` until the remaining chapters are added.
+
+## R0-06 T6 — 2026-11-15
+
+- Status: done
+- Changed: `examples/document/data/article/`: `references.bib` (new, 74 sources), `references.md` (the list is
+  `${bibliography()}`), `model/*.md` (12 citations in 5 files: `[${ref("ref-key")}]` became `${cite("key")}`),
+  `document.yaml` (`bibliography: references.bib`); `examples/document`: `build.gradle.kts` (dependency on
+  `snark-cite`), `src/jvmMain/kotlin/main.kt` (plugin `SnarkCite`), `src/jvmTest/kotlin/ArticleGoldenTest.kt`,
+  `src/jvmTest/resources/golden/article.html` (regenerated), `docs/README-TEMPLATE.md`;
+  `snark-cite`: `CitePass.kt` (configured by the document metadata), `SnarkCite.kt` (the plugin provides the pass;
+  the list marker carries its fragment), `Bibliography.kt` (`readBibliography(name, text)`, leading zeros of an
+  article number), tests; `snark-package`: `JournalProfile.kt` (`renderMeta`, `ROOT_KEY`), `PackageSite.kt`,
+  `ReadPackageTest.kt` (new version hash); `snark-agents`: test dependency on `snark-cite`, two tests;
+  `examples/profiles/snark-journal-se/csl/snark-numeric.csl`; README template and README of `snark-cite`;
+  `CHANGELOG.md`
+- Tests: `articleMatchesGoldenInAllTopologies` — the three topologies give the same page with the new golden
+  file; the list has 12 entries numbered 1–12 by the first mention; the export has 12 structured entries and only
+  the known diagnostics (`ref.unknown`, `cite.unused`). `CitePassTest` renders through the metadata and also
+  covers `cite.source.missing`. `McpToolsTest` and `ResearchObjectTest` of `snark-agents` run on the converted
+  article (12 references). `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - Number and order of the entries: see the owner decision above.
+  - `CitePass` has no file parameters any more (change of T5): it reads `bibliography`, `citation.style`,
+    `citation.locale` and `profileRoot` from the metadata of the document, and the `SnarkCite` plugin adds it to
+    every document. One plugin in the context is then enough for a site, an export and the agent tools, and
+    nothing has to build the pass from a manifest and a profile.
+  - New diagnostic `cite.source.missing`.
+  - A citation is also added to `ResolvedDocument.references` (key `ref-<key>`), so the research object gets
+    `cites` links as before.
+  - The entries of the list belong to the fragment that holds `${bibliography()}`.
+  - The style now puts a full stop between an author and a title (needed for institutional authors).
+- Findings outside the task scope:
+  - `references.bib` was re-keyed from the hand-formatted list by an LLM: the owner should review it. Authors
+    cut with "et al." are written with `and others`; abbreviated journal titles are kept as they were; article
+    numbers are in `pages`; "accessed" dates are in `urldate`.
+  - The formatted list follows the small project style, not the previous hand formatting: journal titles are not
+    italic, a DOI is a separate link after the entry, terms are Russian ("Т.", "С.") also for sources in English,
+    and an article number is shown as a page ("С. 05003"). Edition, access dates and the type of a web source
+    are not shown by the project style.
+  - Numbers of citations in the example changed from the numbers of the full paper to 1–12.
+  - `assets/script.js` reads the entries from `.references li`; the wrapper `div.references` is kept for it.
+  - The version hash of the article depends on line endings of the checkout, as before.
+- Questions: none
+
+## R0-06 T7 — 2026-11-15
+
+- Status: done (R0-06 complete)
+- Changed: nothing beyond the tasks above: the documentation of `snark-cite` (bibliography files, citations in
+  the text, the pass and its diagnostics, formatting), the notes in `snark-documents` and `examples/document`,
+  and the `CHANGELOG.md` entries were written with T2–T6.
+- Tests: none. `./gradlew check --offline`: passed.
+- Deviations from the spec: none
+- Findings outside the task scope:
+  - Acceptance of R0-06, state after T6: a change of `citation.style` changes citations and the list (test with
+    a variant style in `CiteEngineTest`; a second profile with another style is not in the repository); every
+    entry with a DOI has a `https://doi.org/…` link; an unknown key is an error that names the fragment;
+    `ResolvedDocument.bibliography` has the structured data of the cited sources. The comparison with JATS
+    `mixed-citation` waits for R0-09.
+- Questions: none

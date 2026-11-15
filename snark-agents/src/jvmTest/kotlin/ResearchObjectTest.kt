@@ -4,6 +4,7 @@ import kotlinx.coroutines.runBlocking
 import space.kscience.dataforge.context.Context
 import space.kscience.dataforge.context.request
 import space.kscience.dataforge.names.Name
+import space.kscience.snark.cite.SnarkCite
 import space.kscience.snark.html.SnarkHtml
 import space.kscience.snark.html.document.ExportPageContext
 import space.kscience.snark.html.document.renderDocument
@@ -19,7 +20,10 @@ class ResearchObjectTest {
 
     @Test
     fun articleNodesMatchLabelsAndReferences() {
-        val context = Context { plugin(SnarkHtml) }
+        val context = Context {
+            plugin(SnarkHtml)
+            plugin(SnarkCite)
+        }
         val pkg = context.request(SnarkHtml).readPackage(Path.of("../examples/document/data/article"))
         val profile = pkg.findProfile(userProfiles = null).profile
         val document = runBlocking {

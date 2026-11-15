@@ -10,6 +10,7 @@ import space.kscience.dataforge.meta.Laminate
 import space.kscience.dataforge.meta.Meta
 import space.kscience.dataforge.meta.get
 import space.kscience.dataforge.meta.int
+import space.kscience.dataforge.meta.put
 import space.kscience.dataforge.meta.string
 import space.kscience.dataforge.meta.stringList
 import space.kscience.dataforge.names.Name
@@ -93,6 +94,9 @@ public class JournalProfile(
 
         /** The built-in profile used when a package names no profile: the behaviour of the engine without a journal. */
         public val DEFAULT: JournalProfile by lazy { JournalProfile(null, defaults) }
+
+        /** Key of the profile directory in the metadata a package is rendered with. */
+        public const val ROOT_KEY: String = "profileRoot"
 
         /** Name of the profile manifest in a profile directory. */
         public const val MANIFEST_FILE: String = "profile.yaml"
@@ -216,4 +220,12 @@ public fun ResearchPackage.renderOptions(
     profile: JournalProfile,
     strict: Boolean = false,
     passes: List<DocumentPass> = emptyList(),
-): RenderOptions = RenderOptions(strict, passes, effectiveMeta(profile))
+): RenderOptions = RenderOptions(strict, passes, profile.renderMeta(descriptor.meta))
+
+/**
+ * Metadata for rendering a package with the [manifest]: the manifest over the profile, with the directory of the
+ * profile in `profileRoot`, so that passes can find files of the profile such as the citation style.
+ */
+public fun JournalProfile.renderMeta(manifest: Meta): Laminate = Laminate(
+    manifest, meta, root?.let { Meta { JournalProfile.ROOT_KEY put it.toAbsolutePath().normalize().toString() } }
+)

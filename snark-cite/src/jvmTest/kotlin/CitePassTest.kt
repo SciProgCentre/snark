@@ -7,6 +7,7 @@ import space.kscience.dataforge.context.request
 import space.kscience.dataforge.data.await
 import space.kscience.dataforge.data.get
 import space.kscience.dataforge.meta.Meta
+import space.kscience.dataforge.meta.put
 import space.kscience.dataforge.names.asName
 import space.kscience.snark.html.SnarkHtml
 import space.kscience.snark.html.document.DocumentDescriptor
@@ -36,11 +37,23 @@ class CitePassTest {
     """.trimIndent()
 
     /** Renders a document with one Markdown fragment [body] and applies the pass. */
-    private fun render(directory: Path, body: String, bibliography: String = sources): ResolvedDocument {
+    private fun render(
+        directory: Path,
+        body: String,
+        bibliography: String = sources,
+        configured: Boolean = true,
+    ): ResolvedDocument {
         val root = directory.resolve("doc").createDirectories()
         root.resolve("document.yaml").writeText("fragments:\n  - { type: data, name: body }\n")
         root.resolve("body.md").writeText(body)
-        val file = root.resolve("references.bib").apply { writeText(bibliography) }
+        root.resolve("references.bib").writeText(bibliography)
+        // what a package and its journal profile give: the bibliography file, the style and the language
+        val meta = Meta {
+            "bibliography" put "references.bib"
+            "citation.style" put style.fileName.toString()
+            "citation.locale" put "ru-RU"
+            CitePass.PROFILE_ROOT_KEY put style.toAbsolutePath().parent.toString()
+        }
         val context = Context {
             plugin(SnarkHtml)
             plugin(SnarkCite)
@@ -49,7 +62,7 @@ class CitePassTest {
         return runBlocking {
             val descriptor = DocumentDescriptor.read(data["doc.document"]!!.await() as Meta)
             ExportPageContext(context, "doc".asName()).renderDocument(
-                data, "doc".asName(), descriptor, RenderOptions(passes = listOf(CitePass(file, style, "ru-RU")))
+                data, "doc".asName(), descriptor, RenderOptions(meta = if (configured) meta else Meta.EMPTY)
             )
         }
     }
@@ -123,6 +136,10 @@ class CitePassTest {
         val broken = render(directory.resolve("c"), "\${cite(\"peng2011\")}", "@book{a,\n  year = ,\n}\n")
         assertEquals(listOf("cite.source.parse" to Severity.ERROR), broken.codes())
         assertEquals("references.bib" to 2, broken.diagnostics.single().location.let { it?.fragment to it?.line })
+
+        // citations in a document that names no bibliography file
+        val missing = render(directory.resolve("e"), "\${cite(\"peng2011\")}", configured = false)
+        assertEquals(listOf("cite.source.missing" to Severity.ERROR), missing.codes())
 
         // a document without citations is not touched
         val plain = render(directory.resolve("d"), "Plain <b>text</b>.")

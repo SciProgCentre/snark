@@ -22,7 +22,12 @@ import space.kscience.dataforge.meta.Meta
 import space.kscience.dataforge.names.asName
 import space.kscience.snark.html.document.DocumentDescriptor
 import space.kscience.snark.html.document.ExportPageContext
+import space.kscience.snark.html.document.RenderOptions
 import space.kscience.snark.html.document.ResolvedDocument
+import space.kscience.snark.cite.SnarkCite
+import space.kscience.snark.pkg.renderMeta
+import space.kscience.dataforge.meta.get
+import space.kscience.dataforge.meta.string
 import space.kscience.snark.html.document.renderDocument
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -51,7 +56,10 @@ class ArticleGoldenTest {
     }
 
     private fun staticArticle(directory: Path): String {
-        val snark = Context { plugin(SnarkHtml) }.request(SnarkHtml)
+        val snark = Context {
+            plugin(SnarkHtml)
+            plugin(SnarkCite)
+        }.request(SnarkHtml)
         snark.staticSite(snark.parseDirectory(Path("data")), directory, siteUri = "http://localhost") {
             allPackageDocuments { id -> exampleProfile(id) }
         }
@@ -60,12 +68,16 @@ class ArticleGoldenTest {
 
     /** The article rendered for an export directory: the third topology. */
     private fun exportedArticle(): ResolvedDocument {
-        val context = Context { plugin(SnarkHtml) }
+        val context = Context {
+            plugin(SnarkHtml)
+            plugin(SnarkCite)
+        }
         val data = context.request(SnarkHtml).parseDirectory(Path("data"))
         val name = "article".asName()
         return runBlocking {
-            val descriptor = DocumentDescriptor.read(data["article.document"]!!.await() as Meta)
-            ExportPageContext(context, name).renderDocument(data, name, descriptor)
+            val manifest = data["article.document"]!!.await() as Meta
+            val options = RenderOptions(meta = exampleProfile(manifest["profile"].string).renderMeta(manifest))
+            ExportPageContext(context, name).renderDocument(data, name, DocumentDescriptor.read(manifest), options)
         }
     }
 
@@ -95,7 +107,9 @@ class ArticleGoldenTest {
         assertEquals(references, references(exported.bodyHtml))
         // in the export the files of the article are linked relative to the article file
         assertTrue("src=\"figures/content-tree.png\"" in exported.bodyHtml)
-        assertEquals(setOf("ref.unknown"), exported.diagnostics.map { it.code }.toSet())
+        // known problems: sections of chapters that are not included, and sources cited only in those chapters
+        assertEquals(setOf("ref.unknown", "cite.unused"), exported.diagnostics.map { it.code }.toSet())
+        assertEquals(12, exported.bibliography.size)
         assertEquals(
             setOf("sec-architecture", "sec-dataforge", "sec-failures", "sec-mapping", "sec-topologies"),
             references.filterNot { it.second }.map { it.first }.toSet(),
@@ -108,6 +122,10 @@ class ArticleGoldenTest {
         assertEquals((1..13).toList(), numbers["def"], "Definitions")
         assertEquals((1..5).toList(), numbers["prop"], "Propositions")
         assertEquals((1..3).toList(), numbers["fig"], "Figures")
-        assertEquals((1..74).toList(), numbers["ref"], "Bibliography entries")
+        // the reference list has the sources cited in the included chapter, numbered by the first mention
+        val entries = Regex("""<li id="ref-[a-z0-9]+" data-snark-counter="reference" data-snark-number="(\d+)">""")
+            .findAll(static).map { it.groupValues[1].toInt() }.toList()
+        assertEquals((1..12).toList(), entries, "Bibliography entries")
+        assertTrue("""<a class="snark-cite-ref" href="#ref-spivey1992">[1]</a>""" in static)
     }
 }

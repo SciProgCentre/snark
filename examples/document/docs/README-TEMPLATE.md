@@ -35,7 +35,8 @@ article/
 Each Markdown file starts with a front matter block (`title: "..."`) and contains one subsection. Numbers are
 generated: `${section(2, "sec-names")}` in headings, `${label("definition", "def-tree")}` for definitions,
 figures, tables, listings and equations, `${ref("def-tree")}` for cross-references. Citations use keys of the
-reference list: `[${ref("ref-spivey1992")}]`, where `references.md` has `1. ${label("reference", "ref-spivey1992")} …`. Figures show an interactive diagram (Mermaid or a script) and the
+bibliography file `references.bib`: `${cite("spivey1992")}`; `references.md` has `${bibliography()}`, and the list
+is formatted by the citation style of the journal profile. Only cited sources are listed. Figures show an interactive diagram (Mermaid or a script) and the
 original image.
 </#noparse>
 

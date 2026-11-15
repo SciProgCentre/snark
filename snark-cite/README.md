@@ -47,18 +47,32 @@ With the `SnarkCite` plugin in the context, document templates get three functio
 | `${bibliography()}` | the place of the reference list |
 
 They write empty markers (`<span class="snark-cite" data-keys="…">`, `<section class="snark-bibliography">`), which
-are filled when the whole document is rendered: add a `CitePass` to the render options.
+are filled when the whole document is rendered. The plugin also adds the pass that does it, `CitePass`. The pass
+takes its settings from the metadata of the document: for a package these are the manifest and the journal
+profile.
+
+```yaml
+# document.yaml of the package
+bibliography: references.bib          # a file of the package, BibTeX or CSL-JSON
+
+# profile.yaml of the journal
+citation:
+  style: csl/snark-numeric.csl        # relative to the profile directory
+  locale: ru-RU                       # the locale file csl/locales-ru-RU.xml lies next to the style
+```
 
 ```kotlin
-val pass = CitePass(
-    bibliography = packageDirectory.resolve("references.bib"),
-    style = profileDirectory.resolve("csl/snark-numeric.csl"),
-    locale = "ru-RU",
-)
-val document = renderDocument(name, descriptor, RenderOptions(passes = listOf(pass)))
-document.bibliography          // entries with their CSL-JSON items, in the order of the list
+val context = Context {
+    plugin(SnarkHtml)
+    plugin(SnarkCite)
+}
+// in a site: allPackageDocuments { id -> … } of snark-package passes the manifest and the profile
+val document = renderDocument(name, pkg.document, pkg.renderOptions(profile))
+document.bibliography           // entries with their CSL-JSON items, in the order of the list
 document.labels["ref-peng2011"] // every entry is a label of the counter `reference`
 ```
+
+Another profile with another `citation.style` changes the citations and the list without a change in the package.
 
 A citation becomes a link to its entry (`[3]`); the list is an `<ol>` of entries with the id `ref-<key>`, a
 `https://doi.org/…` link for a source with a DOI and links back to the citations. Problems are diagnostics:
@@ -66,6 +80,7 @@ A citation becomes a link to its entry (`[3]`); the list is an `<ol>` of entries
 | Code | Severity | Meaning |
 |------|----------|---------|
 | `cite.key.unknown` | error | a cited key is not in the bibliography file; the text shows `[??]` |
+| `cite.source.missing` | error | the document cites sources but names no bibliography file, or the file is absent |
 | `cite.source.parse` | error | the bibliography file can't be parsed; the location has the line |
 | `cite.style` | error | the style or its locale file can't be used |
 | `cite.mixed` | error | the document has both citations and a hand-written list of `reference` labels |

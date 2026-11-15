@@ -39,6 +39,7 @@ class BibliographyTest {
                 @book{knuth1997,
                   author    = {Knuth, Donald E.},
                   title     = {The Art of Computer Programming},
+                  pages     = {05003},
                   publisher = {Addison-Wesley},
                   year      = {1997},
                   langid    = {english}
@@ -57,7 +58,7 @@ class BibliographyTest {
                    "issued": {"date-parts": [[2020]]}, "volume": "46", "page": "15-27", "DOI": "10.1000/example.2020"},
                   {"id": "knuth1997", "type": "book", "language": "en", "title": "The Art of Computer Programming",
                    "author": [{"family": "Knuth", "given": "Donald E."}], "publisher": "Addison-Wesley",
-                   "issued": {"date-parts": [[1997]]}}
+                   "page": "05003", "issued": {"date-parts": [[1997]]}}
                 ]
                 """.trimIndent()
             )
@@ -84,6 +85,8 @@ class BibliographyTest {
             assertEquals("en", book["language"])
             assertEquals(listOf("Knuth Donald E."), book.authors())
             assertNull(book["DOI"])
+            // an article number keeps its leading zero
+            assertEquals("05003", book["page"])
         }
     }
 

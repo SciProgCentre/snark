@@ -5,7 +5,6 @@ import space.kscience.dataforge.context.request
 import space.kscience.dataforge.data.get
 import space.kscience.dataforge.io.IOPlugin
 import space.kscience.dataforge.workspace.readDirectory
-import space.kscience.dataforge.meta.Laminate
 import space.kscience.dataforge.meta.Meta
 import space.kscience.dataforge.meta.get
 import space.kscience.dataforge.meta.string
@@ -57,7 +56,7 @@ public fun packageDocument(
         descriptor.stylesheets = stylesheets + descriptor.stylesheets.orEmpty()
     }
 
-    document(dataName, descriptor, route, headers, RenderOptions(meta = Laminate(manifest, profile.meta)))
+    document(dataName, descriptor, route, headers, RenderOptions(meta = profile.renderMeta(manifest)))
 }
 
 /**

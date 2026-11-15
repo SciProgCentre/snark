@@ -10,6 +10,8 @@ license: CC-BY-4.0
 language: ru
 contributors:
   - name: Serhii Terentiev
+# sources cited with ${cite("key")}; the list is formatted by the citation style of the journal profile
+bibliography: references.bib
 
 # document fields (snark-documents): how the page is built
 route: article

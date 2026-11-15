@@ -40,7 +40,7 @@
       <text variable="citation-number" suffix=". "/>
       <group delimiter=". ">
         <group delimiter=" // ">
-          <group delimiter=" ">
+          <group delimiter=". ">
             <text macro="author"/>
             <text variable="title"/>
           </group>

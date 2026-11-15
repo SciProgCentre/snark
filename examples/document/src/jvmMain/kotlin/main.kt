@@ -13,6 +13,7 @@ import kotlinx.html.script
 import kotlinx.html.style
 import kotlinx.html.unsafe
 import space.kscience.snark.html.HtmlSite
+import space.kscience.snark.cite.SnarkCite
 import space.kscience.snark.pkg.JournalProfile
 import space.kscience.snark.pkg.allPackageDocuments
 import space.kscience.snark.ktor.snarkApplication
@@ -27,6 +28,8 @@ fun exampleProfile(id: String?): JournalProfile = JournalProfile.find(id, Path("
 @Suppress("unused")
 fun Application.renderAllDocuments() {
     snarkApplication(
+        // citations: ${cite()} and the reference list by the style of the journal profile
+        contextBuilder = { plugin(SnarkCite) },
         site = HtmlSite {
             allPackageDocuments(
                 headers = {

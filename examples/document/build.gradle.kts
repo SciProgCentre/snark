@@ -19,6 +19,7 @@ kscience {
     jvmMain {
         implementation(projects.snarkDocuments)
         implementation(projects.snarkPackage)
+        implementation(projects.snarkCite)
         implementation(projects.snarkKtor)
         implementation("io.ktor:ktor-server-cio")
         implementation(spclibs.logback.classic)

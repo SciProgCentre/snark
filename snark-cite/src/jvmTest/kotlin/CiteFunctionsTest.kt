@@ -30,7 +30,7 @@ class CiteFunctionsTest {
                 """<span class="snark-cite" data-keys="peng2011" data-fragment="doc"></span>""",
                 """<span class="snark-cite" data-keys="peng2011 baker2016" data-fragment="doc"></span>""",
                 """<span class="snark-cite" data-keys="peng2011" data-locator="с. 12, &quot;a&quot;" data-fragment="doc"></span>""",
-                """<section class="snark-bibliography"></section>""",
+                """<section class="snark-bibliography" data-fragment="doc"></section>""",
             ).joinToString("|"),
             processor.process(
                 "\${cite(\"peng2011\")}|\${cite(\"peng2011\", \"baker2016\")}|" +

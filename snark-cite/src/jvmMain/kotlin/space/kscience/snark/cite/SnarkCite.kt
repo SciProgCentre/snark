@@ -7,6 +7,7 @@ import space.kscience.dataforge.context.PluginTag
 import space.kscience.dataforge.meta.Meta
 import space.kscience.dataforge.names.Name
 import space.kscience.dataforge.names.asName
+import space.kscience.snark.html.document.DocumentPass
 import space.kscience.snark.html.document.TemplateFunction
 import space.kscience.snark.html.document.TemplateFunctionProvider
 
@@ -41,18 +42,23 @@ public object CiteFunctions : TemplateFunctionProvider {
     override val functions: Map<String, TemplateFunction> = mapOf(
         "cite" to TemplateFunction { keys, fragment -> marker(fragment, keys) },
         "citeAt" to TemplateFunction { arguments, fragment -> marker(fragment, arguments.take(1), arguments.getOrNull(1)) },
-        "bibliography" to TemplateFunction { _, _ -> "<section class=\"$BIBLIOGRAPHY_CLASS\"></section>" },
+        "bibliography" to TemplateFunction { _, fragment ->
+            "<section class=\"$BIBLIOGRAPHY_CLASS\" $FRAGMENT_ATTRIBUTE=\"${fragment.attribute()}\"></section>"
+        },
     )
 }
 
 /**
- * Citations in documents: adds the template functions of [CiteFunctions] to the documents of the context.
+ * Citations in documents: adds the template functions of [CiteFunctions] and a [CitePass] configured by the
+ * metadata of each document to the documents of the context.
  */
 public class SnarkCite : AbstractPlugin() {
     override val tag: PluginTag get() = Companion.tag
 
     override fun content(target: String): Map<Name, Any> = when (target) {
         TemplateFunctionProvider.DF_TYPE -> mapOf("cite".asName() to CiteFunctions)
+        // the pass takes the bibliography, the style and the locale from the metadata of each document
+        DocumentPass.DF_TYPE -> mapOf("cite".asName() to CitePass())
         else -> super.content(target)
     }
 

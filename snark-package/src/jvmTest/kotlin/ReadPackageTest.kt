@@ -58,7 +58,7 @@ class ReadPackageTest {
         assertEquals("article", pkg.document.route)
         assertEquals(9, pkg.document.fragments.size)
         // the hash changes with any byte of the article: update it together with the article
-        assertEquals("sha256:a9f432a0ae63cbf2bb64a28f75d60b2570a30bc903ac84e2e49ee7573a00ad64", pkg.versionHash)
+        assertEquals("sha256:6a5276bc0d01fce0274291568fe8ca6996ba934db5e67d05bd213141ebe837ef", pkg.versionHash)
         // the article names its journal; the profile is found above the package, in examples/profiles
         assertEquals("snark-journal-se", pkg.findProfile(userProfiles = null).profile.id)
     }

@@ -13,8 +13,8 @@ import org.jbibtex.BibTeXParser
 import org.jbibtex.Key
 import org.jbibtex.ParseException
 import org.jbibtex.TokenMgrException
+import java.io.StringReader
 import java.nio.file.Path
-import kotlin.io.path.bufferedReader
 import kotlin.io.path.extension
 import kotlin.io.path.readText
 
@@ -61,15 +61,14 @@ private val languageCodes = mapOf(
 
 private fun BibTeXEntry.plainField(name: String): String? = getField(Key(name))?.toUserString()?.trim()?.ifEmpty { null }
 
-private fun readBibTeX(path: Path): Map<String, CslItem> {
+private fun readBibTeX(path: String, text: String): Map<String, CslItem> {
     val database = try {
-        // the file is read as UTF-8, whatever the default charset of the system is
-        path.bufferedReader().use { BibTeXParser().parse(it) }
+        BibTeXParser().parse(StringReader(text))
     } catch (e: ParseException) {
         // the parser knows the place of an unexpected token; at the end of the file the entry that is not closed
         // is the last one
         val line = e.currentToken?.next?.beginLine
-            ?: path.readText().lines().indexOfLast { it.trimStart().startsWith("@") }.takeIf { it >= 0 }?.plus(1)
+            ?: text.lines().indexOfLast { it.trimStart().startsWith("@") }.takeIf { it >= 0 }?.plus(1)
         throw BibliographyParseException(
             "Bibliography file '$path' can't be parsed" + (line?.let { " at line $it" } ?: "") +
                     ": ${e.message?.lineSequence()?.firstOrNull()}",
@@ -87,13 +86,16 @@ private fun readBibTeX(path: Path): Map<String, CslItem> {
         val language = (entry.plainField("language") ?: entry.plainField("langid"))
             ?.let { languageCodes[it.lowercase()] ?: it }
         val withLanguage = if (language == null) item else JsonObject(item + ("language" to JsonPrimitive(language)))
-        entry.key.value to CslItem(entry.key.value, withLanguage)
+        // an article number given as `pages` is not a number: the converter drops its leading zeros (`05003`)
+        val articleNumber = entry.plainField("pages")?.takeIf { it.startsWith("0") && it.all(Char::isLetterOrDigit) }
+        val fixed = if (articleNumber == null) withLanguage else JsonObject(withLanguage + ("page" to JsonPrimitive(articleNumber)))
+        entry.key.value to CslItem(entry.key.value, fixed)
     }
 }
 
-private fun readCslJson(path: Path): Map<String, CslItem> {
+private fun readCslJson(path: String, text: String): Map<String, CslItem> {
     val root: JsonElement = try {
-        Json.parseToJsonElement(path.readText())
+        Json.parseToJsonElement(text)
     } catch (e: Exception) {
         throw BibliographyParseException("Bibliography file '$path' is not valid JSON: ${e.message}", cause = e)
     }
@@ -109,16 +111,29 @@ private fun readCslJson(path: Path): Map<String, CslItem> {
 }
 
 /**
+ * Reads a bibliography from the [text] of a file: BibTeX (`.bib`) or CSL-JSON (`.json`), chosen by the extension
+ * of [name].
+ *
+ * @param name name or path of the file; it is used in messages
+ * @throws BibliographyParseException if the file has another extension or can't be parsed
+ */
+public fun readBibliography(name: String, text: String): BibliographySource = ListBibliographySource(
+    when (name.substringAfterLast('.', "").lowercase()) {
+        "bib" -> readBibTeX(name, text)
+        "json" -> readCslJson(name, text)
+        else -> throw BibliographyParseException(
+            "Bibliography file '$name' has an unknown format: `.bib` (BibTeX) or `.json` (CSL-JSON) is expected."
+        )
+    }
+)
+
+/**
  * Reads a bibliography file: BibTeX (`.bib`) or CSL-JSON (`.json`), chosen by the extension. Files are UTF-8.
  *
  * @throws BibliographyParseException if the file has another extension or can't be parsed
  */
-public fun readBibliography(path: Path): BibliographySource = ListBibliographySource(
-    when (path.extension.lowercase()) {
-        "bib" -> readBibTeX(path)
-        "json" -> readCslJson(path)
-        else -> throw BibliographyParseException(
-            "Bibliography file '$path' has an unknown format: `.bib` (BibTeX) or `.json` (CSL-JSON) is expected."
-        )
-    }
+public fun readBibliography(path: Path): BibliographySource = readBibliography(
+    path.toString(),
+    // an unknown format is reported before the file is read
+    if (path.extension.lowercase() in setOf("bib", "json")) path.readText() else ""
 )

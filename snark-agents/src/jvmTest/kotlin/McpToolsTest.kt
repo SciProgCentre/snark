@@ -16,6 +16,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import space.kscience.dataforge.context.Context
 import space.kscience.dataforge.context.request
+import space.kscience.snark.cite.SnarkCite
 import space.kscience.snark.html.SnarkHtml
 import space.kscience.snark.pkg.findProfile
 import space.kscience.snark.pkg.readPackage
@@ -33,6 +34,7 @@ class McpToolsTest {
     fun readToolsOfTheCatalogAnswerAnMcpClient() = runBlocking {
         val context = Context {
             plugin(SnarkHtml)
+            plugin(SnarkCite)
             plugin(SnarkAgents)
         }
         val pkg = context.request(SnarkHtml).readPackage(Path.of("../examples/document/data/article"))
@@ -90,7 +92,7 @@ class McpToolsTest {
         assertEquals("source", fragment["format"]!!.jsonPrimitive.content)
         assertContains(fragment["content"]!!.jsonPrimitive.content, "ref(\"$key\")")
 
-        assertEquals(74, tool("get_bibliography").structured()["entries"]!!.jsonArray.size)
+        assertEquals(12, tool("get_bibliography").structured()["entries"]!!.jsonArray.size)
         val requirements = tool("profile_requirements").structured()
         assertContains(requirements["required"]!!.jsonArray.map { it.jsonPrimitive.content }, "title.en")
         assertEquals(

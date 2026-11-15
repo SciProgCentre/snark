@@ -43,6 +43,11 @@
   `cite.style`, `cite.mixed`, `cite.bibliography.missing` and `cite.unused`. `snark-documents`:
   `ResolvedDocument.bibliography` holds the entries with their CSL-JSON items; `ownerOf` also accepts the element
   that carries the label key; a template function gets the name of the calling fragment.
+- `snark-cite`: the `SnarkCite` plugin adds `CitePass` to every document of the context; the pass is configured by
+  the document metadata (`bibliography` of the manifest, `citation.style` and `citation.locale` of the journal
+  profile). `snark-package` puts the profile directory into the render metadata (`profileRoot`,
+  `JournalProfile.renderMeta`). The article example keeps its 74 sources in `references.bib` and cites them with
+  `${cite()}`; its reference list is formatted by the style of the profile.
 - Example journal profile `examples/profiles/snark-journal-se`: manifest, theme, a small numeric CSL style and a
   package template.
 - `snark-documents`: `${caption("figure", "key")}` is a label shown by the rule of its counter (`Figure 3`, `(3)`):
