@@ -1,6 +1,10 @@
 package space.kscience.snark.html.document
 
+import space.kscience.dataforge.context.AbstractPlugin
+import space.kscience.dataforge.context.Context
 import space.kscience.dataforge.context.Global
+import space.kscience.dataforge.context.PluginFactory
+import space.kscience.dataforge.context.PluginTag
 import space.kscience.dataforge.data.Data
 import space.kscience.dataforge.data.DataTree
 import space.kscience.dataforge.meta.Meta
@@ -104,6 +108,36 @@ class FtlDocumentProcessorTest {
         assertEquals(Severity.WARNING, diagnostic.severity)
         assertEquals(Location("doc.intro"), diagnostic.location)
         assertContains(diagnostic.message, "missing")
+    }
+
+    @Test
+    fun pluginsAddTemplateFunctionsButDoNotReplaceBuiltInOnes() {
+        class Functions : AbstractPlugin() {
+            override val tag: PluginTag get() = PluginTag("test.functions")
+            override fun content(target: String): Map<Name, Any> = when (target) {
+                TemplateFunctionProvider.DF_TYPE -> mapOf("test".asName() to object : TemplateFunctionProvider {
+                    override val functions = mapOf(
+                        "shout" to TemplateFunction { arguments -> arguments.joinToString("+").uppercase() },
+                        "label" to TemplateFunction { "replaced" },
+                    )
+                })
+
+                else -> super.content(target)
+            }
+        }
+
+        val factory = object : PluginFactory<Functions> {
+            override val tag: PluginTag = PluginTag("test.functions")
+            override fun build(context: Context, meta: Meta): Functions = Functions()
+        }
+        val processor = FtlDocumentProcessor(Context { plugin(factory) }, object : DocumentBuilder {
+            override val route: Name = "doc".asName()
+            override val documentMeta: Meta = Meta.EMPTY
+            override val data: DataTree<*> = DataTree.EMPTY
+            override suspend fun fragment(fragment: Data<*>, overrideMeta: Meta?) = Unit
+            override suspend fun fragment(fragment: DocumentFragment, overrideMeta: Meta?) = Unit
+        })
+        assertEquals("A+B " + label("fig-a", 1), processor.process("\${shout(\"a\", \"b\")} \${label(\"figure\", \"fig-a\")}"))
     }
 
     @Test

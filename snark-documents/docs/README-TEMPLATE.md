@@ -177,6 +177,9 @@ continuous through the document: each counter (and each section level) starts fr
 is filled in after the document is rendered, so the document is not rendered twice.
 Text inside code blocks and inline code is not processed.
 
+Other modules add functions through a `TemplateFunctionProvider` given by a context plugin (content type
+`snark.templateFunction`); `snark-cite` adds `cite` and `bibliography` this way. A built-in function keeps its name.
+
 In an equation, put the label into `\tag{}`: `\tag{${label("equation", "eq-key")}}`.
 
 `${caption(...)}` writes the number with the prefix and format of its counter, so the wording is not repeated in the

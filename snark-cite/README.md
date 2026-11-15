@@ -36,6 +36,19 @@ item.json                               // the whole CSL-JSON item: authors, dat
 
 A file that can't be read fails with `BibliographyParseException`, which names the file and, for BibTeX, the line.
 
+## Citations in the text
+
+With the `SnarkCite` plugin in the context, document templates get three functions:
+
+| Function | Result |
+|----------|--------|
+| `${cite("peng2011")}`, `${cite("peng2011", "baker2016")}` | a citation of one or several sources |
+| `${citeAt("peng2011", "с. 12")}` | a citation with the place in the source |
+| `${bibliography()}` | the place of the reference list |
+
+They write empty markers (`<span class="snark-cite" data-keys="…">`, `<section class="snark-bibliography">`), which
+are filled when the whole document is rendered.
+
 ## Formatting
 
 A `CiteEngine` formats citations and the reference list by a CSL style. `CiteprocEngine` does it with

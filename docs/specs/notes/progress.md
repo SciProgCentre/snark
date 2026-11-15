@@ -1047,3 +1047,28 @@ one online build on each machine until the JS target question is decided.
   - The project locale has only the terms the project style uses. The GOST style needs the full locale.
   - Citation texts and entries are HTML (`&ndash;` for a dash in page ranges).
 - Questions: none
+
+## R0-06 T4 — 2026-11-15
+
+- Status: done
+- Changed: `snark-documents/src/jvmMain/kotlin/FtlDocumentProcessor.kt` (`TemplateFunction`,
+  `TemplateFunctionProvider`, functions gathered from the context);
+  `snark-cite/src/jvmMain/kotlin/space/kscience/snark/cite/SnarkCite.kt` (new: `CiteFunctions`, plugin
+  `SnarkCite`); `snark-cite/build.gradle.kts` (dependency on `snark-documents`); tests
+  `snark-documents/src/jvmTest/kotlin/FtlDocumentProcessorTest.kt` (one test),
+  `snark-cite/src/jvmTest/kotlin/CiteFunctionsTest.kt` (new); README templates and generated READMEs of both
+  modules; `CHANGELOG.md`
+- Tests: `pluginsAddTemplateFunctionsButDoNotReplaceBuiltInOnes` — a function of a plugin is called from a
+  template; a plugin function named `label` does not replace the built-in one.
+  `citeFunctionsWriteMarkersAndDoNotReplaceBuiltInFunctions` — `cite` with one and two keys, `citeAt` with a
+  locator (escaped in the attribute) and `bibliography` write the markers of the spec.
+  `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - The locator is given by `citeAt(key, locator)`: a FreeMarker method call has no named arguments.
+  - A function gets its arguments as strings and returns HTML (`TemplateFunction`); a provider is a map of
+    functions by name.
+  - A plugin function with the name of a built-in function is ignored without a diagnostic.
+- Findings outside the task scope:
+  - `${bibliography()}` on a line of its own is rendered inside a paragraph, because templates are processed
+    after Markdown. T5 has to lift the list out of the paragraph.
+- Questions: none

@@ -3,6 +3,8 @@ package space.kscience.snark.html.document
 import freemarker.template.*
 import space.kscience.dataforge.context.Context
 import space.kscience.dataforge.context.ContextAware
+import space.kscience.dataforge.context.gather
+import space.kscience.dataforge.misc.DfType
 import space.kscience.dataforge.meta.Laminate
 import space.kscience.dataforge.meta.Meta
 import space.kscience.dataforge.meta.get
@@ -16,6 +18,26 @@ import space.kscience.snark.html.homeRef
 import space.kscience.snark.html.toWebPath
 import java.io.StringReader
 import java.io.StringWriter
+
+/** A function of document templates: it gets the arguments as strings and returns the HTML to insert. */
+public fun interface TemplateFunction {
+    public fun call(arguments: List<String>): String
+}
+
+/**
+ * Adds functions to document templates. A module provides it through a context plugin as content of type
+ * [DF_TYPE], so `snark-documents` does not depend on that module. A function can't replace a built-in one
+ * (`label`, `ref`, `section` and others).
+ */
+@DfType(TemplateFunctionProvider.DF_TYPE)
+public interface TemplateFunctionProvider {
+    /** Functions by the name they have in a template: `cite` is called as `${cite("key")}`. */
+    public val functions: Map<String, TemplateFunction>
+
+    public companion object {
+        public const val DF_TYPE: String = "snark.templateFunction"
+    }
+}
 
 /**
  * Processes document text as a FreeMarker template: numbering, cross-references, document metadata and links.
@@ -236,6 +258,15 @@ public class FtlDocumentProcessor(
                 document.documentMeta[nameString.parseAsName()].string ?: "@null"
             }
         ))
+
+        // functions of other modules, for example cite() of snark-cite; a built-in function keeps its name
+        context.gather<TemplateFunctionProvider>(TemplateFunctionProvider.DF_TYPE, inherit = true)
+            .entries.sortedBy { it.key.toString() }
+            .forEach { (_, provider) ->
+                provider.functions.forEach { (name, function) ->
+                    putIfAbsent(name, TemplateMethodModelEx { args: List<Any?> -> function.call(args.map { it.toString() }) })
+                }
+            }
 
         if (page != null) {
             // ${documentRef("figures/plot.png")}: a file from the document directory

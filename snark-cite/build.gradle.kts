@@ -11,6 +11,8 @@ kscience {
         json()
     }
     jvmMain {
+        // template functions and the citation pass plug into documents
+        api(projects.snarkDocuments)
         // CSL processor in pure Java; it also reads BibTeX (jbibtex). See docs/specs/notes/citeproc-java.md
         implementation(libs.citeproc)
     }
