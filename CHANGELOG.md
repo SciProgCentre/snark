@@ -30,6 +30,9 @@
 - `snark-agents`: read operations `package.info`, `object.list`, `object.get`, `object.references`,
   `bibliography.get` and `profile.requirements`; `OperationRunner.mcpServer` generates MCP tools from the catalog
   with JSON schemas derived from the serializers (`SerialDescriptor.jsonSchema()`).
+- `snark-cite`: new module. `readBibliography(file)` reads BibTeX and CSL-JSON files into `CslItem` (CSL-JSON
+  items by citation key), with the language of a source and with the file and line in parse errors
+  (new dependency `de.undercouch:citeproc-java`).
 - Example journal profile `examples/profiles/snark-journal-se`: manifest, theme, a small numeric CSL style and a
   package template.
 - `snark-documents`: `${caption("figure", "key")}` is a label shown by the rule of its counter (`Figure 3`, `(3)`):

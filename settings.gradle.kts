@@ -49,6 +49,7 @@ include(
     ":snark-documents",
     ":snark-package",
     ":snark-agents",
+    ":snark-cite",
     ":snark-gradle-plugin",
     ":examples:document"
 )

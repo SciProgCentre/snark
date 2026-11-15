@@ -979,3 +979,32 @@ one online build on each machine until the JS target question is decided.
     `org.citationstyles:locales` (CC BY-SA 3.0)?
   - Cyrillic initials: shorten given names in `snark-cite`, or require initials in the bibliography file and
     report full names as a diagnostic?
+
+## R0-06 T2 — 2026-11-15
+
+- Status: done
+- Changed: new module `snark-cite` (`settings.gradle.kts`, `gradle/libs.versions.toml`: `citeproc`,
+  `snark-cite/build.gradle.kts`); `snark-cite/src/jvmMain/kotlin/space/kscience/snark/cite/Bibliography.kt`
+  (`CslItem`, `BibliographySource`, `readBibliography`, `BibliographyParseException`);
+  `snark-cite/src/jvmTest/kotlin/BibliographyTest.kt`; `snark-cite/docs/README-TEMPLATE.md` and generated README;
+  `docs/README-TEMPLATE.md` (module list); `CHANGELOG.md`
+- Tests: `bibtexAndCslJsonGiveTheSameItems` — the same two sources in BibTeX and in CSL-JSON give the same
+  values: Cyrillic title and journal, three authors, DOI, year, and the language from `language` and from
+  `langid`; the order of the file is kept. `brokenFilesNameTheFileAndTheLine` — an unclosed BibTeX entry and a
+  field without a value give the file and the line; invalid JSON, JSON that is not a list, an item without `id`
+  and an unknown extension give the file and the reason. `./gradlew check --offline`: passed (after one online
+  build that resolved `citeproc-java`).
+- Deviations from the spec:
+  - `CslItem` has an accessor `get(variable)` for string and number variables.
+  - A CSL-JSON file may also be an object with the list in `items`.
+  - BibTeX is converted by the converter of citeproc-java (it uses `jbibtex`); the file is read as UTF-8. The
+    converter does not map the language, so `language` and the BibLaTeX `langid` are mapped here; a language
+    name (`russian`) becomes a code (`ru`).
+  - Parse errors are a `BibliographyParseException` with the line; the diagnostic `cite.source.parse` is made
+    from it in T5.
+  - For an entry that is not closed the parser gives no position; the line of the last entry is reported.
+- Findings outside the task scope:
+  - The module does not depend on `snark-documents` yet; T4 and T5 add it.
+  - Given names are kept as written (`Иван Иванович`). Shortening Cyrillic names to initials is an open
+    question of T1, for T3.
+- Questions: none
