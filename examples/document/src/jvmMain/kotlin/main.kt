@@ -13,14 +13,22 @@ import kotlinx.html.script
 import kotlinx.html.style
 import kotlinx.html.unsafe
 import space.kscience.snark.html.HtmlSite
-import space.kscience.snark.html.document.allDocuments
+import space.kscience.snark.pkg.JournalProfile
+import space.kscience.snark.pkg.allPackageDocuments
 import space.kscience.snark.ktor.snarkApplication
+import kotlin.io.path.Path
+
+/**
+ * The journal profile a document names in its manifest (`profile: <id>`). It is looked for in `profiles/<id>` above
+ * the data directory, which finds `examples/profiles`; a document without a profile gets the default one.
+ */
+fun exampleProfile(id: String?): JournalProfile = JournalProfile.find(id, Path("data")).profile
 
 @Suppress("unused")
 fun Application.renderAllDocuments() {
     snarkApplication(
         site = HtmlSite {
-            allDocuments(
+            allPackageDocuments(
                 headers = {
                     //add katex headers
                     link {
@@ -117,7 +125,7 @@ fun Application.renderAllDocuments() {
                         }
                     }
                 }
-            )
+            ) { id -> exampleProfile(id) }
         }
     )
 

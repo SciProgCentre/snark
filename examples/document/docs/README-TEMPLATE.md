@@ -28,7 +28,7 @@ article/
 ├── architecture/            # Section 5
 ├── references.md            # numbered reference list
 ├── figures/                 # images, served at /article/figures/...
-└── assets/                  # style.css and script.js, linked by the descriptor
+└── assets/                  # script.js, linked by the descriptor
 ```
 
 <#noparse>
@@ -42,7 +42,8 @@ original image.
 ## How it works
 
 1. `snarkApplication` reads and parses the [data](data) directory.
-2. `allDocuments` finds every `document.yaml` or `document.json` descriptor. Each descriptor defines one document:
+2. `allPackageDocuments` (the `allDocuments` of `snark-package`, which also applies the journal profile named in a
+   descriptor: the article takes its stylesheet from `examples/profiles/snark-journal-se`) finds every `document.yaml` or `document.json` descriptor. Each descriptor defines one document:
    * [data/loremIpsum](data/loremIpsum) is served at `/lorem/ipsum` (set by `route` in the descriptor);
    * [data/simple](data/simple) is served at `/simple` (the directory name);
    * [data/article](data/article) is served at `/article`.

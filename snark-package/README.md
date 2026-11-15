@@ -207,6 +207,18 @@ Render a package with a profile by passing `pkg.renderOptions(profile)` to `rend
 of a document then follows the counter rules of the profile and the `language` of the package, so another profile changes the
 captions without a change in the package.
 
+In a site, `allPackageDocuments` registers every document directory like `allDocuments` and applies the journal
+profile of each: the stylesheets of the profile (`theme.stylesheets`) are served at `<route>/theme/…` and linked
+before the stylesheets of the package. The site tells where its profiles are:
+
+```kotlin
+HtmlSite {
+    allPackageDocuments { id -> JournalProfile.find(id, dataDirectory).profile }
+}
+```
+
+`packageDocument(dataName, manifest, profile)` does the same for one package.
+
 A value is taken from the first layer that has it: data item (front matter), branch (`@meta.yaml`), package
 manifest, profile, SNARK defaults. `JournalProfile.read` fails with `ProfileReadException` naming the file and the
 field if `profile.yaml` is missing or has no `id` or integer `version`.

@@ -29,8 +29,13 @@
 - `snark-documents`: `${caption("figure", "key")}` is a label shown by the rule of its counter (`Figure 3`, `(3)`):
   `numbering.counters.<counter>` over `numbering.default` in the document metadata, with the prefix in the document
   `language`. `${label()}` and `${ref()}` still show the bare number. `RenderOptions.meta` puts metadata layers
-  under the document metadata; `ResearchPackage.renderOptions(profile)` in `snark-package` fills it with the
-  effective metadata, so a journal profile sets the captions of a package.
+  under the document metadata for captions (templates do not see them as `documentMeta`);
+  `ResearchPackage.renderOptions(profile)` in `snark-package` fills it with the effective metadata, so a journal
+  profile sets the captions of a package. `document()` accepts `RenderOptions`; `documentManifests()` lists the
+  document directories of a site.
+- `snark-package`: `allPackageDocuments` and `packageDocument` register documents of a site with their journal
+  profiles: the stylesheets of the profile are served and linked, captions follow its counter rules. The article
+  example names the profile `snark-journal-se` and takes its stylesheet from it.
 - `snark-documents`: `ExportPageContext` resolves links for a document exported to a single directory (files of
   the document relative to the document file, other pages through `site.baseUrl`), and
   `ExportPageContext.renderDocument(data, …)` renders a document without a site.

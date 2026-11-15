@@ -7,7 +7,7 @@ import org.junit.jupiter.api.io.TempDir
 import space.kscience.dataforge.context.Context
 import space.kscience.dataforge.context.request
 import space.kscience.snark.html.SnarkHtml
-import space.kscience.snark.html.document.allDocuments
+import space.kscience.snark.pkg.allPackageDocuments
 import space.kscience.snark.html.parseDirectory
 import space.kscience.snark.html.static.staticSite
 import java.nio.file.Path
@@ -52,7 +52,9 @@ class ArticleGoldenTest {
 
     private fun staticArticle(directory: Path): String {
         val snark = Context { plugin(SnarkHtml) }.request(SnarkHtml)
-        snark.staticSite(snark.parseDirectory(Path("data")), directory, siteUri = "http://localhost") { allDocuments() }
+        snark.staticSite(snark.parseDirectory(Path("data")), directory, siteUri = "http://localhost") {
+            allPackageDocuments { id -> exampleProfile(id) }
+        }
         return body(directory.resolve("article.html").readText())
     }
 
@@ -78,6 +80,12 @@ class ArticleGoldenTest {
 
         application { renderAllDocuments() }
         val served = body(client.get("/article").bodyAsText())
+
+        // the design comes from the journal profile: its stylesheet is linked and served next to the article files
+        val stylesheet = Path("../profiles/snark-journal-se/theme/article.css").readText()
+        assertTrue("/article/theme/article.css\"" in directory.resolve("article.html").readText())
+        assertEquals(stylesheet, directory.resolve("article/theme/article.css").readText())
+        assertEquals(stylesheet, client.get("/article/theme/article.css").bodyAsText())
 
         // the same references in the static site, on the server and in the export; every target exists, except the
         // sections of the chapters that are not part of the example (only Section 4 of the paper is included)

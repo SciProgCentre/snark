@@ -131,6 +131,7 @@ public fun document(
     descriptor: DocumentDescriptor = DocumentDescriptor.empty(),
     route: Name = dataName,
     headers: MetaDataContent.() -> Unit = {},
+    options: RenderOptions = RenderOptions(),
     documentBlock: DocumentBuilder.() -> Unit = {},
 ): Unit {
     // files keep their path inside the document directory: figures/plot.png is served at <route>/figures/plot.png
@@ -141,7 +142,7 @@ public fun document(
         val pageContext = contextOf<PageContextWithData>()
         val documentPath = route.toWebPath()
         //TODO think about avoiding blocking
-        val resolved = runBlocking { renderDocument(dataName, descriptor, documentBlock = documentBlock) }
+        val resolved = runBlocking { renderDocument(dataName, descriptor, options, documentBlock) }
 
         head {
             title(descriptor.title ?: "Snark document")
@@ -175,19 +176,28 @@ public fun document(
     }
 }
 
+/**
+ * Document directories of the site data with their manifests (the metadata item named `document`), sorted by the
+ * directory name.
+ */
 context(site: SiteContextWithData)
-public fun allDocuments(
-    headers: MetaDataContent.() -> Unit = {},
-) {
+public fun documentManifests(): List<Pair<Name, Meta>> {
     val documentData = buildList {
         siteData.forEach {
             if (it.type == typeOf<Meta>() && it.name.endsWith("document")) add(it)
         }
     }.sortedBy { it.name.toString() }
 
-    val descriptors = runBlocking {
-        documentData.map { it.name.cutLast() to DocumentDescriptor.read(it.await() as Meta) }
+    return runBlocking {
+        documentData.map { it.name.cutLast() to it.await() as Meta }
     }
+}
+
+context(site: SiteContextWithData)
+public fun allDocuments(
+    headers: MetaDataContent.() -> Unit = {},
+) {
+    val descriptors = documentManifests().map { (directory, manifest) -> directory to DocumentDescriptor.read(manifest) }
 
     // Documents are registered one by one in the calling thread, ordered by data name:
     // route registration of a site (Ktor in particular) is not thread-safe.

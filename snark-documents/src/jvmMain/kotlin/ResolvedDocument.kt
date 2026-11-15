@@ -132,7 +132,8 @@ public class DocumentErrorsException(public val errors: List<Diagnostic>) : Runt
  * while a site is rendered without it
  * @param passes passes applied in addition to the passes found in the context
  * @param meta metadata under the document and page metadata: the layers of a package, a journal profile and
- * defaults. Counter rules (`numbering`) and `language` are usually given here
+ * defaults. Captions take counter rules (`numbering`) and `language` from it, and it is part of
+ * [ResolvedDocument.meta]; templates do not see it as `documentMeta`
  */
 public class RenderOptions(
     public val strict: Boolean = false,
@@ -156,7 +157,7 @@ public suspend fun renderDocument(
     options: RenderOptions = RenderOptions(),
     documentBlock: DocumentBuilder.() -> Unit = {},
 ): ResolvedDocument {
-    val meta = Laminate(descriptor.documentMeta, page.pageMeta, options.meta)
+    val meta = Laminate(descriptor.documentMeta, page.pageMeta)
     val documentBuilder = PageBasedDocumentBuilder(page, dataName, meta).apply {
         descriptor.fragments.forEach {
             fragment(it)
@@ -164,7 +165,7 @@ public suspend fun renderDocument(
         documentBlock()
     }
 
-    val templates = FtlDocumentProcessor(page.context, documentBuilder, page = page, strict = options.strict)
+    val templates = FtlDocumentProcessor(page.context, documentBuilder, page = page, strict = options.strict, defaults = options.meta)
     val links = WebPageTextProcessor(page)
 
     // text is processed as a template; snark:// links in href and src attributes are resolved as well.
@@ -184,7 +185,7 @@ public suspend fun renderDocument(
 
     val rendered = ResolvedDocument(
         descriptor = descriptor,
-        meta = meta,
+        meta = Laminate(meta, options.meta),
         bodyHtml = templates.resolveReferences(content),
         labels = LabelIndex(templates.labels.toMap()),
         references = templates.references.toList(),

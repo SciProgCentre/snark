@@ -4,6 +4,8 @@
 # package fields (snark-package): the publication this directory holds
 id: snark-2026-0001
 version: 1
+# the journal: its profile gives the stylesheet and the caption rules
+profile: snark-journal-se
 license: CC-BY-4.0
 language: ru
 contributors:
@@ -15,9 +17,7 @@ title: "SNARK: ленивые деревья контента и слоисты�
 # shown on the page; `contributors` above is the publication metadata
 authors:
   - name: Serhii Terentiev
-# page design, served from this directory
-stylesheets:
-  - assets/style.css
+# page behaviour, served from this directory; the stylesheet comes from the journal profile
 scripts:
   - assets/script.js
 # values available to templates as ${documentMeta.<key>}

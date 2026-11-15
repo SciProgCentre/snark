@@ -4,6 +4,7 @@ import freemarker.template.*
 import space.kscience.dataforge.context.Context
 import space.kscience.dataforge.context.ContextAware
 import space.kscience.dataforge.meta.Laminate
+import space.kscience.dataforge.meta.Meta
 import space.kscience.dataforge.meta.get
 import space.kscience.dataforge.meta.int
 import space.kscience.dataforge.meta.string
@@ -23,6 +24,8 @@ import java.io.StringWriter
  *
  * @param page page context used for link functions, if available
  * @param strict a reference to an unknown key is an error instead of a warning
+ * @param defaults metadata under the document metadata for the counter rules and the language of captions; it is
+ * not visible to templates as `documentMeta`
  */
 public class FtlDocumentProcessor(
     override val context: Context,
@@ -30,6 +33,7 @@ public class FtlDocumentProcessor(
     counters: Map<String, Int> = emptyMap(),
     private val page: PageContext? = null,
     private val strict: Boolean = false,
+    private val defaults: Meta = Meta.EMPTY,
 ) : TextProcessor, ContextAware {
 
     private val counters = counters.toMutableMap()
@@ -170,16 +174,17 @@ public class FtlDocumentProcessor(
 
     /**
      * The number [value] of [counter] as a caption shows it. The rule is `numbering.counters.<counter>` over
-     * `numbering.default` in the document metadata: `format` is the pattern of the number (`({n})`), `prefix` is
+     * `numbering.default` in the document metadata over [defaults]: `format` is the pattern of the number (`({n})`), `prefix` is
      * the word before it, one string or a string per language; the language is `language` of the document.
      */
     private fun captionText(counter: String, value: Int): String {
-        val numbering = document.documentMeta["numbering"]
+        val meta = Laminate(document.documentMeta, defaults)
+        val numbering = meta["numbering"]
         val rule = Laminate(numbering?.get("counters")?.get(NameToken(counter).asName()), numbering?.get("default"))
         val number = (rule["format"].string ?: "{n}").replace("{n}", value.toString())
         val prefix = rule["prefix"]?.let { prefix ->
             prefix.string
-                ?: document.documentMeta["language"].string?.let { prefix[NameToken(it).asName()].string }
+                ?: meta["language"].string?.let { prefix[NameToken(it).asName()].string }
                 // no text in the language of the document: the first language in the order of codes
                 ?: prefix.items.entries.sortedBy { it.key.toString() }.firstNotNullOfOrNull { it.value.string }
         }

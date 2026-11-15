@@ -204,8 +204,9 @@ documentMeta:
       equation: { format: "({n})" }                         # ${caption("equation")} gives "(3)"
 ```
 
-A journal profile supplies the same rules for all its articles through `RenderOptions.meta`, see
-[snark-package](../snark-package/README.md).
+A journal profile supplies the same rules for all its articles through `RenderOptions.meta`, which `renderDocument`
+and `document` accept; see [snark-package](../snark-package/README.md). This metadata lies under the document
+metadata for captions only: templates do not see it as `documentMeta`.
 
 The generated HTML uses `snark-figure`, `snark-image`, `snark-figure-caption`, `snark-label`, `snark-section` and
 `snark-ref` CSS classes, as well as `title`, `author`, `author-name` and `author-affiliation`.

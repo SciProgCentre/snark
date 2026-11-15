@@ -826,3 +826,43 @@ one online build on each machine until the JS target question is decided.
     the old generated READMEs and not in the build scripts (see also R0-04 T8). The module list of the root README
     therefore still lacks `snark-package` and `snark-agents`.
 - Questions: none
+
+## R0-03 T6 — 2026-11-15
+
+- Status: done (R0-03 complete)
+- Changed: `snark-package/src/jvmMain/kotlin/space/kscience/snark/pkg/PackageSite.kt` (new: `packageDocument`,
+  `allPackageDocuments`, `JournalProfile.stylesheets`); `snark-documents/src/jvmMain/kotlin/DocumentBuilder.kt`
+  (`document()` takes `RenderOptions`; `documentManifests()` extracted from `allDocuments()`);
+  `snark-documents/src/jvmMain/kotlin/FtlDocumentProcessor.kt` and `ResolvedDocument.kt` (correction of T4, see
+  below); `examples/document`: `data/article/document.yaml` (`profile: snark-journal-se`, no `stylesheets`),
+  `data/article/assets/style.css` removed, `build.gradle.kts` (dependency on `snark-package`),
+  `src/jvmMain/kotlin/main.kt` (`allPackageDocuments`, `exampleProfile`), `src/jvmTest/kotlin/ArticleGoldenTest.kt`;
+  `snark-package/src/jvmTest/kotlin/ReadPackageTest.kt` (new version hash, the article finds its profile);
+  README templates of `snark-package`, `snark-documents`, `examples/document` and the generated READMEs of the
+  two modules; `CHANGELOG.md`
+- Tests: `articleMatchesGoldenInAllTopologies` now builds the site with `allPackageDocuments` and also checks that
+  the stylesheet of the profile is linked in the static page and served, byte for byte, by the static site and by
+  the server. The golden file is unchanged. `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - Owner decision of 2026-11-15: the profile reaches a site through a new function in `snark-package`
+    (`allPackageDocuments` / `packageDocument`), not through wiring in the example. `document()` got one
+    parameter, `options: RenderOptions`.
+  - A site passes a function `(profile id) -> JournalProfile` to `allPackageDocuments`: the site data is a
+    parsed tree without directories, so the site decides where its profiles are. The example uses
+    `JournalProfile.find(id, Path("data"))`, which finds `examples/profiles`.
+  - The stylesheets of the profile are served under the document route with their path in the profile
+    (`/article/theme/article.css`) and linked before the stylesheets of the package.
+  - Correction of T4: `RenderOptions.meta` is no longer merged into the metadata that templates see as
+    `documentMeta`. With the profile merged in, `${documentMeta.journal}` of the article collided with the
+    `journal` node of the profile and the golden test failed. The processor now takes these layers as a separate
+    `defaults` parameter and uses them only for caption rules and the language; `ResolvedDocument.meta` still
+    contains them.
+  - `assets/script.js` stays in the article (owner decision E: local optional enhancement).
+- Findings outside the task scope:
+  - The article does not fill the paths its profile requires (`title.ru`, `title.en`, `abstract.*`,
+    `keywords.*`, `declarations.conflicts`): its title is one string and it has no abstract in the manifest.
+    The required-fields check of R0-07 will report this; the article manifest needs these fields before then.
+  - A package directory named `theme` would clash with the stylesheets of the profile under the same route.
+  - `theme.print` of the profile is not served: it is for the PDF export (R0-08).
+  - The example README (`examples/document/README.md`) is not regenerated, as other stale READMEs.
+- Questions: none
