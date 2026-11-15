@@ -1,0 +1,3 @@
+# Files that are not part of the package version: one pattern per line.
+*.tmp
+drafts/

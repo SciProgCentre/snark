@@ -9,7 +9,9 @@ import space.kscience.dataforge.data.Data
 import space.kscience.dataforge.data.DataTree
 import space.kscience.dataforge.meta.Meta
 import space.kscience.dataforge.meta.get
+import space.kscience.dataforge.meta.getIndexed
 import space.kscience.dataforge.meta.string
+import space.kscience.dataforge.meta.stringList
 import space.kscience.dataforge.names.Name
 import space.kscience.dataforge.names.asName
 import space.kscience.dataforge.names.parseAsName
@@ -155,6 +157,33 @@ class JournalProfileTest {
         assertEquals(listOf("Рисунок${Typography.nbsp}1", "(1)", "2", "1"), texts(long))
         assertEquals(listOf("Рис.${Typography.nbsp}1", "1", "2", "1"), texts(short))
         assertEquals(listOf("1", "1", "2", "1"), texts(JournalProfile.DEFAULT))
+    }
+
+    @Test
+    fun exampleProfileAndItsTemplateAreConsistent() {
+        val context = Context { plugin(SnarkHtml) }
+        // the package template of the example profile; the profile is found from it by its identifier
+        val pkg = context.request(SnarkHtml).readPackage(Path.of("../examples/profiles/snark-journal-se/template"))
+        val lookup = pkg.findProfile(userProfiles = null)
+        assertNull(lookup.warning)
+        val profile = lookup.profile
+
+        assertEquals("snark-journal-se", profile.id)
+        // every file the profile names exists
+        val named = listOf("citation.style", "theme.print").map { profile.meta[it].string!! } +
+                profile.meta["theme.stylesheets"].stringList!!
+        named.forEach { assertTrue(profile.resource(it) != null, "No profile file $it") }
+        assertEquals("Рисунок", profile.counter("figure").prefix?.get("ru"))
+
+        // the template fills in everything the journal requires and renders without problems
+        val meta = pkg.effectiveMeta(profile)
+        assertEquals(emptyList(), profile.requiredPaths.filter { meta.getIndexed(it).isEmpty() })
+        val resolved = runBlocking {
+            ExportPageContext(context, Name.EMPTY)
+                .renderDocument(pkg.content, Name.EMPTY, pkg.document, pkg.renderOptions(profile, strict = true))
+        }
+        assertEquals(emptyList(), resolved.diagnostics)
+        assertContains(resolved.bodyHtml, "Определение${Typography.nbsp}1")
     }
 
     @Test

@@ -1,0 +1,61 @@
+# Journal profile: everything that makes this journal differ from another one.
+# A package names it with `profile: snark-journal-se`; see snark-package/README.md for the lookup order.
+id: snark-journal-se
+version: 1
+
+journal:
+  # working titles: to be replaced by the registered ones
+  title: { ru: "Журнал SNARK", en: "SNARK Journal" }
+  issn: null
+  publisher: { ru: "SciProgCentre", en: "SciProgCentre" }
+  languages: [ru, en]
+  defaultLicense: CC-BY-4.0
+
+articleTypes: [research-article, review-article, software-paper]
+
+# manifest paths that must be non-empty
+required:
+  - title.ru
+  - title.en
+  - abstract.ru
+  - abstract.en
+  - keywords.ru
+  - keywords.en
+  - license
+  - contributors
+  - declarations.conflicts
+
+numbering:
+  counters:
+    figure:      { prefix: { ru: "Рисунок", en: "Figure" } }
+    table:       { prefix: { ru: "Таблица", en: "Table" } }
+    listing:     { prefix: { ru: "Листинг", en: "Listing" } }
+    equation:    { format: "({n})" }
+    definition:  { prefix: { ru: "Определение", en: "Definition" } }
+    proposition: { prefix: { ru: "Предложение", en: "Proposition" } }
+  sections: { depth: 3 }
+
+citation:
+  # the GOST style is not kept in the repository, see csl/GOST.md
+  style: csl/snark-numeric.csl
+  locale: ru-RU
+
+theme:
+  stylesheets: [theme/article.css]
+  print: theme/print.css
+
+# severity and parameters per check id
+checks:
+  "cite.doi.exists":      { severity: warning }
+  "cite.selfcitation":    { severity: warning, maxShare: 0.3 }
+  "artifacts.immutable":  { severity: error }
+  "declarations.present": { severity: error }
+
+# polite pool for DOI checks
+crossref: { mailto: editor@example.org }
+
+# placeholders for later releases: parsed, not used yet
+review: { policy: closed }
+fees:
+  currency: RUB
+  review: { human: null, agent: null }

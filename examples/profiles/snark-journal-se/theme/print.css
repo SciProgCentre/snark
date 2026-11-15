@@ -1,0 +1,23 @@
+/* Print and PDF layout of the journal. It is applied after article.css. */
+@page {
+    size: A4;
+    margin: 20mm 18mm 22mm;
+}
+
+body {
+    font-size: 11pt;
+    background: none;
+}
+
+figure, table, pre {
+    break-inside: avoid;
+}
+
+h1, h2, h3, h4 {
+    break-after: avoid;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}

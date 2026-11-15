@@ -757,3 +757,40 @@ one online build on each machine until the JS target question is decided.
   - The article does not use `caption` yet; its captions are written by hand ("Рис. 1"). Switching them is not
     part of T6, whose golden file must not change.
 - Questions: none
+
+## Owner decisions — 2026-11-15
+
+- The example profile lies in `examples/profiles/snark-journal-se`, not in `examples/journal-profile/…` as R0-03
+  T5 says: the lookup of T3 finds `profiles/<id>` above a package, so the article example finds it without an
+  explicit path.
+- The example profile does not require `declarations.ai`: the article manifest has no AI declaration (decision of
+  2026-11-14).
+- `numbering.sections.depth` is kept in the profile but not applied by the engine in R0-03 T4.
+
+## R0-03 T5 — 2026-11-15
+
+- Status: done
+- Changed: new `examples/profiles/snark-journal-se/`: `profile.yaml`, `csl/snark-numeric.csl`, `csl/GOST.md`,
+  `theme/article.css` (a copy of `examples/document/data/article/assets/style.css`), `theme/print.css`,
+  `template/` (`document.yaml`, `summary.md`, `sections/intro.md`, `references.bib`, `.gitignore`,
+  `.gitattributes`, `.snarkignore`); `snark-package/src/jvmTest/kotlin/JournalProfileTest.kt` (one test);
+  `snark-package/docs/README-TEMPLATE.md` and generated README; `CHANGELOG.md`
+- Tests: `exampleProfileAndItsTemplateAreConsistent` — the template is read as a package and finds the profile by
+  its identifier; every file named by the profile exists; the template fills in every required path; a strict
+  render of the template with the profile has no diagnostics and shows a caption with the prefix of the profile.
+  `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - Location and `required`: see the owner decisions above.
+  - The stylesheet is copied, not moved: the article uses its own copy until T6 switches it to the profile.
+  - The GOST style is not committed. `csl/GOST.md` tells how to download it; `citation.style` points to
+    `csl/snark-numeric.csl`, a small numeric style written for this project. It is not exercised by a CSL engine
+    yet (R0-06).
+  - No `theme/fonts/` (optional in the spec). `theme/print.css` is a short starting point for R0-08.
+  - The test is in `snark-package` and reads the example by a relative path; the example has no Gradle module.
+- Findings outside the task scope:
+  - Journal title and publisher in `profile.yaml` are working values ("SNARK Journal", "SciProgCentre"), and
+    `crossref.mailto` is `editor@example.org` from the spec. The owner should replace them.
+  - A list value (`contributors`) is not found by `meta[name]`; "non-empty" for a required path must be tested
+    with `getIndexed`. The check `declarations.present` / required fields of R0-07 should use the same rule.
+  - `articleTypes` is not validated against `type` of a package yet (R0-07).
+- Questions: none

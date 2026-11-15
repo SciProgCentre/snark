@@ -1,0 +1,36 @@
+# Article package of the journal. Replace the values and keep the keys the journal requires.
+id: my-article-2026
+version: 1
+profile: snark-journal-se
+type: research-article
+language: ru
+license: CC-BY-4.0
+
+title:
+  ru: "Название статьи"
+  en: "Article title"
+abstract:
+  ru: "Аннотация: задача, метод, результат."
+  en: "Abstract: the problem, the method, the result."
+keywords:
+  ru: [первое ключевое слово, второе ключевое слово]
+  en: [first keyword, second keyword]
+
+contributors:
+  - name: { ru: "Имя Фамилия", en: "Name Surname" }
+    corresponding: true
+    roles: [conceptualization, writing-original-draft]
+    affiliations:
+      - name: { ru: "Организация", en: "Organisation" }
+
+declarations:
+  conflicts: "Авторы заявляют об отсутствии конфликта интересов."
+
+bibliography: references.bib
+
+# the text is assembled from these files, in this order
+fragments:
+  - type: data
+    name: summary
+  - type: data
+    name: sections.intro

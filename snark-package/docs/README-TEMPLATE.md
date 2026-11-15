@@ -176,6 +176,9 @@ pkg.effectiveMeta(profile)                                // package over profil
 pkg.effectiveMeta(profile, "text.body".parseAsName())     // item, then its branches, then the layers above
 ```
 
+An example is in `examples/profiles/snark-journal-se`: `profile.yaml`, the citation style in `csl/`, stylesheets in
+`theme/` and the package a new article starts from in `template/`.
+
 A package names its profile in the manifest (`profile: my-journal`). The profile is looked for in this order:
 
 1. a directory passed explicitly — this is how a package is built with an older version of a profile;
