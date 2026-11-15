@@ -951,3 +951,31 @@ one online build on each machine until the JS target question is decided.
   JavaScript" do not apply to diagrams as written. How diagrams get into PDF and JATS (R0-08, R0-09), which
   cannot run JavaScript, is open and must be settled when R0-05 is started.
 - Order of sprint 4: R0-06 first, starting with T1 (decision D2).
+
+## R0-06 T1 — 2026-11-15
+
+- Status: done
+- Changed: `docs/specs/notes/citeproc-java.md` (new)
+- Tests: none (a study). The trial was run in a scratch project outside the repository.
+  `./gradlew check --offline`: passed.
+- Result: decision D2 — take `de.undercouch:citeproc-java:3.5.2`. The engine is Apache-2.0; its dependencies are
+  Apache-2.0 and BSD 3-Clause. The GOST numeric style formats ten records of different types; numbers follow the
+  first mention.
+- Deviations from the spec: none
+- Findings outside the task scope (they shape T2–T5):
+  - Locale files (`org.citationstyles:locales`) are CC BY-SA 3.0 and are not part of the engine. Proposal: no
+    dependency on them; `snark-cite` reads the locale file from the journal profile and the tests use a small
+    locale file of the project. T3 needs this decided.
+  - The engine does not shorten Cyrillic given names to initials; `snark-cite` must do it or require initials in
+    the source.
+  - The page label `Сс.` and Russian terms in records in English come from the style and the locale, not from
+    the engine.
+  - The project style `snark-numeric.csl` works but has three defects, listed in the note; correct them in T3.
+  - New dependencies for T2: `de.undercouch:citeproc-java` (named in the spec) brings `jbibtex`, `antlr4-runtime`,
+    `commons-lang3`, `commons-text` and `snakeyaml`. They are in the Gradle cache of this machine after the
+    trial, but the project build needs one online run when the dependency is added.
+- Questions:
+  - Locale files: read them from the journal profile (proposal), or allow the dependency on
+    `org.citationstyles:locales` (CC BY-SA 3.0)?
+  - Cyrillic initials: shorten given names in `snark-cite`, or require initials in the bibliography file and
+    report full names as a diagnostic?
