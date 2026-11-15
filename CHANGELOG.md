@@ -24,6 +24,9 @@
   serializers), `Actor`, `OperationContext` and `OperationRunner`, which checks the right of the actor, runs the
   operation and writes an `Event` to the `EventLog`. The `SnarkAgents` plugin gathers operations provided by
   context plugins.
+- `snark-agents`: `ResearchObject` shows a package as nodes (fragments, sections, figures, tables, equations,
+  listings, statements, references, artifacts, declarations) with addresses
+  `snark://<journal>/<package-id>@<versionHash>#<key>` and the links `part-of`, `refers-to` and `cites`.
 - Example journal profile `examples/profiles/snark-journal-se`: manifest, theme, a small numeric CSL style and a
   package template.
 - `snark-documents`: `${caption("figure", "key")}` is a label shown by the rule of its counter (`Figure 3`, `(3)`):

@@ -57,4 +57,26 @@ An event records the actor, the address of the package version
 (`snark://<journal>/<package-id>@<versionHash>`), the operation, its arguments, the SHA-256 of the result, the
 duration and the outcome (`ok`, `denied`, `error`). `MemoryEventLog` keeps events in memory.
 
+## Research object
+
+`ResearchObject.build(pkg, profile, document)` shows a package as a graph of nodes. It is a view computed from the
+package and its rendered document, not a store.
+
+| Node type | Comes from | Key |
+|-----------|------------|-----|
+| `fragment` | fragments of the manifest | `fragment/model.intro` |
+| `section`, `figure`, `table`, `equation`, `listing`, `reference` | labels of these counters | the label key |
+| `statement` | labels of other counters (`definition`, `proposition`) | the label key |
+| `artifact`, `declaration` | the manifest | `artifact/1`, `declaration/conflicts` |
+
+Every node has the address `snark://<journal>/<package-id>@<versionHash>#<key>`. Links: a labelled item is
+`part-of` its fragment; a fragment `refers-to` the items it references and `cites` entries of the reference list.
+
+```kotlin
+val graph = ResearchObject.build(pkg, profile, document)
+graph.byType("figure")            // nodes in document order
+graph["fig-tree"]?.address
+graph.referencesTo("fig-tree")    // fragments that refer to the figure
+```
+
 The API is in the `space.kscience.snark.agents` package.

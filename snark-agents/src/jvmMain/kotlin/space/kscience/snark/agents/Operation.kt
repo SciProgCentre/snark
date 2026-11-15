@@ -76,6 +76,5 @@ public class OperationContext(
      * Address of the package version or, with a [key], of its node:
      * `snark://<journal>/<package-id>@<versionHash>#<key>`.
      */
-    public fun address(key: String? = null): String =
-        "snark://${profile.id}/${pkg.descriptor.id}@${pkg.versionHash}" + (key?.let { "#$it" } ?: "")
+    public fun address(key: String? = null): String = objectAddress(profile, pkg, key)
 }

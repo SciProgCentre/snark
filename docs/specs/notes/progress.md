@@ -866,3 +866,34 @@ one online build on each machine until the JS target question is decided.
   - `theme.print` of the profile is not served: it is for the PDF export (R0-08).
   - The example README (`examples/document/README.md`) is not regenerated, as other stale READMEs.
 - Questions: none
+
+## R0-11 T1a — 2026-11-15
+
+- Status: done
+- Changed: `snark-agents/src/jvmMain/kotlin/space/kscience/snark/agents/ResearchObject.kt` (new: `ObjectNode`,
+  `ObjectLink`, `ResearchObject`, `objectAddress`); `Operation.kt` (`OperationContext.address` uses
+  `objectAddress`); `snark-agents/src/jvmTest/kotlin/ResearchObjectTest.kt` (new);
+  `snark-agents/docs/README-TEMPLATE.md` and generated README; `CHANGELOG.md`
+- Tests: `articleNodesMatchLabelsAndReferences` on the article example with its profile — the number of nodes of
+  each type equals the number of labels of that type in `LabelIndex` plus the fragments of the manifest; keys are
+  unique; a node has the address of the version and a `part-of` link to its fragment; every cross-reference that
+  has a target is a `refers-to` or `cites` link of the fragment that uses it; `referencesTo` finds those
+  fragments. `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - The reference list is the labels of the counter `reference` (74 in the article): `snark-cite` and the
+    bibliography file come with R0-06. The `reference` nodes should then come from the bibliography.
+  - The source of a `refers-to` or `cites` link is the fragment that contains `${ref()}`: the engine records
+    the fragment of a reference, not the labelled item around it.
+  - Keys of nodes that are not labels have the type as a prefix (`fragment/model.intro`, `artifact/1`,
+    `declaration/conflicts`), so they cannot clash with label keys. An artifact has no identifier in the manifest;
+    its key is its position.
+  - The graph is built from a document rendered from the package root (empty data name), so fragment names are
+    names in the package content.
+  - A reference to an unknown label gives no link; it stays a diagnostic of the document.
+  - The class is named `ResearchObject`; `ObjectNode` carries its links (`ObjectLink`).
+- Findings outside the task scope:
+  - The article has counters other than `definition` and `proposition` that become `statement` nodes (21
+    statements in all).
+  - `derived-from` links and the node types `tool` and `prompt` of the concept are not in R0.
+  - Sections are not linked to their parent sections; `part-of` leads only to the fragment.
+- Questions: none
