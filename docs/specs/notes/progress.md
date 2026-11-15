@@ -937,3 +937,17 @@ one online build on each machine until the JS target question is decided.
 - Questions:
   - Should `kotlin-sdk-client` be added as a test dependency, so that the acceptance test of R0-11 uses the SDK
     client instead of the hand-written one?
+
+## Owner decisions — 2026-11-15 (second batch)
+
+- R0-03 T6: the profile reaches a site through a function of `snark-package` (done in T6).
+- R0-11 T2: `io.modelcontextprotocol:kotlin-sdk-client` (the version of the server SDK, 0.15.0) is added as a test
+  dependency of `snark-agents`. `McpToolsTest` now uses the SDK `Client` over in-memory pipes
+  (`StdioClientTransport` to `StdioServerTransport`) instead of a hand-written JSON-RPC client. The dependency
+  was resolved with one online build; `./gradlew check --offline` passes after it.
+- Decision D (diagrams): the interactive Mermaid diagrams of the article win over the requirement of R0-05
+  "static SVG, no JavaScript". For R0-05 this means: diagrams stay client-rendered in HTML and keep their click
+  handlers; the tasks about `mmdc`, the SVG cache in `figures/generated/` and the acceptance "article without
+  JavaScript" do not apply to diagrams as written. How diagrams get into PDF and JATS (R0-08, R0-09), which
+  cannot run JavaScript, is open and must be settled when R0-05 is started.
+- Order of sprint 4: R0-06 first, starting with T1 (decision D2).

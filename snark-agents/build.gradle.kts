@@ -17,6 +17,8 @@ kscience {
     }
     jvmTest {
         implementation(kotlin("test"))
+        // the MCP client that calls the generated tools in tests
+        implementation(libs.mcp.client)
     }
 }
 
