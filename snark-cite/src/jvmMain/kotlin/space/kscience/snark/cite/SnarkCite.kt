@@ -24,20 +24,24 @@ public object CiteFunctions : TemplateFunctionProvider {
     public const val KEYS_ATTRIBUTE: String = "data-keys"
     public const val LOCATOR_ATTRIBUTE: String = "data-locator"
 
+    /** The fragment that cites: the citation pass reports problems with it and removes the attribute. */
+    public const val FRAGMENT_ATTRIBUTE: String = "data-fragment"
+
     private fun String.attribute(): String =
         replace("&", "&amp;").replace("\"", "&quot;").replace("<", "&lt;").replace(">", "&gt;")
 
-    private fun marker(keys: List<String>, locator: String? = null): String {
+    private fun marker(fragment: String, keys: List<String>, locator: String? = null): String {
         // a key is one word; keys are separated by spaces in the attribute
         val list = keys.flatMap { it.split(Regex("""\s+""")) }.filter { it.isNotEmpty() }.joinToString(" ")
         val locatorAttribute = locator?.takeIf { it.isNotBlank() }?.let { " $LOCATOR_ATTRIBUTE=\"${it.attribute()}\"" } ?: ""
-        return "<span class=\"$CITE_CLASS\" $KEYS_ATTRIBUTE=\"${list.attribute()}\"$locatorAttribute></span>"
+        return "<span class=\"$CITE_CLASS\" $KEYS_ATTRIBUTE=\"${list.attribute()}\"$locatorAttribute " +
+                "$FRAGMENT_ATTRIBUTE=\"${fragment.attribute()}\"></span>"
     }
 
     override val functions: Map<String, TemplateFunction> = mapOf(
-        "cite" to TemplateFunction { keys -> marker(keys) },
-        "citeAt" to TemplateFunction { arguments -> marker(arguments.take(1), arguments.getOrNull(1)) },
-        "bibliography" to TemplateFunction { "<section class=\"$BIBLIOGRAPHY_CLASS\"></section>" },
+        "cite" to TemplateFunction { keys, fragment -> marker(fragment, keys) },
+        "citeAt" to TemplateFunction { arguments, fragment -> marker(fragment, arguments.take(1), arguments.getOrNull(1)) },
+        "bibliography" to TemplateFunction { _, _ -> "<section class=\"$BIBLIOGRAPHY_CLASS\"></section>" },
     )
 }
 

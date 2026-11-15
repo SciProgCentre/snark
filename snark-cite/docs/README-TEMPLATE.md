@@ -38,7 +38,30 @@ With the `SnarkCite` plugin in the context, document templates get three functio
 </#noparse>
 
 They write empty markers (`<span class="snark-cite" data-keys="…">`, `<section class="snark-bibliography">`), which
-are filled when the whole document is rendered.
+are filled when the whole document is rendered: add a `CitePass` to the render options.
+
+```kotlin
+val pass = CitePass(
+    bibliography = packageDirectory.resolve("references.bib"),
+    style = profileDirectory.resolve("csl/snark-numeric.csl"),
+    locale = "ru-RU",
+)
+val document = renderDocument(name, descriptor, RenderOptions(passes = listOf(pass)))
+document.bibliography          // entries with their CSL-JSON items, in the order of the list
+document.labels["ref-peng2011"] // every entry is a label of the counter `reference`
+```
+
+A citation becomes a link to its entry (`[3]`); the list is an `<ol>` of entries with the id `ref-<key>`, a
+`https://doi.org/…` link for a source with a DOI and links back to the citations. Problems are diagnostics:
+
+| Code | Severity | Meaning |
+|------|----------|---------|
+| `cite.key.unknown` | error | a cited key is not in the bibliography file; the text shows `[??]` |
+| `cite.source.parse` | error | the bibliography file can't be parsed; the location has the line |
+| `cite.style` | error | the style or its locale file can't be used |
+| `cite.mixed` | error | the document has both citations and a hand-written list of `reference` labels |
+| `cite.bibliography.missing` | warning | citations without the list function; the list is added at the end |
+| `cite.unused` | info | a source of the file is not cited and is not listed |
 
 ## Formatting
 

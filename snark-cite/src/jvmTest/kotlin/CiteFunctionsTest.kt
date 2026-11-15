@@ -27,9 +27,9 @@ class CiteFunctionsTest {
 
         assertEquals(
             listOf(
-                """<span class="snark-cite" data-keys="peng2011"></span>""",
-                """<span class="snark-cite" data-keys="peng2011 baker2016"></span>""",
-                """<span class="snark-cite" data-keys="peng2011" data-locator="с. 12, &quot;a&quot;"></span>""",
+                """<span class="snark-cite" data-keys="peng2011" data-fragment="doc"></span>""",
+                """<span class="snark-cite" data-keys="peng2011 baker2016" data-fragment="doc"></span>""",
+                """<span class="snark-cite" data-keys="peng2011" data-locator="с. 12, &quot;a&quot;" data-fragment="doc"></span>""",
                 """<section class="snark-bibliography"></section>""",
             ).joinToString("|"),
             processor.process(

@@ -2,6 +2,7 @@ package space.kscience.snark.html.document
 
 import kotlinx.html.div
 import kotlinx.html.stream.createHTML
+import kotlinx.serialization.json.JsonObject
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
 import space.kscience.dataforge.context.gather
@@ -40,12 +41,28 @@ public class LabelIndex(public val labels: Map<String, Label>) {
 public data class ReferenceUse(val key: String, val fragment: String)
 
 /**
+ * An entry of the reference list of a document.
+ *
+ * @param key citation key of the source
+ * @param number number of the entry for a numeric citation style, from 1; null for other styles
+ * @param html the formatted entry, without the number
+ * @param item the source as a CSL-JSON item: structured data for other formats and checks
+ */
+public data class BibliographyEntry(
+    val key: String,
+    val number: Int?,
+    val html: String,
+    val item: JsonObject,
+)
+
+/**
  * A rendered document: the single source for the site page and other output formats.
  *
  * @param meta effective document metadata
  * @param bodyHtml HTML of the document body with numbers and references filled in; no `<html>`, `<head>` or title
  * @param references every `${ref()}` of the document, in document order
  * @param assets files of the document directory by relative path (`figures/plot.png`), sorted by path
+ * @param bibliography the reference list in the order it is shown; filled by a citation pass, otherwise empty
  */
 public class ResolvedDocument(
     public val descriptor: DocumentDescriptor,
@@ -55,6 +72,7 @@ public class ResolvedDocument(
     public val references: List<ReferenceUse>,
     public val assets: Map<String, Data<Binary>>,
     public val diagnostics: List<Diagnostic>,
+    public val bibliography: List<BibliographyEntry> = emptyList(),
 ) {
     /** A copy with some parts replaced; used by [DocumentPass] implementations. */
     public fun copy(
@@ -65,7 +83,9 @@ public class ResolvedDocument(
         references: List<ReferenceUse> = this.references,
         assets: Map<String, Data<Binary>> = this.assets,
         diagnostics: List<Diagnostic> = this.diagnostics,
-    ): ResolvedDocument = ResolvedDocument(descriptor, meta, bodyHtml, labels, references, assets, diagnostics)
+        bibliography: List<BibliographyEntry> = this.bibliography,
+    ): ResolvedDocument =
+        ResolvedDocument(descriptor, meta, bodyHtml, labels, references, assets, diagnostics, bibliography)
 
     /** Diagnostics of severity [Severity.ERROR]. */
     public val errors: List<Diagnostic> get() = diagnostics.filter { it.severity == Severity.ERROR }
@@ -82,12 +102,12 @@ public class ResolvedDocument(
     public val body: Element by lazy { Jsoup.parseBodyFragment(bodyHtml).body() }
 
     /**
-     * The element that a label numbers: the nearest ancestor of the label anchor that is a `figure`, `table`, `pre`,
+     * The element that a label numbers: the element with the key of the label or its nearest ancestor that is a `figure`, `table`, `pre`,
      * display formula (`.math-block`), heading, `li` (for the `reference` counter) or `p` (for other counters).
      *
      * Returns null if the label is not in the body or has no such ancestor.
      */
-    public fun ownerOf(label: Label): Element? = body.getElementById(label.key)?.parents()?.firstOrNull { element ->
+    public fun ownerOf(label: Label): Element? = body.getElementById(label.key)?.let { listOf(it) + it.parents() }?.firstOrNull { element ->
         when (element.normalName()) {
             "figure", "table", "pre", "h1", "h2", "h3", "h4", "h5", "h6" -> true
             "li" -> label.counter == REFERENCE_COUNTER

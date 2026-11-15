@@ -117,8 +117,8 @@ class FtlDocumentProcessorTest {
             override fun content(target: String): Map<Name, Any> = when (target) {
                 TemplateFunctionProvider.DF_TYPE -> mapOf("test".asName() to object : TemplateFunctionProvider {
                     override val functions = mapOf(
-                        "shout" to TemplateFunction { arguments -> arguments.joinToString("+").uppercase() },
-                        "label" to TemplateFunction { "replaced" },
+                        "shout" to TemplateFunction { arguments, fragment -> "$fragment:" + arguments.joinToString("+").uppercase() },
+                        "label" to TemplateFunction { _, _ -> "replaced" },
                     )
                 })
 
@@ -137,7 +137,7 @@ class FtlDocumentProcessorTest {
             override suspend fun fragment(fragment: Data<*>, overrideMeta: Meta?) = Unit
             override suspend fun fragment(fragment: DocumentFragment, overrideMeta: Meta?) = Unit
         })
-        assertEquals("A+B " + label("fig-a", 1), processor.process("\${shout(\"a\", \"b\")} \${label(\"figure\", \"fig-a\")}"))
+        assertEquals("doc:A+B " + label("fig-a", 1), processor.process("\${shout(\"a\", \"b\")} \${label(\"figure\", \"fig-a\")}"))
     }
 
     @Test

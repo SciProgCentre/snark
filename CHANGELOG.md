@@ -38,6 +38,11 @@
   names are shortened to initials. The example profile has a small Russian CSL locale, `csl/locales-ru-RU.xml`.
 - `snark-documents`: `TemplateFunctionProvider` lets context plugins add functions to document templates.
   `snark-cite`: the `SnarkCite` plugin adds `${cite(...)}`, `${citeAt(key, locator)}` and `${bibliography()}`.
+- `snark-cite`: `CitePass` fills citations and builds the reference list of a rendered document (entry ids
+  `ref-<key>`, DOI links, links back to citations) with the diagnostics `cite.key.unknown`, `cite.source.parse`,
+  `cite.style`, `cite.mixed`, `cite.bibliography.missing` and `cite.unused`. `snark-documents`:
+  `ResolvedDocument.bibliography` holds the entries with their CSL-JSON items; `ownerOf` also accepts the element
+  that carries the label key; a template function gets the name of the calling fragment.
 - Example journal profile `examples/profiles/snark-journal-se`: manifest, theme, a small numeric CSL style and a
   package template.
 - `snark-documents`: `${caption("figure", "key")}` is a label shown by the rule of its counter (`Figure 3`, `(3)`):

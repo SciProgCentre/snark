@@ -19,9 +19,12 @@ import space.kscience.snark.html.toWebPath
 import java.io.StringReader
 import java.io.StringWriter
 
-/** A function of document templates: it gets the arguments as strings and returns the HTML to insert. */
+/**
+ * A function of document templates: it gets the arguments as strings and the data name of the fragment that calls
+ * it, and returns the HTML to insert.
+ */
 public fun interface TemplateFunction {
-    public fun call(arguments: List<String>): String
+    public fun call(arguments: List<String>, fragment: String): String
 }
 
 /**
@@ -264,7 +267,7 @@ public class FtlDocumentProcessor(
             .entries.sortedBy { it.key.toString() }
             .forEach { (_, provider) ->
                 provider.functions.forEach { (name, function) ->
-                    putIfAbsent(name, TemplateMethodModelEx { args: List<Any?> -> function.call(args.map { it.toString() }) })
+                    putIfAbsent(name, TemplateMethodModelEx { args: List<Any?> -> function.call(args.map { it.toString() }, currentFragment) })
                 }
             }
 

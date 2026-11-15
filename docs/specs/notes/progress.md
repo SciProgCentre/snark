@@ -1072,3 +1072,44 @@ one online build on each machine until the JS target question is decided.
   - `${bibliography()}` on a line of its own is rendered inside a paragraph, because templates are processed
     after Markdown. T5 has to lift the list out of the paragraph.
 - Questions: none
+
+## R0-06 T5 — 2026-11-15
+
+- Status: done
+- Changed: `snark-cite/src/jvmMain/kotlin/space/kscience/snark/cite/CitePass.kt` (new), `SnarkCite.kt` (the
+  marker carries the fragment); `snark-documents/src/jvmMain/kotlin/ResolvedDocument.kt` (`BibliographyEntry`,
+  `ResolvedDocument.bibliography`, `ownerOf`), `FtlDocumentProcessor.kt` (`TemplateFunction.call` gets the
+  fragment); tests `snark-cite/src/jvmTest/kotlin/CitePassTest.kt` (new), `CiteFunctionsTest.kt`,
+  `snark-documents/src/jvmTest/kotlin/FtlDocumentProcessorTest.kt`; README template and generated README of
+  `snark-cite`; `CHANGELOG.md`
+- Tests: `citationsAreNumberedAndTheListIsBuilt` — a document rendered with the pass: citation texts and ids,
+  links to entries, the list at its marker outside a paragraph, entry ids and numbers, the DOI link, links back,
+  `ResolvedDocument.bibliography` with the CSL item, `reference` labels found by `ownerOf`, `cite.unused`.
+  `problemsOfCitationsAreDiagnostics` — `cite.key.unknown` with the fragment and `[??]` in the text,
+  `cite.bibliography.missing` with the list at the end, `cite.mixed`, `cite.source.parse` with the file and the
+  line, and a document without citations left as it is. `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - `ResolvedDocument.bibliography` is a list of `BibliographyEntry`, a new type of `snark-documents` (key,
+    number, html, CSL-JSON item). The spec gives it the type `FormattedEntry` of `snark-cite`, but
+    `snark-documents` must not depend on `snark-cite` (T4).
+  - `CitePass(bibliography, style, locale, engine)` takes files and the language, not a journal profile:
+    `snark-cite` does not depend on `snark-package`. The caller takes `citation.style` and `citation.locale`
+    from the profile and `bibliography` from the manifest.
+  - To name the fragment of an unknown key, a template function now gets the name of the calling fragment
+    (change of the T4 interface), and the cite marker carries it in `data-fragment` until the pass removes it.
+  - A cluster is one element `<span class="snark-cite" id="cite-<first key>-<n>">` with one link inside; an
+    entry links back to every cluster that cites it.
+  - `ownerOf` also accepts the element that carries the key itself: an entry of the list has the id on its
+    `<li>`, as the spec shows.
+  - The label of an entry has the bibliography file name as its fragment.
+  - New diagnostic `cite.style` for a style or locale that can't be used. `cite.mixed` is an error, and the
+    pass then leaves the document unfilled.
+  - The pass has the order 100; the math pass of R0-05 must take a larger one.
+  - The body is re-serialized by jsoup when the pass changes it.
+- Findings outside the task scope:
+  - `snark-agents`: `bibliography.get` and the `reference` nodes work on the labels, so they also see a list
+    built by the pass; switching `bibliography.get` to `ResolvedDocument.bibliography` (CSL-JSON) is a small
+    follow-up for R0-11.
+  - Nothing connects the pass to a package build yet: who creates `CitePass` from the manifest and the profile
+    is decided in T6 for the example and in R0-10 for the CLI.
+- Questions: none
