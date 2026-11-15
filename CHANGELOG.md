@@ -20,6 +20,11 @@
 - `snark-package`: `JournalProfile.find` and `ResearchPackage.findProfile` look a profile up by the identifier in
   the manifest: an explicit directory, `profiles/<id>` next to the package or above it, `~/.snark/profiles/<id>`,
   then the default profile with the warning `profile.notFound`.
+- `snark-documents`: `${caption("figure", "key")}` is a label shown by the rule of its counter (`Figure 3`, `(3)`):
+  `numbering.counters.<counter>` over `numbering.default` in the document metadata, with the prefix in the document
+  `language`. `${label()}` and `${ref()}` still show the bare number. `RenderOptions.meta` puts metadata layers
+  under the document metadata; `ResearchPackage.renderOptions(profile)` in `snark-package` fills it with the
+  effective metadata, so a journal profile sets the captions of a package.
 - `snark-documents`: `ExportPageContext` resolves links for a document exported to a single directory (files of
   the document relative to the document file, other pages through `site.baseUrl`), and
   `ExportPageContext.renderDocument(data, …)` renders a document without a site.

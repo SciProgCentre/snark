@@ -131,10 +131,13 @@ public class DocumentErrorsException(public val errors: List<Diagnostic>) : Runt
  * @param strict a reference to an unknown label is an error instead of a warning; used by builds and checks,
  * while a site is rendered without it
  * @param passes passes applied in addition to the passes found in the context
+ * @param meta metadata under the document and page metadata: the layers of a package, a journal profile and
+ * defaults. Counter rules (`numbering`) and `language` are usually given here
  */
 public class RenderOptions(
     public val strict: Boolean = false,
     public val passes: List<DocumentPass> = emptyList(),
+    public val meta: Meta = Meta.EMPTY,
 )
 
 /**
@@ -153,7 +156,7 @@ public suspend fun renderDocument(
     options: RenderOptions = RenderOptions(),
     documentBlock: DocumentBuilder.() -> Unit = {},
 ): ResolvedDocument {
-    val meta = Laminate(descriptor.documentMeta, page.pageMeta)
+    val meta = Laminate(descriptor.documentMeta, page.pageMeta, options.meta)
     val documentBuilder = PageBasedDocumentBuilder(page, dataName, meta).apply {
         descriptor.fragments.forEach {
             fragment(it)

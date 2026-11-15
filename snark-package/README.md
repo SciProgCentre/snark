@@ -200,6 +200,10 @@ lookup.profile                             // the profile found or JournalProfil
 lookup.warning                             // a Diagnostic if the default profile stands in, otherwise null
 ```
 
+Render a package with a profile by passing `pkg.renderOptions(profile)` to `renderDocument`: the `caption` function
+of a document then follows the counter rules of the profile and the `language` of the package, so another profile changes the
+captions without a change in the package.
+
 A value is taken from the first layer that has it: data item (front matter), branch (`@meta.yaml`), package
 manifest, profile, SNARK defaults. `JournalProfile.read` fails with `ProfileReadException` naming the file and the
 field if `profile.yaml` is missing or has no `id` or integer `version`.

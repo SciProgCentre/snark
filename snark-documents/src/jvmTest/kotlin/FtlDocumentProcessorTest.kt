@@ -107,6 +107,32 @@ class FtlDocumentProcessorTest {
     }
 
     @Test
+    fun captionShowsTheNumberByTheCounterRule() {
+        fun captions(language: String?): List<String> {
+            val processor = processor(Meta {
+                language?.let { "language" put it }
+                "numbering.default.format" put "{n}."
+                "numbering.counters.figure.prefix.de" put "Abbildung"
+                "numbering.counters.figure.prefix.en" put "Figure"
+                "numbering.counters.table.prefix" put "Table"
+                "numbering.counters.table.format" put "{n}"
+            })
+            val text = processor.process(
+                "\${caption(\"figure\", \"fig-a\")}|\${label(\"figure\")}|\${caption(\"figure\")}|\${caption(\"table\")}|\${caption(\"note\")}"
+            )
+            // a caption is a label: the same counter, the bare number in the label and in the data attribute
+            assertEquals("1", processor.labels.getValue("fig-a").number)
+            assertContains(text, """id="fig-a" href="#fig-a" data-snark-counter="figure" data-snark-number="1">""")
+            return text.split("|").map { it.substringAfter(">").substringBefore("</a>").replace(Typography.nbsp, ' ') }
+        }
+        // the rule of the counter over the default rule; a prefix is one string or a string per language
+        assertEquals(listOf("Figure 1.", "2", "Figure 3.", "Table 1", "1."), captions("en"))
+        // no prefix in the language of the document, or no language: the first language in the order of codes
+        assertEquals("Abbildung 1.", captions("ru").first())
+        assertEquals("Abbildung 1.", captions(null).first())
+    }
+
+    @Test
     fun labelsKeepCounterAndFragmentAndDuplicatesAreReported() {
         val processor = processor()
         processor.currentFragment = "doc.first"

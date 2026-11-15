@@ -3,6 +3,8 @@ package space.kscience.snark.html.document
 import freemarker.template.*
 import space.kscience.dataforge.context.Context
 import space.kscience.dataforge.context.ContextAware
+import space.kscience.dataforge.meta.Laminate
+import space.kscience.dataforge.meta.get
 import space.kscience.dataforge.meta.int
 import space.kscience.dataforge.meta.string
 import space.kscience.dataforge.meta.toMap
@@ -157,6 +159,34 @@ public class FtlDocumentProcessor(
     private fun anchor(classes: String, id: String, text: String, counter: String, number: String = text): String =
         """<a class="$classes" id="$id" href="#$id" data-snark-counter="$counter" data-snark-number="$number">$text</a>"""
 
+    // the next label of the counter in the first argument, with the optional key in the second one
+    private fun label(args: List<Any?>, text: (counter: String, value: Int) -> String): String {
+        val counter = args.stringArg(0) ?: "@default"
+        val value = getAndIncrementCounter(counter)
+        val key = args.stringArg(1)
+        assignLabel(key, counter, value)
+        return anchor("snark-label", key ?: ref(counter, value), text(counter, value), counter, value.toString())
+    }
+
+    /**
+     * The number [value] of [counter] as a caption shows it. The rule is `numbering.counters.<counter>` over
+     * `numbering.default` in the document metadata: `format` is the pattern of the number (`({n})`), `prefix` is
+     * the word before it, one string or a string per language; the language is `language` of the document.
+     */
+    private fun captionText(counter: String, value: Int): String {
+        val numbering = document.documentMeta["numbering"]
+        val rule = Laminate(numbering?.get("counters")?.get(NameToken(counter).asName()), numbering?.get("default"))
+        val number = (rule["format"].string ?: "{n}").replace("{n}", value.toString())
+        val prefix = rule["prefix"]?.let { prefix ->
+            prefix.string
+                ?: document.documentMeta["language"].string?.let { prefix[NameToken(it).asName()].string }
+                // no text in the language of the document: the first language in the order of codes
+                ?: prefix.items.entries.sortedBy { it.key.toString() }.firstNotNullOfOrNull { it.value.string }
+        }
+        // a no-break space keeps the word and the number on one line
+        return listOfNotNull(prefix, number).joinToString(Typography.nbsp.toString())
+    }
+
     private val ftlConfig = Configuration(Configuration.VERSION_2_3_32).apply {
         defaultEncoding = "UTF-8"
         templateExceptionHandler = TemplateExceptionHandler { te: TemplateException, _, _ ->
@@ -173,13 +203,10 @@ public class FtlDocumentProcessor(
         put("documentName", document.route.toStringUnescaped())
 
         // ${label("figure")} or ${label("figure", "fig-tree")}
-        put("label", TemplateMethodModelEx { args: List<Any?> ->
-            val counter = args.stringArg(0) ?: "@default"
-            val value = getAndIncrementCounter(counter)
-            val key = args.stringArg(1)
-            assignLabel(key, counter, value)
-            anchor("snark-label", key ?: ref(counter, value), value.toString(), counter)
-        })
+        put("label", TemplateMethodModelEx { args: List<Any?> -> label(args) { _, value -> value.toString() } })
+
+        // ${caption("figure", "fig-tree")}: the same label shown as the counter rule tells, for example `Figure 3`
+        put("caption", TemplateMethodModelEx { args: List<Any?> -> label(args, ::captionText) })
 
         // ${section(2)} or ${section(2, "sec-names")}
         put("section", TemplateMethodModelEx { args: List<Any?> ->

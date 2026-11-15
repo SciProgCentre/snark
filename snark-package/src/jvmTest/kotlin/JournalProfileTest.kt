@@ -1,5 +1,6 @@
 package space.kscience.snark.pkg
 
+import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.io.TempDir
 import space.kscience.dataforge.context.Context
 import space.kscience.dataforge.context.Global
@@ -15,7 +16,9 @@ import space.kscience.dataforge.names.parseAsName
 import space.kscience.snark.html.SnarkHtml
 import space.kscience.snark.html.document.DocumentBuilder
 import space.kscience.snark.html.document.DocumentFragment
+import space.kscience.snark.html.document.ExportPageContext
 import space.kscience.snark.html.document.FtlDocumentProcessor
+import space.kscience.snark.html.document.renderDocument
 import java.nio.file.Path
 import kotlin.io.path.createDirectories
 import kotlin.io.path.writeText
@@ -120,6 +123,38 @@ class JournalProfileTest {
         // a directory that is found but is not a profile is an error, not a reason to look further
         pkg.resolve("profiles/broken").createDirectories()
         assertFailsWith<ProfileReadException> { find("broken") }
+    }
+
+    @Test
+    fun profileChangesCaptionsOfTheSamePackage(@TempDir directory: Path) {
+        fun profile(id: String, numbering: String) =
+            JournalProfile.read(directory.resolve(id).apply { file("profile.yaml", "id: $id\nversion: 1\n$numbering") })
+
+        val long = profile(
+            "long",
+            "numbering:\n  counters:\n    figure: { prefix: { ru: \"Рисунок\", en: \"Figure\" } }\n    equation: { format: \"({n})\" }\n"
+        )
+        val short = profile("short", "numbering: { counters: { figure: { prefix: { ru: \"Рис.\", en: \"Fig.\" } } } }\n")
+        val root = directory.resolve("package").apply {
+            file("document.yaml", "id: test-2026-0001\nlanguage: ru\nfragments:\n  - { type: data, name: body }\n")
+            file(
+                "body.md",
+                "\${caption(\"figure\", \"fig-a\")}|\${caption(\"equation\")}|\${label(\"figure\")}|\${ref(\"fig-a\")}"
+            )
+        }
+        val context = Context { plugin(SnarkHtml) }
+        val pkg = context.request(SnarkHtml).readPackage(root)
+
+        /** Visible texts of the caption, the equation caption, the label and the reference. */
+        fun texts(profile: JournalProfile): List<String> = runBlocking {
+            ExportPageContext(context, Name.EMPTY)
+                .renderDocument(pkg.content, Name.EMPTY, pkg.document, pkg.renderOptions(profile))
+        }.also { assertEquals("1", it.labels["fig-a"]?.number) }.body.select("a").map { it.wholeText() }
+
+        // the profile changes the captions; a label and a reference stay bare numbers
+        assertEquals(listOf("Рисунок${Typography.nbsp}1", "(1)", "2", "1"), texts(long))
+        assertEquals(listOf("Рис.${Typography.nbsp}1", "1", "2", "1"), texts(short))
+        assertEquals(listOf("1", "1", "2", "1"), texts(JournalProfile.DEFAULT))
     }
 
     @Test

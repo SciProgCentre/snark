@@ -151,6 +151,7 @@ Document text is processed with [FreeMarker](https://freemarker.apache.org/) aft
 | `${documentName}`                  | Document route                                                  |
 | `${section(level)}`, `${section(level, "key")}` | Next number of the section level, continuous through the document |
 | `${label("counter")}`, `${label("counter", "key")}` | Next value of a named counter, with anchor     |
+| `${caption("counter")}`, `${caption("counter", "key")}` | The same label shown by the counter rule: `Figure 3` |
 | `${ref("key")}`                    | Link to a labelled section or item, showing its number          |
 | `${documentRef("path")}`           | Link to a file in the document directory                        |
 | `${resolveRef("path")}`, `${resolvePageRef("name")}`, `${homeRef}` | Site links, as in [snark-html](../snark-html/docs/links.md) |
@@ -177,6 +178,24 @@ is filled in after the document is rendered, so the document is not rendered twi
 Text inside code blocks and inline code is not processed.
 
 In an equation, put the label into `\tag{}`: `\tag{${label("equation", "eq-key")}}`.
+
+`${caption(...)}` writes the number with the prefix and format of its counter, so the wording is not repeated in the
+text and can be changed in one place. The rules are in the document metadata; a prefix is one string or a string per
+language, chosen by `language`. Without a rule a caption is the number alone. `${label(...)}` and `${ref(...)}`
+always show the bare number.
+
+```yaml
+documentMeta:
+  language: en
+  numbering:
+    default: { format: "{n}" }
+    counters:
+      figure: { prefix: { ru: "Рисунок", en: "Figure" } }   # ${caption("figure")} gives "Figure 3"
+      equation: { format: "({n})" }                         # ${caption("equation")} gives "(3)"
+```
+
+A journal profile supplies the same rules for all its articles through `RenderOptions.meta`, see
+[snark-package](../snark-package/README.md).
 </#noparse>
 
 The generated HTML uses `snark-figure`, `snark-image`, `snark-figure-caption`, `snark-label`, `snark-section` and

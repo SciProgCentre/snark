@@ -717,3 +717,43 @@ one online build on each machine until the JS target question is decided.
   - The sample profile of the spec requires `declarations.ai`, which the article manifest no longer has (owner
     decision of 2026-11-14). To be settled before T5.
 - Questions: none
+
+## R0-03 T4 — 2026-11-15
+
+- Status: done
+- Changed: `snark-documents/src/jvmMain/kotlin/FtlDocumentProcessor.kt` (template function `caption`, counter
+  rules read from the document metadata; `label` and `caption` share one private function);
+  `snark-documents/src/jvmMain/kotlin/ResolvedDocument.kt` (`RenderOptions.meta`, laid under the document and page
+  metadata in `renderDocument`); `snark-package/src/jvmMain/kotlin/space/kscience/snark/pkg/JournalProfile.kt`
+  (`ResearchPackage.renderOptions(profile)`); one test in each of
+  `snark-documents/src/jvmTest/kotlin/FtlDocumentProcessorTest.kt` and
+  `snark-package/src/jvmTest/kotlin/JournalProfileTest.kt`; README templates and generated READMEs of both
+  modules; `CHANGELOG.md`
+- Tests: `captionShowsTheNumberByTheCounterRule` — counter rule over the default rule, a prefix as one string or
+  per language, the fallback language, the counter shared with `label`, the bare number in the label and in the
+  data attribute. `profileChangesCaptionsOfTheSamePackage` — the acceptance case "two profiles, one package": the
+  same package rendered with two profiles and with the default profile gives different captions, while `label`
+  and `ref` stay bare numbers. `./gradlew check --offline`: passed; the article golden file is unchanged.
+- Deviations from the spec:
+  - The processor does not receive rules as an object: it reads `numbering.counters.<counter>` over
+    `numbering.default` and `language` from the document metadata. `snark-documents` cannot depend on
+    `snark-package`, so the profile reaches the processor as a metadata layer (`RenderOptions.meta`), which is the
+    "effective metadata" of the spec. `ResolvedDocument.meta` is now this laminate.
+  - `prefix` and `format` apply only to `caption`. `label` and `ref` show the bare number, also for a counter with
+    a format such as `({n})`; existing texts and the golden file do not change.
+  - The prefix and the number are joined with a no-break space.
+  - If the prefix has no text in the language of the document, the first language in the order of codes is used.
+  - `numbering.sections.depth` is not read: the engine does not limit the depth of sections (agreed with the
+    owner on 2026-11-15).
+  - Counter start values are not part of the rules (owner decision of 2026-11-14).
+- Findings outside the task scope:
+  - The reading of a counter rule exists twice: `JournalProfile.counter()` (typed, for checks and other formats)
+    and `captionText` in the processor (from metadata). They follow the same order of layers; a shared function
+    would need the localized text type in `snark-documents`.
+  - `FtlDocumentProcessor.getAndIncrementCounter` still reads a start value from `documentMeta.counter.<name>`.
+    It is older code, not touched here, and it disagrees with the rule that numbers are never set by hand.
+  - `document()` and `allDocuments()` take no options, so a site page gets counter rules only from
+    `documentMeta` of the descriptor or from the page metadata. Passing a profile to a site build is R0-10.
+  - The article does not use `caption` yet; its captions are written by hand ("Рис. 1"). Switching them is not
+    part of T6, whose golden file must not change.
+- Questions: none

@@ -19,7 +19,9 @@ import space.kscience.dataforge.names.parseAsName
 import space.kscience.dataforge.names.cutLast
 import space.kscience.dataforge.names.isEmpty
 import space.kscience.snark.html.document.Diagnostic
+import space.kscience.snark.html.document.DocumentPass
 import space.kscience.snark.html.document.Location
+import space.kscience.snark.html.document.RenderOptions
 import space.kscience.snark.html.document.Severity
 import java.nio.file.Path
 import kotlin.io.path.Path
@@ -205,3 +207,13 @@ public fun ResearchPackage.effectiveMeta(profile: JournalProfile, name: Name): L
         .mapNotNull { content.branch(it)?.meta }
     return Laminate(listOfNotNull(content[name]?.meta) + branches + descriptor.meta + profile.meta)
 }
+
+/**
+ * Options to render the package for the journal of [profile]: the effective metadata of the package goes under
+ * the document metadata, so captions follow the counter rules of the profile and the language of the package.
+ */
+public fun ResearchPackage.renderOptions(
+    profile: JournalProfile,
+    strict: Boolean = false,
+    passes: List<DocumentPass> = emptyList(),
+): RenderOptions = RenderOptions(strict, passes, effectiveMeta(profile))
