@@ -27,6 +27,9 @@
 - `snark-agents`: `ResearchObject` shows a package as nodes (fragments, sections, figures, tables, equations,
   listings, statements, references, artifacts, declarations) with addresses
   `snark://<journal>/<package-id>@<versionHash>#<key>` and the links `part-of`, `refers-to` and `cites`.
+- `snark-agents`: read operations `package.info`, `object.list`, `object.get`, `object.references`,
+  `bibliography.get` and `profile.requirements`; `OperationRunner.mcpServer` generates MCP tools from the catalog
+  with JSON schemas derived from the serializers (`SerialDescriptor.jsonSchema()`).
 - Example journal profile `examples/profiles/snark-journal-se`: manifest, theme, a small numeric CSL style and a
   package template.
 - `snark-documents`: `${caption("figure", "key")}` is a label shown by the rule of its counter (`Figure 3`, `(3)`):

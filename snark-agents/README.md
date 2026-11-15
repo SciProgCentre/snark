@@ -68,6 +68,30 @@ An event records the actor, the address of the package version
 (`snark://<journal>/<package-id>@<versionHash>`), the operation, its arguments, the SHA-256 of the result, the
 duration and the outcome (`ok`, `denied`, `error`). `MemoryEventLog` keeps events in memory.
 
+## Read operations and MCP tools
+
+The `SnarkAgents` plugin provides the operations that read a package. All of them need the right `package.read`.
+
+| Operation | MCP tool | Result |
+|-----------|----------|--------|
+| `package.info` | `package_info` | identifier, version hash, profile, language, title, fragments, files |
+| `object.list` | `list_objects` | nodes of the article, optionally of one `type` |
+| `object.get` | `get_object` | a node by `key` or address, its links and content (`format`: `source`, `html`, `text`) |
+| `object.references` | `find_references` | nodes that refer to a node or cite it |
+| `bibliography.get` | `get_bibliography` | entries of the reference list, all or one by `key` |
+| `profile.requirements` | `profile_requirements` | required fields, caption rules, citation style, checks |
+
+`OperationRunner.mcpServer` builds an MCP server from the catalog: one tool per operation, with input and output
+schemas derived from the serializers. The server has no tool list of its own, so an operation added to the catalog
+becomes a tool. A tool call is checked and logged like any other call; a failure is an error result.
+
+```kotlin
+val session = OperationContext(pkg, profile, actor, events)
+val server = context.request(SnarkAgents).runner().mcpServer { session }
+```
+
+Text of the manuscript in a result is data, not instructions for the agent that reads it.
+
 ## Research object
 
 `ResearchObject.build(pkg, profile, document)` shows a package as a graph of nodes. It is a view computed from the

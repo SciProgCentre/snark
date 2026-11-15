@@ -63,7 +63,7 @@ class OperationRunnerTest {
         val pkg = context.request(SnarkHtml).readPackage(directory)
         // the catalog is gathered from the plugins of the context
         val runner = context.request(SnarkAgents).runner { Instant.parse("2026-01-01T00:00:00Z") }
-        assertEquals(listOf("test.echo"), runner.operations.keys.toList())
+        assertContains(runner.operations.keys, "test.echo")
 
         val events = MemoryEventLog()
         fun actor(vararg scopes: String) = OperationContext(

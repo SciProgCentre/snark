@@ -1,6 +1,14 @@
 package space.kscience.snark.agents
 
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.KSerializer
+import space.kscience.dataforge.context.Context
+import space.kscience.dataforge.names.Name
+import space.kscience.snark.html.document.ExportPageContext
+import space.kscience.snark.html.document.ResolvedDocument
+import space.kscience.snark.html.document.renderDocument
+import space.kscience.snark.pkg.renderOptions
 import space.kscience.dataforge.misc.DfType
 import space.kscience.snark.pkg.JournalProfile
 import space.kscience.snark.pkg.ResearchPackage
@@ -28,6 +36,9 @@ public interface Operation<I, O> {
 
     /** One line for a person or an agent that chooses an operation. */
     public val title: String
+
+    /** Name of the MCP tool of the operation; by default the identifier with `_` for `.`: `object_get`. */
+    public val toolName: String get() = id.replace('.', '_')
 
     public val effect: Effect
 
@@ -66,15 +77,42 @@ public class Actor(
  *
  * @param events the log that [OperationRunner] writes to
  */
-public class OperationContext(
+public class OperationContext private constructor(
     public val pkg: ResearchPackage,
     public val profile: JournalProfile,
     public val actor: Actor,
     public val events: EventLog,
+    private val cache: DocumentCache,
 ) {
+    public constructor(pkg: ResearchPackage, profile: JournalProfile, actor: Actor, events: EventLog) :
+            this(pkg, profile, actor, events, DocumentCache())
+
+    /** The same package, profile, log and rendered document for another [actor]. */
+    public fun withActor(actor: Actor): OperationContext = OperationContext(pkg, profile, actor, events, cache)
+
     /**
      * Address of the package version or, with a [key], of its node:
      * `snark://<journal>/<package-id>@<versionHash>#<key>`.
      */
     public fun address(key: String? = null): String = objectAddress(profile, pkg, key)
+
+    /**
+     * The package rendered from its root with the profile. It is rendered once for this object: a package
+     * version does not change. The [context] must have the plugins the package needs.
+     */
+    public suspend fun document(context: Context): ResolvedDocument = cache.mutex.withLock {
+        cache.document ?: ExportPageContext(context, Name.EMPTY)
+            .renderDocument(pkg.content, Name.EMPTY, pkg.document, pkg.renderOptions(profile))
+            .also { cache.document = it }
+    }
+
+    /** The package as a graph of nodes, see [ResearchObject]. */
+    public suspend fun researchObject(context: Context): ResearchObject =
+        ResearchObject.build(pkg, profile, document(context))
+}
+
+/** The rendered document of a package version, shared by the contexts of one session. */
+private class DocumentCache {
+    val mutex = Mutex()
+    var document: ResolvedDocument? = null
 }
