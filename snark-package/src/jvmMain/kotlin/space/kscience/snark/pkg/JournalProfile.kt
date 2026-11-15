@@ -18,8 +18,13 @@ import space.kscience.dataforge.names.asName
 import space.kscience.dataforge.names.parseAsName
 import space.kscience.dataforge.names.cutLast
 import space.kscience.dataforge.names.isEmpty
+import space.kscience.snark.html.document.Diagnostic
+import space.kscience.snark.html.document.Location
+import space.kscience.snark.html.document.Severity
 import java.nio.file.Path
+import kotlin.io.path.Path
 import kotlin.io.path.exists
+import kotlin.io.path.isDirectory
 import kotlin.io.path.readText
 
 /**
@@ -110,8 +115,73 @@ public class JournalProfile(
             if (manifest["version"].string?.toIntOrNull() == null) broken("version", "an integer")
             return JournalProfile(root, Laminate(manifest, defaults))
         }
+
+        /** Name of the directory that holds profiles, each in a subdirectory named by the profile id. */
+        public const val PROFILES_DIRECTORY: String = "profiles"
+
+        /** Code of the warning given when a profile is not found and the default one is used. */
+        public const val NOT_FOUND_CODE: String = "profile.notFound"
+
+        /** Profiles of the current user: `~/.snark/profiles`. */
+        public fun userProfiles(): Path = Path(System.getProperty("user.home"), ".snark", PROFILES_DIRECTORY)
+
+        private val idFormat = Regex("[A-Za-z0-9][A-Za-z0-9._-]*")
+
+        /**
+         * Finds the profile with the identifier [id], in this order:
+         * 1. the directory [explicit], if given: it is read whatever [id] is;
+         * 2. `profiles/<id>` in [packageRoot] or in the nearest directory above it;
+         * 3. `<userProfiles>/<id>`, by default `~/.snark/profiles/<id>`;
+         * 4. the built-in [DEFAULT] profile with the warning [NOT_FOUND_CODE].
+         *
+         * A null [id] (the package names no profile) gives [DEFAULT] without a warning.
+         *
+         * @throws ProfileReadException if the directory found is not a readable profile
+         */
+        public fun find(
+            id: String?,
+            packageRoot: Path,
+            explicit: Path? = null,
+            userProfiles: Path? = userProfiles(),
+        ): ProfileLookup {
+            if (explicit != null) return ProfileLookup(read(explicit))
+            if (id == null) return ProfileLookup(DEFAULT)
+            val start = packageRoot.toAbsolutePath().normalize()
+            // an identifier is a directory name: anything else can't be found and must not leave the directories
+            val found = if (!idFormat.matches(id)) null else {
+                (generateSequence(start) { it.parent }.map { it.resolve(PROFILES_DIRECTORY) } + listOfNotNull(userProfiles))
+                    .map { it.resolve(id) }
+                    .firstOrNull { it.isDirectory() }
+            }
+            if (found != null) return ProfileLookup(read(found))
+            return ProfileLookup(
+                DEFAULT,
+                Diagnostic(
+                    code = NOT_FOUND_CODE,
+                    severity = Severity.WARNING,
+                    message = "Journal profile '$id' is not found; the default profile is used.",
+                    location = Location(MANIFEST_NAME),
+                    hint = "Put the profile into `$PROFILES_DIRECTORY/$id` next to the package or above it" +
+                            (userProfiles?.let { ", or into `${it.resolve(id)}`" } ?: "") +
+                            ", or pass its directory explicitly.",
+                )
+            )
+        }
     }
 }
+
+/**
+ * Result of [JournalProfile.find].
+ *
+ * @param warning the reason why the default profile stands in for the one asked for; null if the profile is found
+ */
+public class ProfileLookup(public val profile: JournalProfile, public val warning: Diagnostic? = null)
+
+/** The profile named in the package manifest (`profile: <id>`), see [JournalProfile.find]. */
+public fun ResearchPackage.findProfile(
+    explicit: Path? = null,
+    userProfiles: Path? = JournalProfile.userProfiles(),
+): ProfileLookup = JournalProfile.find(descriptor.profile, root, explicit, userProfiles)
 
 /**
  * A directory is not a readable journal profile. The message names the file and the field.

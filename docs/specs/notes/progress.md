@@ -684,3 +684,36 @@ one online build on each machine until the JS target question is decided.
   - `renderDocument` does not use the effective metadata yet: `ResolvedDocument.meta` is still the descriptor
     `documentMeta` over the page meta. Connecting them is T4.
 - Questions: none
+
+## R0-03 T3 — 2026-11-15
+
+- Status: done
+- Changed: `snark-package/src/jvmMain/kotlin/space/kscience/snark/pkg/JournalProfile.kt` (`JournalProfile.find`,
+  `userProfiles()`, `PROFILES_DIRECTORY`, `NOT_FOUND_CODE`, `ProfileLookup`, `ResearchPackage.findProfile`);
+  `snark-package/src/jvmMain/kotlin/space/kscience/snark/pkg/ResearchPackage.kt` (`MANIFEST_NAME` is internal);
+  `snark-package/src/jvmTest/kotlin/JournalProfileTest.kt` (one test);
+  `snark-package/docs/README-TEMPLATE.md` and generated `snark-package/README.md`; `CHANGELOG.md`
+- Tests: `profileIsFoundInFourSteps` — one test walks the steps from the last to the first: default profile with
+  the warning `profile.notFound`, the user directory, `profiles/<id>` above the package, the nearest
+  `profiles/<id>`, an explicit directory; also a package without a profile (default, no warning), an identifier
+  that is not a directory name, and a found directory that is not a profile (`ProfileReadException`).
+  `./gradlew :snark-package:jvmTest`: passed. `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - The lookup returns `ProfileLookup(profile, warning)`; the warning is a `Diagnostic` with the new code
+    `profile.notFound`, so `snark check` can report it with the other diagnostics.
+  - The user directory is a parameter (`userProfiles`, default `~/.snark/profiles`), so tests do not touch the
+    real home directory and nothing global is read inside the lookup.
+  - A package that names no profile gets the default profile without a warning.
+  - An identifier must be a directory name (`[A-Za-z0-9][A-Za-z0-9._-]*`); `../x` is treated as not found, so a
+    manifest cannot point the lookup outside the `profiles` directories.
+  - A directory that is found but is not a readable profile is an error; the lookup does not go on to the next
+    step.
+- Findings outside the task scope:
+  - An explicit directory is read whatever its `id` is; the identifier in the manifest is not compared with it.
+    A mismatch warning may be useful in `snark check` (R0-07).
+  - R0-03 T5 puts the example profile into `examples/journal-profile/snark-journal-se`, where step 2 does not
+    find it from `examples/document/data/article`. To be settled with the owner before T5 (proposal:
+    `examples/profiles/snark-journal-se`).
+  - The sample profile of the spec requires `declarations.ai`, which the article manifest no longer has (owner
+    decision of 2026-11-14). To be settled before T5.
+- Questions: none

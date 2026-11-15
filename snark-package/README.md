@@ -187,6 +187,19 @@ pkg.effectiveMeta(profile)                                // package over profil
 pkg.effectiveMeta(profile, "text.body".parseAsName())     // item, then its branches, then the layers above
 ```
 
+A package names its profile in the manifest (`profile: my-journal`). The profile is looked for in this order:
+
+1. a directory passed explicitly — this is how a package is built with an older version of a profile;
+2. `profiles/my-journal` in the package directory or in the nearest directory above it;
+3. `~/.snark/profiles/my-journal`;
+4. the default profile, with the warning `profile.notFound`.
+
+```kotlin
+val lookup = pkg.findProfile()             // or pkg.findProfile(explicit = oldProfileDirectory)
+lookup.profile                             // the profile found or JournalProfile.DEFAULT
+lookup.warning                             // a Diagnostic if the default profile stands in, otherwise null
+```
+
 A value is taken from the first layer that has it: data item (front matter), branch (`@meta.yaml`), package
 manifest, profile, SNARK defaults. `JournalProfile.read` fails with `ProfileReadException` naming the file and the
 field if `profile.yaml` is missing or has no `id` or integer `version`.

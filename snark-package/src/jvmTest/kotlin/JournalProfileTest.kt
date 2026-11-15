@@ -85,6 +85,44 @@ class JournalProfileTest {
     }
 
     @Test
+    fun profileIsFoundInFourSteps(@TempDir directory: Path) {
+        fun Path.profile(id: String, marker: String): Path =
+            resolve(id).apply { file("profile.yaml", "id: $id\nversion: 1\nmarker: $marker\n") }
+
+        val pkg = directory.resolve("work/articles/package").createDirectories()
+        val home = directory.resolve("home/.snark/profiles")
+        fun find(id: String?, explicit: Path? = null) = JournalProfile.find(id, pkg, explicit, home)
+        fun marker(id: String?, explicit: Path? = null) = find(id, explicit).also { assertNull(it.warning) }
+            .profile.meta["marker"].string
+
+        // step 4: nothing is found, the default profile with a warning that names the identifier
+        find("journal").let {
+            assertEquals(JournalProfile.DEFAULT, it.profile)
+            assertEquals(JournalProfile.NOT_FOUND_CODE, it.warning?.code)
+            assertContains(it.warning!!.message, "'journal'")
+        }
+        // a package without a profile and an identifier that is not a directory name
+        assertEquals(JournalProfile.DEFAULT, find(null).also { assertNull(it.warning) }.profile)
+        directory.resolve("work").profile("escaped", "outside")
+        assertEquals(JournalProfile.DEFAULT, find("../../escaped").profile)
+
+        // step 3: the user directory
+        home.profile("journal", "home")
+        assertEquals("home", marker("journal"))
+        // step 2: `profiles/<id>` above the package, then the nearest one
+        directory.resolve("work/profiles").profile("journal", "above")
+        assertEquals("above", marker("journal"))
+        pkg.resolve("profiles").profile("journal", "near")
+        assertEquals("near", marker("journal"))
+        // step 1: an explicit directory wins, whatever its name and the identifier asked for
+        assertEquals("explicit", marker("journal", directory.resolve("old").profile("journal-v1", "explicit")))
+
+        // a directory that is found but is not a profile is an error, not a reason to look further
+        pkg.resolve("profiles/broken").createDirectories()
+        assertFailsWith<ProfileReadException> { find("broken") }
+    }
+
+    @Test
     fun layersAreResolvedFromElementToDefaults(@TempDir directory: Path) {
         val profile = JournalProfile.read(directory.profile())
         val root = directory.resolve("package").apply {

@@ -17,6 +17,9 @@
   module resources: a counter shows the number alone; a profile sets only its prefix and format. `JournalProfile.read(directory)` reads
   `profile.yaml` over these defaults; `ResearchPackage.effectiveMeta(profile)` resolves a value through the layers
   item, branch, package, profile, defaults.
+- `snark-package`: `JournalProfile.find` and `ResearchPackage.findProfile` look a profile up by the identifier in
+  the manifest: an explicit directory, `profiles/<id>` next to the package or above it, `~/.snark/profiles/<id>`,
+  then the default profile with the warning `profile.notFound`.
 - `snark-documents`: `ExportPageContext` resolves links for a document exported to a single directory (files of
   the document relative to the document file, other pages through `site.baseUrl`), and
   `ExportPageContext.renderDocument(data, …)` renders a document without a site.

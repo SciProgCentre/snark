@@ -51,7 +51,7 @@ private class DirectoryResearchPackage(
 }
 
 /** Name of the manifest data item: `document.yaml`, `document.json` or another metadata format. */
-private const val MANIFEST_NAME = "document"
+internal const val MANIFEST_NAME = "document"
 
 /**
  * Reads the package in the directory [root].
