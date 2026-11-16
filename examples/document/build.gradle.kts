@@ -31,6 +31,9 @@ kscience {
         implementation("io.ktor:ktor-server-test-host")
         // the golden test is skipped without Pandoc
         implementation(projects.snarkPandoc)
+        // the PDF agreement test prints the article and reads the PDF
+        implementation(projects.snarkPdf)
+        implementation(libs.pdfbox)
     }
 }
 

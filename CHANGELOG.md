@@ -94,6 +94,9 @@
   running head on the title page, system fonts with Cyrillic, no breaks inside figures, tables, listings and
   formulas, equation numbers beside formulas, scaled images, the static view of interactive figures, addresses of
   external links, styles of the title block.
+- `examples/document`: a PDF agreement test (Pandoc and a Chromium browser, tag `external`): captions, equation
+  numbers and bookmarks of the printed article match its labels and headings, internal links resolve, and two
+  builds are equal after normalizing Chromium's structure ids.
 - `snark-pdf`: `writePdfMetadata` (Apache PDFBox 3.0.5) writes title, authors, abstract, keywords, language and
   XMP from the manifest, the manifest `date` instead of the build time, and a document id from the version hash;
   `ChromiumPdfExporter` applies it after printing.

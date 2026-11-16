@@ -1929,3 +1929,24 @@ one online build on each machine until the JS target question is decided.
   - The document is saved again in full by PDFBox (not incrementally).
 - Findings outside the task scope: none
 - Questions: none
+
+## R0-08 T6 — 2026-11-17
+
+- Status: done
+- Changed: `examples/document/src/jvmTest/kotlin/ArticlePdfTest.kt` (new), `examples/document/build.gradle.kts`
+  (test dependencies `snark-pdf`, PDFBox); `CHANGELOG.md`
+- Tests: `numbersAndReferencesOfThePdfAreThoseOfTheHtml` (tag `external`: Pandoc and Chrome, Chromium or Edge;
+  ran here with Edge 157) — the example article rendered for export and printed by `ChromiumPdfExporter` without
+  diagnostics; the numbers after "Рисунок", "Таблица", "Листинг" in the PDF text are exactly the numbers of the
+  labels of each counter (3 figures); every equation number is printed; the bookmarks are the title, then the
+  headings of the body with their numbers; every internal link annotation leads to a page, and there are at least
+  as many as resolvable references; a second build is equal byte for byte after replacing Chromium's structure ids
+  `(node…)` — the normalization rule of the acceptance. `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - Section numbers are checked through the bookmarks (heading text with its number), not in the running text.
+  - Equation numbers are checked for presence: "(n)" also appears in the text of statements, so an exact set of
+    numbers can't be read from the PDF text.
+  - The test lives in `examples/document` (the article and its plugins are there) and needs no CLI; `snark build
+    --format pdf` is R0-10.
+- Findings outside the task scope: none
+- Questions: none
