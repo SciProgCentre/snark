@@ -45,3 +45,33 @@ renderer.id   // "pandoc-3.14"
 A formula that TeX can't read gives `MathResult.Failed` with the reason and the position, for example
 `unexpected control sequence \foo at position 1`; the other formulas of the batch are not affected. A formula
 with unbalanced braces or, in display mode, with an empty line is reported without calling Pandoc.
+
+## Math pass
+
+`MathPass` replaces the formulas of a rendered document (`.math` elements written by Markdown) with MathML. All
+formulas of a document go to the renderer in one batch:
+
+```kotlin
+val options = RenderOptions(passes = listOf(MathPass(PandocMathRenderer(), MathCache.of(packageDirectory))))
+```
+
+A formula becomes `<math display="inline|block">` with the TeX kept in `<annotation encoding="application/x-tex">`.
+An equation label stays where the author puts it, in `\tag{}`:
+
+```markdown
+$$
+E = mc^2 \tag{${'$'}{label("equation", "eq-energy")}}
+$$
+```
+
+The formula then has the id of the label and its number after it, in the format of the journal profile
+(`numbering.counters.equation.format`, for example `({n})`):
+
+```html
+<div class="math math-block snark-equation" id="eq-energy"><math display="block">…</math>
+  <span class="snark-equation-number"><a class="snark-label" href="#eq-energy">(1)</a></span></div>
+```
+
+A formula that can't be rendered stays as TeX in `<code class="math-error">` and is reported as `math.render`: a
+warning, or an error with `MathPass(…, strict = true)`.
+

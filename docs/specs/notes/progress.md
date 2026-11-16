@@ -1268,3 +1268,38 @@ one online build on each machine until the JS target question is decided.
     `snark-math` would refer to an artifact that is not published.
   - There is no Node.js and no `mmdc` on this machine: T7 needs them once to generate `figures/generated/`.
 - Questions: none
+
+## R0-05 T3 — 2026-11-16
+
+- Status: done
+- Changed: `snark-math/src/jvmMain/kotlin/space/kscience/snark/math/MathPass.kt` (new);
+  `snark-math/src/jvmTest/kotlin/MathPassTest.kt` (new); README template and README of `snark-math`;
+  `CHANGELOG.md`
+- Tests: `formulasBecomeMathmlAndEquationsKeepTheirNumbers` — a Markdown fragment rendered by `renderDocument`
+  with a stub renderer (no Pandoc): all four formulas go to the renderer in one batch, the equation label and
+  its `\tag{}` taken out of the TeX; an inline formula becomes `math display="inline"` with `semantics` and the
+  TeX annotation, and several elements are wrapped in `mrow`; the labelled display formula is
+  `div.math.math-block.snark-equation` with the id of the label and `span.snark-equation-number` holding the
+  anchor with the number `(1)` from the profile format; `ownerOf` of the label and the `${ref()}` link still
+  point to it; a failed formula stays as TeX in `code.math-error` with `math.render` (`WARNING`, `ERROR` with
+  `strict`) naming the fragment; a second pass changes nothing; a second build renders only the failed formula
+  (the rest comes from the cache) and gives the same HTML. `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - The pass has two more constructor parameters: `strict` and `order` (200, after `CitePass`). A pass does not
+    see `RenderOptions.strict`, so the severity of `math.render` is set when the pass is created.
+  - `math` holds `semantics` with the presentation MathML and the annotation: MathML allows an annotation only
+    inside `semantics`. The renderer result is parsed as XML and wrapped in `mrow` when it has several elements.
+  - The anchor of the label keeps its `href` and data attributes inside the number; its id moves to the formula,
+    so the id is not repeated. Its text is the number in `numbering.counters.equation.format` (over
+    `numbering.default.format`, `{n}` without a profile); a prefix of the rule is not shown.
+  - A labelled inline formula has no place for a number: the anchor stays after the formula.
+  - The failed formula keeps the renderer message in the `title` of `code.math-error`.
+  - The fragment of a formula is the fragment of the nearest labelled element before it, or none: the body has
+    no fragment markers, and formulas are written by kotmark, not by a template function.
+  - Elements that already hold `math` or `code.math-error` are skipped, so the pass can be applied twice.
+- Findings outside the task scope:
+  - Fragments are not marked in `bodyHtml`. A `data-snark-fragment` wrapper per fragment (R0-04) would give
+    every pass an exact location; until then `math.render` may name the previous fragment.
+  - The client script in `examples/document` still renders `.math` with KaTeX; with the pass it must skip
+    elements that hold `math`. It is removed in T7.
+- Questions: none
