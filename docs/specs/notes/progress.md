@@ -1806,3 +1806,21 @@ one online build on each machine until the JS target question is decided.
     lookup) never reach a check report: no check takes `link.*`, and `SnarkCommands.check(root, …)` does not add
     the lookup warning. To decide in R0-10 T4 (`snark check` output).
 - Questions: none
+
+## R0-08 T1 — 2026-11-17
+
+- Status: done (spike; decision D1 to be confirmed by the owner)
+- Changed: `docs/specs/notes/pdf-engine.md` (new), `docs/specs/notes/pdf-engine/*.png` (four snapshots). The
+  spike code (a throwaway test writing the print HTML, a PDFBox inspection, a temporary PDFBox test dependency) was
+  removed; WeasyPrint 70.0 and Typst 0.15.1 were run from the session scratch folder with the owner's consent.
+- Tests: none added (spike). `./gradlew check --offline`: passed.
+- Result: Chromium headless (Edge 157) draws all 387 MathML formulas, page margin boxes, bookmarks, internal links
+  and embedded Cyrillic fonts in 3.8 s, without PDF/A; reproducible after normalizing dates, trailer `/ID` and
+  structure ids. WeasyPrint has PDF/A-2b but no MathML (formulas print as text plus TeX). Typst has the best
+  typography and PDF/A but needs a second writer with explicit numbers and a TeX → Typst math converter.
+  Recommendation: Chromium for the reader PDF; `ARCHIVE` not supported in R0 (R1 backlog).
+- Deviations from the spec: one article instead of three (no other real article exists); 387 formulas (Section 4
+  only) instead of 417.
+- Findings outside the task scope: print CSS needs equation numbers beside formulas, diagrams scaled to the page
+  and captions kept with figures (T4).
+- Questions: confirm D1 (Chromium for READER, no PDF/A in R0).
