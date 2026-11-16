@@ -1537,3 +1537,33 @@ one online build on each machine until the JS target question is decided.
     profile. The JSON schema is written in this task, since the format is fixed here.
 - Findings outside the task scope: none
 - Questions: none
+
+## R0-07 T2 — 2026-11-16
+
+- Status: done
+- Changed: `snark-check/src/jvmMain/kotlin/space/kscience/snark/check/ManifestChecks.kt` (new: four checks,
+  `manifestChecks`, `Spdx`), `snark-check/src/jvmMain/resources/space/kscience/snark/check/spdx.txt` (new),
+  `snark-check/src/jvmTest/kotlin/ManifestChecksTest.kt` (new), `TestPackages.kt` (new: shared `checkContext`),
+  `CheckReportTest.kt` (uses it); README template and README of `snark-check`; `CHANGELOG.md`
+- Tests: `aGoodManifestPasses` — a manifest with an SPDX expression with `WITH`, ORCID as URL, e-mail, ROR, `ru`
+  and `en-GB` texts, a short abstract and the required paths gives no result. `aBadManifestIsReported` — exactly
+  nine results: two missing required paths (a blank title and an empty declaration), the five format problems
+  (license, ORCID check digit, e-mail, ROR, language), the alias warning and the abstract of 6 words over the
+  profile limit 5; every result has a hint. `spdxExpressionsAndOrcidDigits` — valid and invalid expressions, an
+  ORCID with the check digit `X`. `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - SPDX identifiers: the SPDX License List 3.29.0 (CC0) is bundled as `spdx.txt` (740 licenses, 86 exceptions,
+    deprecated ones included), no dependency. Expressions with `AND`, `OR`, `WITH`, `+`, parentheses and
+    `LicenseRef-` are accepted. The list must be updated by hand.
+  - ROR: only the form is checked (`0`, six Crockford base 32 characters, two digits), not the check sum: its
+    algorithm is not confirmed here. ORCID has its full check (ISO 7064 MOD 11-2).
+  - Languages: `language` and the language keys of `title`, `abstract` and `keywords` must be BCP 47 tags with an
+    ISO 639 language (`java.util.Locale`).
+  - Results are located in the manifest as the fragment `document`. The abstract limit is the parameter
+    `maxWords` of `checks."manifest.abstract.length"`.
+  - The format of a contributor is reported by number (`contributor 1`), since the manifest may use `authors`.
+- Findings outside the task scope:
+  - The YAML reader of DataForge 0.12 fails on an unquoted URL value (`orcid: https://orcid.org/…`, "Expected
+    whitespace after COLON"). Templates and `snark init` (R0-10) should quote URLs; the docs say so.
+  - The example article gives `manifest.authors.alias` (a known state since R0-02 T4).
+- Questions: none

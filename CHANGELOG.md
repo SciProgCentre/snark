@@ -70,6 +70,8 @@
   rendered document, offline flag, `CheckHttp`), `runChecks` and `CheckReport` with `toJson()`: results sorted by
   group, code and location, severities from `checks.<id>.severity` of the profile (`off` skips a check), network
   checks `NOT_RUN` offline. The JSON format is described by `docs/report.schema.json`.
+- `snark-check`: manifest checks `manifest.required`, `manifest.format` (SPDX License List 3.29.0 bundled, ORCID
+  check digit, ROR, e-mail, language tags), `manifest.authors.alias` and `manifest.abstract.length`.
 - `snark-documents`: `DocumentDescriptor.title` also reads a localized title (`title: { ru: "…", en: "…" }`) and
   gives the value for the `language` of the document.
 - `examples/document`: the article manifest has the title in Russian and English, an abstract, keywords and a

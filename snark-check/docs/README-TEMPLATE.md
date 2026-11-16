@@ -58,3 +58,15 @@ is reported as `check.failed`. `CheckContext.http` is the network of the checks;
 results with their check and group, the number of results per severity and the reproducibility level. Results are
 sorted by group, code and location, and the report has no time stamp: the same package gives the same JSON. The
 JSON format is described by [report.schema.json](docs/report.schema.json).
+
+## Catalog
+
+| Check | Default | What it checks |
+|-------|---------|----------------|
+| `manifest.required` | error | The manifest fills every path of `required` in the profile |
+| `manifest.format` | error | SPDX license expression, ORCID with its check digit, ROR identifier, e-mail, language tags |
+| `manifest.authors.alias` | warning | The manifest has both `authors` and `contributors` |
+| `manifest.abstract.length` | warning | An abstract has at most `maxWords` words (250) |
+
+`manifestChecks` lists the checks of the `manifest` group. The SPDX License List 3.29.0 is bundled. Quote URLs in
+YAML values, `orcid: "https://orcid.org/0000-0002-1825-0097"`: the YAML reader rejects them unquoted.
