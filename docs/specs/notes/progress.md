@@ -1507,3 +1507,33 @@ one online build on each machine until the JS target question is decided.
   - `meta[path]` is null for a list of nodes (`contributors` is stored as `contributors[0]`, …): the R0-07 check
     of `required` paths must look at indexed items too.
 - Questions: none
+
+## R0-07 T1 — 2026-11-16
+
+- Status: done
+- Changed: new module `snark-check` (`settings.gradle.kts`): `build.gradle.kts` (generates the resource
+  `version.txt` from the project version), `PackageCheck.kt` (`PackageCheck`, `CheckContext`, `CheckHttp`,
+  `CheckHttpResponse`), `CheckReport.kt` (`CheckResult`, `CheckReport`, `runChecks`, `toJson`),
+  `src/jvmTest/kotlin/CheckReportTest.kt`, `docs/README-TEMPLATE.md`, `docs/report.schema.json`, `README.md`;
+  root `docs/README-TEMPLATE.md` (module list); `CHANGELOG.md`
+- Tests: `theReportIsSortedAndDeterministic` — five stub checks on a package in a temporary directory and a
+  profile with `checks`: the profile turns warnings of one check into errors and switches another `off`; a
+  network check gives one `NOT_RUN` offline (and is not called); a check that throws gives `check.failed`; an
+  `INFO` stays; results are sorted by group, code and location; the summary counts every severity; the profile is
+  `demo-journal@2`; checks given in reverse order give the same JSON; `CheckReport.TOOL` is `snark-0.3.0-dev-4`.
+  `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - `results` is a list of `CheckResult(check, group, diagnostic)`, not of `Diagnostic`: the order by group and
+    the HTML report by groups (T7) need the check of each diagnostic, and `Diagnostic` has no such field.
+  - `CheckContext.http` defaults to `CheckHttp.NONE` (every request fails, so network checks are `NOT_RUN`).
+    `CheckHttp` is one method `get(url)` returning status, body and the date of the data; T6 may extend it (HEAD,
+    rate limits) when it implements the client.
+  - The NOT_RUN result has the code of the check. A non-network check that throws gives `check.failed` (`ERROR`);
+    an unknown severity in the profile gives `check.config` (`WARNING`) and the check keeps its own severities.
+  - A severity from the profile replaces the severity of every result of the check except `NOT_RUN`.
+  - `tool` is `snark-<project version>`, read from a resource generated at build time; `runChecks` takes it as a
+    parameter for tests.
+  - `level` is `none` until T4 computes it. JSON severities and summary keys are lower case (`not_run`), as in a
+    profile. The JSON schema is written in this task, since the format is fixed here.
+- Findings outside the task scope: none
+- Questions: none

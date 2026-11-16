@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sciprog.center/snark/check-report-1.schema.json",
+  "title": "SNARK check report",
+  "description": "The result of checking an article package (schemaVersion 1).",
+  "type": "object",
+  "required": ["schemaVersion", "packageId", "versionHash", "profile", "tool", "results", "summary", "level"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "packageId": { "type": "string" },
+    "versionHash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "profile": { "type": "string", "description": "Journal profile as id@version" },
+    "tool": { "type": "string", "description": "Version of SNARK, for example snark-0.3.0" },
+    "results": {
+      "type": "array",
+      "description": "Sorted by group, code and location",
+      "items": {
+        "type": "object",
+        "required": ["check", "group", "code", "severity", "message"],
+        "additionalProperties": false,
+        "properties": {
+          "check": { "type": "string" },
+          "group": { "type": "string" },
+          "code": { "type": "string" },
+          "severity": { "enum": ["error", "warning", "info", "not_run"] },
+          "message": { "type": "string" },
+          "location": {
+            "type": "object",
+            "required": ["fragment"],
+            "additionalProperties": false,
+            "properties": {
+              "fragment": { "type": "string" },
+              "line": { "type": "integer", "minimum": 1 }
+            }
+          },
+          "hint": { "type": "string" }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["error", "warning", "info", "not_run"],
+      "additionalProperties": false,
+      "properties": {
+        "error": { "type": "integer", "minimum": 0 },
+        "warning": { "type": "integer", "minimum": 0 },
+        "info": { "type": "integer", "minimum": 0 },
+        "not_run": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "level": { "enum": ["U0", "U1", "none"] }
+  }
+}

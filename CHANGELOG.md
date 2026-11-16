@@ -66,6 +66,10 @@
 - `snark-documents`: a document page resolves `src` links to files of the document written by passes
   (`figures/generated/a.svg`) to the route of the document. Files in hidden directories (`.snark/`) are not
   document files and are not served.
+- `snark-check`: new module. `PackageCheck` (id, group, network), `CheckContext` (package, journal profile,
+  rendered document, offline flag, `CheckHttp`), `runChecks` and `CheckReport` with `toJson()`: results sorted by
+  group, code and location, severities from `checks.<id>.severity` of the profile (`off` skips a check), network
+  checks `NOT_RUN` offline. The JSON format is described by `docs/report.schema.json`.
 - `snark-documents`: `DocumentDescriptor.title` also reads a localized title (`title: { ru: "…", en: "…" }`) and
   gives the value for the `language` of the document.
 - `examples/document`: the article manifest has the title in Russian and English, an abstract, keywords and a
