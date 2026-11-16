@@ -1886,3 +1886,24 @@ one online build on each machine until the JS target question is decided.
     browser profile and the print HTML are deleted after the run.
 - Findings outside the task scope: none
 - Questions: none
+
+## R0-08 T4 — 2026-11-17
+
+- Status: done
+- Changed: `examples/profiles/snark-journal-se/theme/print.css`; `CHANGELOG.md`
+- Tests: no new test (a style sheet; the PDF agreement test is T6). Checked by printing the example article with
+  `writePrintHtml` and `ChromiumPdfExporter` (Edge 157) and rendering pages with PDFBox in a throwaway test, which
+  was removed: 17 pages instead of 20 in the spike; the title page has the title block and no running head; later
+  pages have "Журнал SNARK" and `n / 17`; equation (1) stands to the right of its formula; figure 1 prints its
+  static view scaled with the caption on the same page; display formulas, theorems and figures are not split.
+  `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - The running head holds the journal title only: a style sheet of the profile can't know the DOI of an article
+    (Chromium has no `string-set`); the DOI is in the title block.
+  - The fonts are system fonts with Cyrillic (Times New Roman, Arial, Consolas, then Liberation and DejaVu);
+    the web fonts of `article.css` are not loaded for print.
+  - Interactive figures print their static view (`.figure:has(.figure-static) .figure-interactive` hidden).
+- Findings outside the task scope:
+  - The article's summary fragment prints a placeholder note "test" (`.article-note`) on the title page; it is
+    article content.
+- Questions: none
