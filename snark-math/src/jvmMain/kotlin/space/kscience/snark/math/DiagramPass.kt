@@ -40,17 +40,26 @@ import kotlin.io.path.writeText
  * of a page may draw an interactive diagram from that source. The file is added to the files of the document.
  * Files of `figures/generated/` that no diagram uses are reported as `diagram.orphan`.
  *
- * @param renderers renderers by [DiagramRenderer.language]; with none, only existing files are used
+ * @param renderersOf renderers of a document by [DiagramRenderer.language], for example with the theme of its
+ * journal profile; with none, only existing files are used
  * @param render draw missing diagrams and write their files; a check only reads them
  * @param strict a missing diagram is an error instead of a warning
  */
 // LLM generated code: the diagram pass of R0-05 T5 with SVG files kept in the package
 public class DiagramPass(
-    private val renderers: List<DiagramRenderer> = emptyList(),
+    private val renderersOf: (ResolvedDocument) -> List<DiagramRenderer>,
     private val render: Boolean = true,
     private val strict: Boolean = false,
     override val order: Int = ORDER,
 ) : DocumentPass {
+
+    /** A pass with the same [renderers] for every document. */
+    public constructor(
+        renderers: List<DiagramRenderer> = emptyList(),
+        render: Boolean = true,
+        strict: Boolean = false,
+        order: Int = ORDER,
+    ) : this({ renderers }, render, strict, order)
 
     private class Diagram(val block: Element, val language: String, val source: String, val fragment: String?)
 
@@ -58,6 +67,7 @@ public class DiagramPass(
         val body = Jsoup.parseBodyFragment(document.bodyHtml)
         body.outputSettings().prettyPrint(false)
         val packageRoot = document.meta[PACKAGE_ROOT_KEY].string?.let { Path.of(it) }
+        val renderers = renderersOf(document)
         val languages = renderers.map { it.language }.toSet() + MERMAID
 
         // diagrams in document order, each with the fragment of the nearest labelled element before it
@@ -77,7 +87,7 @@ public class DiagramPass(
             val location = diagram.fragment?.let { Location(it) }
             val svg = assets[path]?.await()?.toByteArray()?.decodeToString()
                 ?: packageRoot?.resolve(path)?.takeIf { it.isRegularFile() }?.readText()
-                ?: draw(diagram, packageRoot, path, location, diagnostics)
+                ?: draw(diagram, renderers, packageRoot, path, location, diagnostics)
                 ?: return@forEach
             assets[path] = Data.wrapValue<Binary>(svg.encodeToByteArray().asBinary())
             used += path
@@ -131,6 +141,7 @@ public class DiagramPass(
     /** Draws a missing diagram and writes its file into the package; `null` with a diagnostic if it can't. */
     private suspend fun draw(
         diagram: Diagram,
+        renderers: List<DiagramRenderer>,
         packageRoot: Path?,
         path: String,
         location: Location?,

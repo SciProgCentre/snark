@@ -58,6 +58,9 @@
   `figure.snark-diagram`: the image `figures/generated/<key>.svg` and the source in `details.snark-diagram-source`.
   A committed file is used as it is; a missing one is drawn and written into the package (`packageRoot` in the
   document metadata) or reported as `diagram.missing`. Unused files are reported as `diagram.orphan`.
+- `snark-math`: the `SnarkMath` plugin adds `MathPass` (Pandoc) and `DiagramPass` (mmdc, theme `theme.mermaid` of
+  the profile) to every document of the context. Both passes can take the cache and the renderers per document.
+- `snark-package`: `ResearchPackage.renderOptions` puts the package directory into `packageRoot`.
 - `snark-cite`: the `SnarkCite` plugin adds `CitePass` to every document of the context; the pass is configured by
   the document metadata (`bibliography` of the manifest, `citation.style` and `citation.locale` of the journal
   profile). `snark-package` puts the profile directory into the render metadata (`profileRoot`,

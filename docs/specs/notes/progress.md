@@ -1393,3 +1393,34 @@ one online build on each machine until the JS target question is decided.
     the interactive part holds an SVG too. T7 decides whether the PNG stays and how the local script restores the
     click handlers from `details.snark-diagram-source`.
 - Questions: none
+
+## R0-05 T6 — 2026-11-16
+
+- Status: done
+- Changed: `snark-math/src/jvmMain/kotlin/space/kscience/snark/math/SnarkMath.kt` (new), `MathPass.kt` and
+  `DiagramPass.kt` (constructors that take the cache and the renderers per document),
+  `snark-math/src/jvmTest/kotlin/SnarkMathTest.kt` (new);
+  `snark-package/src/jvmMain/kotlin/space/kscience/snark/pkg/JournalProfile.kt` (`PACKAGE_ROOT_KEY`,
+  `renderOptions` puts `packageRoot`); README templates and READMEs of `snark-math` and `snark-package`;
+  `CHANGELOG.md`
+- Tests: `thePluginAddsBothPassesToDocuments` — a context with `SnarkMath` (the `mmdc` given does not exist) has
+  two passes of the orders 200 and 300; a document rendered with `renderDocument` and `packageRoot` turns its
+  `mermaid` block into the committed `figures/generated/<key>.svg` (found among the document files), with no
+  diagnostics and without Pandoc or mmdc. `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - A pass of a plugin serves every document of the context, so `MathPass` and `DiagramPass` got primary
+    constructors with functions of the document: `cacheOf` (`MathCache.of(packageRoot)`, no cache without
+    `packageRoot`) and `renderersOf` (`MmdcDiagramRenderer` with the theme `theme.mermaid` of the profile
+    resolved against `profileRoot`). The constructors of T3 and T5 with a fixed cache and list are kept.
+  - The plugin is configured by its metadata: `pandoc`, `mmdc` (the `PATH` by default, looked for once at the
+    first document), `puppeteerConfig`, `strict`, `render`. A pass doesn't see `RenderOptions.strict`, so
+    strictness is a plugin setting.
+  - The plugin gives only the two passes; it does not provide renderers as `snark.mathRenderer` /
+    `snark.diagramRenderer` content, and does not gather renderers of other plugins.
+  - `ResearchPackage.renderOptions` puts the package directory into `packageRoot` (snark-package), so CLI and
+    agent operations that render a package give the passes their directory.
+- Findings outside the task scope:
+  - A site (`packageDocument`) knows a package by its data name, not by a path, so it sets no `packageRoot`:
+    without it, formulas are not cached and diagrams are only read from the document files. T7 has to give the
+    example site the package directory, together with the image links found in T5.
+- Questions: none

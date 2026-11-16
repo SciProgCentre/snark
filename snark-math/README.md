@@ -132,3 +132,19 @@ The text of the image is `accTitle` of the diagram or the caption of the enclosi
 draw an interactive diagram from the kept source. Diagnostics: `diagram.missing` when there is no file and no
 renderer (an error with `strict = true`), `diagram.render` when the renderer fails, `diagram.orphan` (`INFO`) for
 files that no diagram uses. With `render = false` the pass only reads files, as a check does.
+
+## Plugin
+
+The `SnarkMath` plugin adds both passes to every document of the context:
+
+```kotlin
+val context = Context {
+    plugin(SnarkMath, Meta { "pandoc" put "tools/pandoc" })
+}
+```
+
+The passes take the package directory (`packageRoot`, for the formula cache and the diagram files) and the Mermaid
+theme of the journal profile (`theme.mermaid` relative to `profileRoot`) from the metadata of each document;
+`ResearchPackage.renderOptions(profile)` gives both. Plugin metadata: `pandoc` (the executable or its directory),
+`mmdc` (found on the `PATH` by default; without it only committed diagram files are used), `puppeteerConfig`,
+`strict` and `render` (`false` to only read diagram files).

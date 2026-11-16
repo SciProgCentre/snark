@@ -18,7 +18,7 @@ import space.kscience.snark.html.document.Severity
  *
  * A formula is an element with the class `math` as Markdown writes it: `span.math-inline` or `div.math-block` with
  * the TeX source as text. Its content becomes a `math` element with the TeX kept in an annotation. All formulas of
- * the document are rendered by one call of the [renderer]; formulas found in the [cache] are not rendered again.
+ * the document are rendered by one call of the [renderer]; formulas found in the cache are not rendered again.
  *
  * An equation label written as `\tag{${label("equation", "key")}}` is taken out of the TeX: the display formula
  * becomes `div.snark-equation` with the id of the label and the number after the formula, formatted by the rule
@@ -26,14 +26,20 @@ import space.kscience.snark.html.document.Severity
  *
  * A formula that can't be rendered stays as TeX in `code.math-error` and is reported as `math.render`.
  *
+ * @param cacheOf the cache of a document, for example in its package directory; with `null` every formula is
+ * rendered
  * @param strict a formula that can't be rendered is an error instead of a warning
  */
 public class MathPass(
     private val renderer: MathRenderer,
-    private val cache: MathCache,
+    private val cacheOf: (ResolvedDocument) -> MathCache?,
     private val strict: Boolean = false,
     override val order: Int = ORDER,
 ) : DocumentPass {
+
+    /** A pass with one [cache] for every document. */
+    public constructor(renderer: MathRenderer, cache: MathCache, strict: Boolean = false, order: Int = ORDER) :
+            this(renderer, { cache }, strict, order)
 
     private class Formula(val element: Element, val source: MathSource, val label: Element?, val fragment: String?)
 
@@ -52,7 +58,8 @@ public class MathPass(
         }
         if (formulas.isEmpty()) return document
 
-        val results = renderer.render(formulas.map { it.source }, cache)
+        val sources = formulas.map { it.source }
+        val results = cacheOf(document)?.let { renderer.render(sources, it) } ?: renderer.render(sources)
         val format = equationFormat(document)
         val diagnostics = mutableListOf<Diagnostic>()
         formulas.zip(results).forEach { (formula, result) ->

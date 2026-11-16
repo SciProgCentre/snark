@@ -212,15 +212,22 @@ public fun ResearchPackage.effectiveMeta(profile: JournalProfile, name: Name): L
     return Laminate(listOfNotNull(content[name]?.meta) + branches + descriptor.meta + profile.meta)
 }
 
+/** The metadata key with the absolute path of the package directory, where passes keep generated files. */
+public const val PACKAGE_ROOT_KEY: String = "packageRoot"
+
 /**
  * Options to render the package for the journal of [profile]: the effective metadata of the package goes under
  * the document metadata, so captions follow the counter rules of the profile and the language of the package.
+ * The package directory is given in `packageRoot`.
  */
 public fun ResearchPackage.renderOptions(
     profile: JournalProfile,
     strict: Boolean = false,
     passes: List<DocumentPass> = emptyList(),
-): RenderOptions = RenderOptions(strict, passes, profile.renderMeta(descriptor.meta))
+): RenderOptions = RenderOptions(
+    strict, passes,
+    Laminate(profile.renderMeta(descriptor.meta), Meta { PACKAGE_ROOT_KEY put root.toAbsolutePath().normalize().toString() }),
+)
 
 /**
  * Metadata for rendering a package with the [manifest]: the manifest over the profile, with the directory of the

@@ -205,7 +205,8 @@ lookup.warning                             // a Diagnostic if the default profil
 
 Render a package with a profile by passing `pkg.renderOptions(profile)` to `renderDocument`: the `caption` function
 of a document then follows the counter rules of the profile and the `language` of the package, so another profile changes the
-captions without a change in the package.
+captions without a change in the package. The options also give passes the package directory (`packageRoot`)
+and the profile directory (`profileRoot`), where they find and keep their files.
 
 In a site, `allPackageDocuments` registers every document directory like `allDocuments` and applies the journal
 profile of each: the stylesheets of the profile (`theme.stylesheets`) are served at `<route>/theme/…` and linked
