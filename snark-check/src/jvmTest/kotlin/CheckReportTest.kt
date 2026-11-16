@@ -1,6 +1,7 @@
 package space.kscience.snark.check
 
 import kotlinx.coroutines.runBlocking
+import org.jsoup.Jsoup
 import org.junit.jupiter.api.io.TempDir
 import space.kscience.dataforge.meta.Meta
 import space.kscience.snark.html.document.Diagnostic
@@ -11,7 +12,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-// LLM generated code: tests of the check runner and the JSON report (R0-07 T1)
+// LLM generated code: tests of the check runner and the JSON and HTML reports (R0-07 T1, T7)
 class CheckReportTest {
 
     private class StubCheck(
@@ -72,5 +73,30 @@ class CheckReportTest {
         assertEquals(json, runChecks(context, checks.reversed(), tool = "snark-test").toJson())
         assertTrue("\"severity\": \"not_run\"" in json && "\"versionHash\": \"sha256:" in json, json)
         assertTrue(CheckReport.TOOL.startsWith("snark-0."), CheckReport.TOOL)
+    }
+
+    @Test
+    fun theHtmlReportIsOnePageWithARowPerResult(@TempDir root: Path) = runBlocking<Unit> {
+        // text from a package is shown as text, never as markup or a resource
+        val markup = StubCheck("demo.markup", "references") {
+            listOf(
+                Diagnostic(
+                    "demo.markup", Severity.WARNING, "Title <img src=\"https://evil.example/x.png\"> & <script>x()</script>",
+                    Location("intro", 12), hint = "See <a href=\"https://example.org\">here</a>.",
+                )
+            )
+        }
+        val report = runChecks(context(root), checks + markup, tool = "snark-test")
+        val html = report.toHtml()
+        val page = Jsoup.parse(html)
+
+        assertEquals(report.results.size, page.select("tr.result").size)
+        assertTrue(page.select("script, link, img, iframe, object, [src], [href]").isEmpty(), html)
+        assertEquals(1, page.select("style").size)
+        assertTrue(page.text().contains("<script>x()</script>"))
+        assertTrue("intro, line 12" in page.select("tr.warning td").map { it.text() })
+        assertEquals(listOf("manifest", "references", "structure"), page.select("h2").map { it.text() })
+        // the same report gives the same page
+        assertEquals(html, runChecks(context(root), (checks + markup).reversed(), tool = "snark-test").toHtml())
     }
 }

@@ -84,6 +84,8 @@
   `updated-by`), `structure.links.external` and `artifacts.reachable`; `KtorCheckHttp` (Ktor CIO, at most 5
   requests at once, `429` retried) and `CachedCheckHttp` (`.snark/cache/http`, answers keep their date); the
   report gives `dataDate`, the date of the oldest response used.
+- `snark-check`: `CheckReport.toHtml()` — the report as one self-contained HTML page (summary, level, results by
+  group with places and hints; inline styles with a dark variant, no other resources).
 - `snark-documents`: `DocumentDescriptor.title` also reads a localized title (`title: { ru: "…", en: "…" }`) and
   gives the value for the `language` of the document.
 - `examples/document`: the article manifest has the title in Russian and English, an abstract, keywords and a

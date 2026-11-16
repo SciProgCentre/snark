@@ -1712,3 +1712,22 @@ one online build on each machine until the JS target question is decided.
     named by the spec.
 - Findings outside the task scope: none
 - Questions: none
+
+## R0-07 T7 — 2026-11-16
+
+- Status: done
+- Changed: `snark-check/src/jvmMain/kotlin/space/kscience/snark/check/HtmlReport.kt` (new: `CheckReport.toHtml()`),
+  `snark-check/src/jvmTest/kotlin/CheckReportTest.kt`; README template and README of `snark-check`; `CHANGELOG.md`
+- Tests: `theHtmlReportIsOnePageWithARowPerResult` — the report of the T1 stub checks plus a result whose message
+  and hint hold an `img`, a `script` and a link: one `tr.result` per result; the page has one `style` and no
+  `script`, `link`, `img`, `iframe`, `object` or any `src`/`href` (the markup of the message is shown as text);
+  the place shows fragment and line; groups are sections in the order of results; checks given in another order
+  give the same page. `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - The page is built with kotlinx.html (already an API dependency through `snark-documents`), with
+    `prettyPrint`; it holds the package id, version hash, profile, tool, data date of the network (or "not used"),
+    the level and the count per severity, then one table per group: severity, check, code, place, message with
+    hint. No time stamp, so the page is deterministic like the JSON.
+  - The styles have a dark variant (`prefers-color-scheme`) and the tables scroll sideways on narrow screens.
+- Findings outside the task scope: none
+- Questions: none

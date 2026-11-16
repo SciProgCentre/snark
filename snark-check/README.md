@@ -70,6 +70,10 @@ results with their check and group, the number of results per severity and the r
 sorted by group, code and location, and the report has no time stamp: the same package gives the same JSON. The
 JSON format is described by [report.schema.json](docs/report.schema.json).
 
+`report.toHtml()` gives the same report as one HTML page for people: the summary, the level and the results by
+group with their places and hints. The styles are inside the page and it loads nothing else, so it can be sent
+or archived as one file; text from the package is always shown as text.
+
 ## Catalog
 
 | Check | Default | What it checks |
