@@ -1,0 +1,14 @@
+{
+  "theme": "base",
+  "themeVariables": {
+    "fontFamily": "Instrument Sans, Onest, Helvetica, Arial, sans-serif",
+    "fontSize": "15px",
+    "primaryColor": "#f3f7f7",
+    "primaryBorderColor": "#589885",
+    "primaryTextColor": "#222a34",
+    "lineColor": "#4d5561",
+    "clusterBkg": "#f9fafb",
+    "clusterBorder": "#eaecf0",
+    "edgeLabelBackground": "#ffffff"
+  }
+}

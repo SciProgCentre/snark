@@ -43,6 +43,8 @@ citation:
 theme:
   stylesheets: [theme/article.css]
   print: theme/print.css
+  # Mermaid configuration for diagrams drawn at build time (mmdc --configFile)
+  mermaid: theme/mermaid.json
 
 # severity and parameters per check id
 checks:

@@ -86,3 +86,20 @@ The formula then has the id of the label and its number after it, in the format 
 A formula that can't be rendered stays as TeX in `<code class="math-error">` and is reported as `math.render`: a
 warning, or an error with `MathPass(…, strict = true)`.
 
+## Diagrams
+
+A `DiagramRenderer` draws the source of a diagram as SVG. `MmdcDiagramRenderer` draws Mermaid diagrams with
+mermaid-cli, which needs Node.js; a journal profile keeps the theme in a Mermaid configuration file:
+
+```kotlin
+val mmdc = MmdcDiagramRenderer.findOnPath() ?: error("install @mermaid-js/mermaid-cli")
+val renderer = MmdcDiagramRenderer(mmdc, configFile = profileDirectory.resolve("theme/mermaid.json"))
+when (val result = renderer.render("flowchart LR\n  A --> B")) {
+    is DiagramResult.Ok -> result.svg          // root id `diagram-<key>`
+    is DiagramResult.Failed -> result.message  // the error of mmdc
+}
+```
+
+The key of a diagram, `DiagramRenderer.key(source)`, is the first 16 digits of the SHA-256 of its source. Mermaid
+puts random parts into ids, so the SVG is passed through `normalizeSvg`: other ids become `diagram-<key>-<n>` and
+the references to them follow, and the same diagram gives the same file in every build.

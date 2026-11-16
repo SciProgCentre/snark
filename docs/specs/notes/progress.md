@@ -1303,3 +1303,38 @@ one online build on each machine until the JS target question is decided.
   - The client script in `examples/document` still renders `.math` with KaTeX; with the pass it must skip
     elements that hold `math`. It is removed in T7.
 - Questions: none
+
+## R0-05 T4 — 2026-11-16
+
+- Status: done
+- Changed: `snark-math/src/jvmMain/kotlin/space/kscience/snark/math/DiagramRenderer.kt` (`DiagramRenderer`,
+  `DiagramResult`, `DiagramRenderer.key`), `MmdcDiagramRenderer.kt`, `Svg.kt` (`normalizeSvg`);
+  `snark-math/src/jvmTest/kotlin/DiagramRendererTest.kt`, `snark-math/src/jvmTest/resources/mermaid-sample.svg`;
+  `examples/profiles/snark-journal-se/theme/mermaid.json` (new) and `profile.yaml` (`theme.mermaid`); README
+  template and README of `snark-math`; `CHANGELOG.md`
+- Tests: `normalizedSvgDoesNotDependOnRandomIds` — the saved sample normalized twice, and with other random
+  parts, gives the same file; the root has the given id and the other ids are numbered in document order; every
+  `#id` (style sheet, `marker-end`, `clip-path`, `xlink:href`) and the `aria-labelledby` list point to the new
+  ids; an id with a dot (`clip-0.81…`) is renamed whole; text such as `intro #1` is not changed.
+  `mmdcIsFoundOnThePath` — `findOnPath` skips an invalid entry and finds `mmdc` (`mmdc.cmd` on Windows).
+  `mmdcDrawsTheSameSvgTwice` (tag `external`, skipped: there is no `mmdc` on this machine) — two calls give the
+  same SVG with the theme colour; an invalid source gives `Failed`. `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - `DiagramResult` is `Ok(svg)` or `Failed(message)`, like `MathResult`. `DiagramRenderer.key(source)` (the
+    key of T5) is defined here, because the renderer uses it for the root id `diagram-<key>`.
+  - Normalization renames every id, not only random ones: random and fixed parts can't be told apart. The
+    references are found by the ids of the file itself, longest first, not by a pattern of id characters.
+  - `mmdc` is called with `--svgId diagram-<key>`, `--backgroundColor transparent` and `--quiet`; one call per
+    diagram, with a timeout (120 s).
+  - The constructor takes the `mmdc` path and the configuration file; `findOnPath()` finds `mmdc`. The profile
+    names the file in `theme.mermaid`; who reads it and creates the renderer is T6.
+  - The theme file has the colours and fonts of `main.kt`; `securityLevel: loose` and `startOnLoad` concern the
+    browser and are not in it.
+- Findings outside the task scope:
+  - The SVG sample is written by hand in the form of Mermaid 11 output, since there is no `mmdc` here; T7 should
+    replace it with a real file and run the `external` test once on a machine with mermaid-cli. The option names
+    of `mmdc` are taken from its documentation and are not checked here.
+  - Mermaid writes node labels as HTML in `foreignObject` by default. Such SVG is shown by browsers, also in
+    `img`, but PDF and JATS tools may not draw it; `"htmlLabels": false` in `theme/mermaid.json` gives plain SVG
+    text. To decide in T7 or R0-08 (it changes how labels wrap).
+- Questions: none
