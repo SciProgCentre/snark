@@ -94,6 +94,9 @@
   running head on the title page, system fonts with Cyrillic, no breaks inside figures, tables, listings and
   formulas, equation numbers beside formulas, scaled images, the static view of interactive figures, addresses of
   external links, styles of the title block.
+- `snark-pdf`: `writePdfMetadata` (Apache PDFBox 3.0.5) writes title, authors, abstract, keywords, language and
+  XMP from the manifest, the manifest `date` instead of the build time, and a document id from the version hash;
+  `ChromiumPdfExporter` applies it after printing.
 - `snark-pdf`: `ChromiumPdfExporter` prints the reader PDF with Chromium headless (Chrome, Chromium or Edge from
   `SNARK_CHROMIUM`, the `PATH` or the usual places); a missing browser is the diagnostic `pdf.engine.missing`.
 - `snark-agents`: operations `package.check` (MCP tool `check`, right `package.check`) and `diagnostic.explain`

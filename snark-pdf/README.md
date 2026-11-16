@@ -60,3 +60,11 @@ The browser is the one named by `SNARK_CHROMIUM`, otherwise the first of Chrome,
 or in its usual installation place. Without a browser the export gives `pdf.engine.missing` with what to install;
 a failed print gives `pdf.engine` with the last lines of the browser output. The engine id, such as `chromium-157`,
 is written to the build manifest.
+
+## Metadata
+
+After printing, `writePdfMetadata` (Apache PDFBox) writes the metadata of the manifest into the PDF: title,
+authors, abstract, keywords and language in the package language, and the same values as XMP. The creation and
+modification date is the manifest `date` (`YYYY-MM-DD`); without it the PDF has no date, never the time of the
+build. The document id comes from the version hash of the package, so two builds of the same version give the same
+file up to what the engine itself varies (for Chromium, the ids of its structure tree).

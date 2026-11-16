@@ -1907,3 +1907,25 @@ one online build on each machine until the JS target question is decided.
   - The article's summary fragment prints a placeholder note "test" (`.article-note`) on the title page; it is
     article content.
 - Questions: none
+
+## R0-08 T5 — 2026-11-17
+
+- Status: done
+- Changed: `gradle/libs.versions.toml` (`pdfbox` 3.0.5, Apache 2.0, named by the spec), `snark-pdf/build.gradle.kts`,
+  `PdfMetadata.kt` (new: `writePdfMetadata`), `ChromiumPdfExporter.kt` (applies it after printing),
+  `src/jvmTest/kotlin/PdfMetadataTest.kt` (new), `ChromiumPdfExporterTest.kt` (title check); README template and
+  README of `snark-pdf`; `CHANGELOG.md`
+- Tests: `metadataComesFromTheManifestAndTheBuildTimeIsGone` — two engine-like PDFs made at different times with
+  their own title and the time as date: after `writePdfMetadata` they are byte-identical; the PDF has the Russian
+  title, both authors in the package language, the abstract as subject, the keywords, the engine's producer, the
+  date 2026-11-17 (UTC), language `ru`, and the same values in XMP; a manifest date `17.11.2026` gives
+  `pdf.metadata` (`WARNING`) and a PDF without a date. `aPdfIsPrinted` (external, ran with Edge) now checks the
+  title from the manifest. `./gradlew check --offline`: passed (after one online build for the new library).
+- Deviations from the spec:
+  - Chromium can't set metadata, so PDFBox writes the whole document information and a new XMP packet (Chromium's
+    may carry the build time). Without a manifest `date` the PDF has no date at all.
+  - The trailer `/ID` is the first 16 bytes of the SHA-256 of the version hash and the variant, so it no longer
+    needs normalization; what remains to normalize for Chromium are the `(node…)` ids of its structure tree.
+  - The document is saved again in full by PDFBox (not incrementally).
+- Findings outside the task scope: none
+- Questions: none

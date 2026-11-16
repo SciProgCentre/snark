@@ -63,5 +63,7 @@ class ChromiumPdfExporterTest {
         assertEquals(emptyList(), exporter.export(request, target))
         val pdf = target.readBytes().decodeToString(0, 1024)
         assertTrue(pdf.startsWith("%PDF-"), pdf.take(20))
+        // the metadata comes from the manifest, not from the print HTML
+        org.apache.pdfbox.Loader.loadPDF(target.toFile()).use { assertEquals("A test", it.documentInformation.title) }
     }
 }

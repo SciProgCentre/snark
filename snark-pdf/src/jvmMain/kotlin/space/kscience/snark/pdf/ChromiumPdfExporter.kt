@@ -66,8 +66,14 @@ public class ChromiumPdfExporter(
                 !finished -> listOf(failure("Chromium did not finish in $timeoutSeconds s.", log))
                 process.exitValue() != 0 -> listOf(failure("Chromium stopped with exit code ${process.exitValue()}.", log))
                 !target.isRegularFile() || target.fileSize() == 0L -> listOf(failure("Chromium wrote no PDF.", log))
-                // Chromium writes harmless errors of its own on a successful run, so its output is not reported
-                else -> emptyList()
+                // Chromium writes harmless errors of its own on a successful run, so its output is not reported;
+                // the metadata and the date come from the manifest
+                else -> try {
+                    writePdfMetadata(target, request)
+                } catch (e: IOException) {
+                    listOf(Diagnostic("pdf.metadata", Severity.ERROR, "The metadata of the PDF can't be written: ${e.message}.", null,
+                        hint = "Check that the PDF is not open in another program."))
+                }
             }
         } catch (e: IOException) {
             listOf(Diagnostic("pdf.engine", Severity.ERROR, "Chromium can't be started: ${e.message}.", null,

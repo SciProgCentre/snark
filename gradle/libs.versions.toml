@@ -26,3 +26,6 @@ mcp-server = "io.modelcontextprotocol:kotlin-sdk-server:0.15.0"
 mcp-client = "io.modelcontextprotocol:kotlin-sdk-client:0.15.0"
 
 citeproc = "de.undercouch:citeproc-java:3.5.2"
+
+# PDF metadata after printing (R0-08 T5), Apache 2.0
+pdfbox = "org.apache.pdfbox:pdfbox:3.0.5"
