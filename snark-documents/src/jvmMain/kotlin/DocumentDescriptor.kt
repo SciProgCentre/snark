@@ -15,7 +15,20 @@ public class DocumentDescriptor : Scheme() {
 
     public var route: String? by string()
 
-    public var title: String? by string()
+    /**
+     * The title as printed: a string, or of a localized title (`title: { ru: "…", en: "…" }`) the value for the
+     * `language` of the document, otherwise the first value.
+     */
+    public var title: String?
+        get() {
+            val title = meta["title"] ?: return null
+            return title.string
+                ?: meta["language"].string?.let { title[it].string }
+                ?: title.items.values.firstNotNullOfOrNull { it.string }
+        }
+        set(value) {
+            meta["title"] = value?.asValue()
+        }
 
     public var documentMeta: Meta? by node()
 

@@ -10,12 +10,41 @@ license: CC-BY-4.0
 language: ru
 contributors:
   - name: Serhii Terentiev
+# the page shows the title in `language`; the journal profile requires both languages
+title:
+  ru: "SNARK: ленивые деревья контента и слоистые метаданные для воспроизводимых научных публикаций"
+  en: "SNARK: lazy content trees and layered metadata for reproducible scientific publications"
+abstract:
+  ru: >-
+    Предлагается формальная модель ленивых деревьев контента со слоистыми метаданными и её реализация во
+    фреймворке SNARK. Дерево контента сопоставляет именам листьев метаданные и ещё не вычисленные цели, а
+    метаданные ветвей объединяются операцией ламинирования, которая образует левую регулярную связку. Действия
+    над деревьями порождают граф выводимости. Если ядра детерминированы, а ключи кэша вычисляются по содержимому,
+    вычисление детерминировано и инкрементально корректно, а влияние правки определяется прямым замыканием
+    множества изменений. Отсюда следует классификация ревизий по видам вершин: оформительские,
+    интерпретационные, вычислительные и эмпирические. Рендеринг с поздним связыванием делает документ
+    независимым от топологии развёртывания: один и тот же текст собирается в сайт, статический каталог и экспорт.
+  en: >-
+    We propose a formal model of lazy content trees with layered metadata and its implementation in the SNARK
+    framework. A content tree maps leaf names to metadata and goals that are not yet computed, and the metadata of
+    branches are combined by lamination, an operation that forms a left regular band. Actions on trees give rise
+    to a derivation graph. With deterministic kernels and cache keys computed from content, evaluation is
+    deterministic and incrementally correct, and the impact of an edit is the upward closure of the change set.
+    This yields a classification of revisions by vertex kinds: presentational, interpretive, computational and
+    empirical. Late-binding rendering makes a document independent of the deployment topology: the same text is
+    built into a site, a static directory and an export.
+keywords:
+  ru: [воспроизводимые публикации, дерево контента, слоистые метаданные, ламинирование, граф выводимости, инкрементальные вычисления, SNARK]
+  en: [reproducible publications, content tree, layered metadata, lamination, derivation graph, incremental computation, SNARK]
+declarations:
+  conflicts:
+    ru: "Автор заявляет об отсутствии конфликта интересов."
+    en: "The author declares no conflict of interest."
 # sources cited with ${cite("key")}; the list is formatted by the citation style of the journal profile
 bibliography: references.bib
 
 # document fields (snark-documents): how the page is built
 route: article
-title: "SNARK: ленивые деревья контента и слоистые метаданные для воспроизводимых научных публикаций"
 # shown on the page; `contributors` above is the publication metadata
 authors:
   - name: Serhii Terentiev

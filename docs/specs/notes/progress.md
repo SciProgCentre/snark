@@ -1465,8 +1465,8 @@ one online build on each machine until the JS target question is decided.
   - `snark-math/src/jvmTest/resources/mermaid-sample.svg` is still hand-written: the normalization test checks
     cases (an id with a dot, `#` in text) that the real files don't have, so it was not replaced. The real output
     of mmdc 12.2.0 is now in `figures/generated/`.
-  - The version hash is computed over the bytes of the working copy; Git line-ending conversion on checkout
-    (`core.autocrlf`) can change it for text files including SVG. A `.gitattributes` for packages may be needed.
+  - (Corrected later: the article already has `.gitattributes` with `eol=lf` from R0-02 T4, so line endings of
+    the SVG files do not change the version hash.)
 - Questions: none
 
 ## R0-05 T8 — 2026-11-16
@@ -1487,4 +1487,23 @@ one online build on each machine until the JS target question is decided.
     article (`assets/script.js`, the closure script) stay and are optional.
   - During the task `snark-cite/.../SnarkCite.kt` had a truncated import (`TemplateFunctionProvid`) in the
     working copy, not made by the agent; restored from Git with the owner's consent.
+- Questions: none
+
+## Preparation for R0-07: the article fills the required manifest paths — 2026-11-16
+
+- Status: done (owner request; the precondition of R0-07 noted in R0-03 T6)
+- Changed: `examples/document/data/article/document.yaml` (`title` in ru/en, `abstract`, `keywords`,
+  `declarations.conflicts`); `snark-documents/src/jvmMain/kotlin/DocumentDescriptor.kt` (`title` reads a
+  localized title); `snark-package/src/jvmTest/kotlin/ReadPackageTest.kt`,
+  `snark-agents/src/jvmTest/kotlin/ResearchObjectTest.kt`; README template and README of `snark-documents`;
+  `CHANGELOG.md`
+- Tests: `ReadPackageTest.exampleArticleIsAPackage` — the page title is the Russian title (the package language)
+  and every path of `required` in the profile is present (a list such as `contributors` is kept as indexed items);
+  the version hash is updated. `ResearchObjectTest` — the graph has one `declaration` node. The golden page is
+  unchanged. `./gradlew check --offline`: passed.
+- Deviations: the abstract, the English title, the keywords and the conflict declaration were drafted by the agent
+  from the article text and are to be reviewed by the owner.
+- Findings outside the scope:
+  - `meta[path]` is null for a list of nodes (`contributors` is stored as `contributors[0]`, …): the R0-07 check
+    of `required` paths must look at indexed items too.
 - Questions: none

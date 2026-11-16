@@ -66,6 +66,10 @@
 - `snark-documents`: a document page resolves `src` links to files of the document written by passes
   (`figures/generated/a.svg`) to the route of the document. Files in hidden directories (`.snark/`) are not
   document files and are not served.
+- `snark-documents`: `DocumentDescriptor.title` also reads a localized title (`title: { ru: "…", en: "…" }`) and
+  gives the value for the `language` of the document.
+- `examples/document`: the article manifest has the title in Russian and English, an abstract, keywords and a
+  conflict of interest declaration, as its journal profile requires.
 - `examples/document`: formulas and diagrams are drawn at build time by `SnarkMath`; KaTeX and Mermaid are no longer
   loaded from a CDN. The article diagrams are committed in `figures/generated/`; the profile theme writes diagram
   labels as SVG text (`htmlLabels: false`). The golden test needs Pandoc and is tagged `external`.

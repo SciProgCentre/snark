@@ -5,6 +5,7 @@ import space.kscience.dataforge.context.Context
 import space.kscience.dataforge.context.request
 import space.kscience.dataforge.data.get
 import space.kscience.dataforge.meta.get
+import space.kscience.dataforge.meta.getIndexed
 import space.kscience.dataforge.meta.string
 import space.kscience.snark.html.PageFragment
 import space.kscience.snark.html.SnarkHtml
@@ -16,7 +17,6 @@ import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertNull
 
 class ReadPackageTest {
 
@@ -54,13 +54,18 @@ class ReadPackageTest {
         assertEquals("snark-2026-0001", pkg.descriptor.id)
         assertEquals(listOf("CC-BY-4.0", "ru"), listOf(pkg.descriptor.license, pkg.descriptor.language))
         assertEquals(listOf("Serhii Terentiev"), pkg.descriptor.contributors.map { it.name.resolve() })
-        assertNull(pkg.descriptor.declarations)
         assertEquals("article", pkg.document.route)
+        // the page title is the title in the language of the package
+        assertEquals("SNARK: ленивые", pkg.document.title?.substringBefore(" деревья"))
         assertEquals(9, pkg.document.fragments.size)
         // the hash changes with any byte of the article: update it together with the article
-        assertEquals("sha256:23dd57ffeb1d4778f139d475060dcac3fc500b30d9b3781fc6b2152e3bf7df35", pkg.versionHash)
+        assertEquals("sha256:c8b4762cc6545367f791c82078d4c4800b069132b79ce64a4eba010ac6796dac", pkg.versionHash)
         // the article names its journal; the profile is found above the package, in examples/profiles
-        assertEquals("snark-journal-se", pkg.findProfile(userProfiles = null).profile.id)
+        val profile = pkg.findProfile(userProfiles = null).profile
+        assertEquals("snark-journal-se", profile.id)
+        // the article fills every manifest path that its journal requires; a list of nodes is kept as indexed items
+        val meta = pkg.descriptor.meta
+        assertEquals(emptyList(), profile.requiredPaths.filter { meta[it] == null && meta.getIndexed(it).isEmpty() })
     }
 
     @Test

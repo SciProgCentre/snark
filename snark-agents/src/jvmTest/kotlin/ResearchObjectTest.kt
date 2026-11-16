@@ -33,10 +33,11 @@ class ResearchObjectTest {
         val graph = ResearchObject.build(pkg, profile, document)
         val labels = document.labels
 
-        // every label is a node of the type of its counter; the reference list gives the `reference` nodes
+        // every label is a node of the type of its counter; the reference list gives the `reference` nodes; the
+        // article declares conflicts of interest
         assertEquals(
             labels.labels.values.groupingBy { ResearchObject.typeOf(it.counter) }.eachCount() +
-                    (ResearchObject.FRAGMENT to pkg.document.fragments.size),
+                    (ResearchObject.FRAGMENT to pkg.document.fragments.size) + (ResearchObject.DECLARATION to 1),
             graph.nodes.groupingBy { it.type }.eachCount()
         )
         assertEquals(labels.byCounter("figure").map { it.key }, graph.byType("figure").map { it.key })

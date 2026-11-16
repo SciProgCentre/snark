@@ -26,7 +26,7 @@ The API is in the `space.kscience.snark.html.document` package.
 
 ```yaml
 route: lorem.ipsum          # page route, the directory name by default
-title: Lorem Ipsum
+title: Lorem Ipsum          # or { ru: "…", en: "…" }: the page shows the value for `language`
 authors:
   - name: Alexander Nozik
     affiliation: SPC
