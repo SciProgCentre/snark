@@ -1601,3 +1601,36 @@ one online build on each machine until the JS target question is decided.
 - Findings outside the task scope:
   - `template.error` (FtlDocumentProcessor) has no hint; the check adds one, the source could too.
 - Questions: none
+
+## R0-07 T4 — 2026-11-16
+
+- Status: done
+- Changed: `snark-check/src/jvmMain/kotlin/space/kscience/snark/check/ArtifactChecks.kt` (new: four checks,
+  `artifactChecks`), `CheckReport.kt` (`reproducibilityLevel`, `runChecks` records which checks ran),
+  `ManifestChecks.kt` (helpers shared in the module), `snark-check/src/jvmTest/kotlin/ArtifactChecksTest.kt`
+  (new); README templates and READMEs of `snark-check` and `snark-package` (`declarations.ai.tools`);
+  `CHANGELOG.md`
+- Tests: `aPackageWithImmutableLicensedArtifactsReachesU1` — DOI, SWHID and commit URL artifacts with licenses,
+  the conflict declaration required through the profile `required` and a complete AI declaration: no results,
+  level `U1`. `brokenArtifactsAndDeclarationsAreReported` — a branch URL and a missing reference, a missing
+  license, an AI declaration without statement and tools, a missing `funding` required by the check settings:
+  exactly six results, level `none`. `theLevelIsNeverOverstated` — warnings in `manifest` keep the level, errors
+  lower it; a license problem lowered to `INFO` still counts; a switched-off `artifacts.license` gives `none`, a
+  switched-off `artifacts.immutable` at most `U0`. `immutableReferences` — accepted and rejected references.
+  `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - `declarations.present`: the declarations a journal requires are `required` of the check settings; without it
+    the `declarations.*` paths of `required` in the profile are used ("declarations from the profile"). The example
+    profile requires only `conflicts` (owner decision on `declarations.ai`). A missing required declaration is
+    then reported by both `manifest.required` and `declarations.present`, as in the spec's sample profile.
+  - `declarations.ai` needs `statement` and a non-empty list `declarations.ai.tools` (new manifest field,
+    documented): naming a tool in free text can't be checked.
+  - `artifacts.immutable`: a DOI (bare, `doi:` or `doi.org` URL), a SWHID (`swh:1:…`) or an `https` URL with a
+    full 40- or 64-digit commit hash as a path segment or query value; a missing reference is a violation.
+    `artifacts.license` checks presence only (the form of the package license is `manifest.format`).
+  - Level: `U0` needs `manifest.required`, `declarations.present` and `artifacts.license` to have run, no `ERROR`
+    in `manifest` and `declarations`, and no result of `artifacts.license` of any severity; `U1` also needs
+    `artifacts.immutable` to have run with no result. "The check artifacts.license" in the spec is read as "it
+    reports nothing". Results of artifact checks are located in the manifest (fragment `document`).
+- Findings outside the task scope: none
+- Questions: none

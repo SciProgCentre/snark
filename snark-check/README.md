@@ -83,6 +83,21 @@ JSON format is described by [report.schema.json](docs/report.schema.json).
 | `structure.unreferenced` | warning | A figure, table or listing that the text never refers to |
 | `structure.images` | error / warning | An image is a file of the package (error), has `alt` (warning), is at least `minWidth`×`minHeight` pixels (warning, if the profile sets them) |
 | `structure.links.internal` | error | A relative link leads to a file of the package |
+| `artifacts.immutable` | error | `artifacts[].ref` is a DOI, a SWHID or a URL with a full commit hash, not a branch or tag |
+| `artifacts.license` | warning | Every artifact has a `license` |
+| `declarations.present` | error | The declarations in `required` of the check (by default the `declarations.*` paths of the profile `required`) are present |
+| `declarations.ai` | error | With `declarations.ai.used: true`, the declaration has a `statement` and names its `tools` |
 
-`manifestChecks` and `structureChecks` list the checks of their groups. The SPDX License List 3.29.0 is bundled. Quote URLs in
+`manifestChecks`, `structureChecks` and `artifactChecks` list the checks of their groups. The SPDX License List 3.29.0 is bundled. Quote URLs in
 YAML values, `orcid: "https://orcid.org/0000-0002-1825-0097"`: the YAML reader rejects them unquoted.
+
+## Reproducibility level
+
+The report gives the level the package reaches:
+
+* `U0` — no `ERROR` in the `manifest` and `declarations` groups, and every artifact has a license;
+* `U1` — in addition, every artifact is referenced immutably;
+* `none` — otherwise.
+
+A level is claimed only when the checks behind it ran: a profile that switches `artifacts.license` off gets
+`none`, and one that switches `artifacts.immutable` off gets at most `U0`.

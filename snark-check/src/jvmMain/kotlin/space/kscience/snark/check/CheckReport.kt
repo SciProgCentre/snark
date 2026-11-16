@@ -66,10 +66,13 @@ public suspend fun runChecks(
     checks: Collection<PackageCheck>,
     tool: String = CheckReport.TOOL,
 ): CheckReport {
+    // checks that ran: not switched off and not skipped offline
+    val ran = mutableSetOf<String>()
     val results = checks.sortedBy { it.id }.flatMap { check ->
         val config = context.profile.checkConfig(check.id)
         val configured = config["severity"].string?.lowercase()
         if (configured == "off") return@flatMap emptyList()
+        if (!(check.network && context.offline)) ran += check.id
         val severity = configured?.let { SEVERITIES[it] }
 
         val diagnostics = if (check.network && context.offline) {
@@ -106,9 +109,26 @@ public suspend fun runChecks(
         tool = tool,
         results = results,
         summary = Severity.entries.associateWith { severity -> results.count { it.diagnostic.severity == severity } },
-        // reproducibility levels are computed from the artifacts and declarations groups (T4)
-        level = "none",
+        level = reproducibilityLevel(results, ran),
     )
+}
+
+/**
+ * The reproducibility level the results show. `U0`: `manifest.required`, `declarations.present` and
+ * `artifacts.license` ran, the `manifest` and `declarations` groups have no `ERROR` and `artifacts.license` reports
+ * nothing. `U1`: in addition `artifacts.immutable` ran and reports nothing. A level is never claimed for a check
+ * that did not run, so switching a check off can't raise it.
+ */
+internal fun reproducibilityLevel(results: List<CheckResult>, ran: Set<String>): String {
+    fun reports(check: String) = results.any { it.check == check && it.diagnostic.severity != Severity.NOT_RUN }
+    val u0 = ran.containsAll(listOf("manifest.required", "declarations.present", "artifacts.license")) &&
+            results.none { it.group in setOf("manifest", "declarations") && it.diagnostic.severity == Severity.ERROR } &&
+            !reports("artifacts.license")
+    return when {
+        !u0 -> "none"
+        "artifacts.immutable" in ran && !reports("artifacts.immutable") -> "U1"
+        else -> "U0"
+    }
 }
 
 private val SEVERITIES = mapOf("error" to Severity.ERROR, "warning" to Severity.WARNING, "info" to Severity.INFO)

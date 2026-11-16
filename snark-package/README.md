@@ -70,7 +70,7 @@ Package fields are top-level keys of `document.yaml`, next to the document keys 
 | `plainSummary` | localized text           | Summary for non-specialists                                    |
 | `contributors` | list                     | Authors and other contributors, see below                      |
 | `artifacts`    | list                     | Code and data, see below                                       |
-| `declarations` | node                     | `ai` (`used`, `statement`), `conflicts`, `funding`, `dataAvailability`, `codeAvailability` |
+| `declarations` | node                     | `ai` (`used`, `statement`, `tools`), `conflicts`, `funding`, `dataAvailability`, `codeAvailability` |
 | `bibliography` | string                   | Bibliography file, relative to the package directory           |
 | `rinc`         | node                     | Russian Science Citation Index fields: `udc`, `edn`            |
 | `previous`     | node                     | Previous version: `hash`, `reason`                             |

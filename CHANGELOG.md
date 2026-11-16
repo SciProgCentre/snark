@@ -75,6 +75,9 @@
 - `snark-check`: structure checks without the network: `structure.labels` and `structure.math` (diagnostics of
   rendering), `structure.unreferenced`, `structure.images` (file, `alt`, optional minimum size) and
   `structure.links.internal`.
+- `snark-check`: `artifacts.immutable`, `artifacts.license`, `declarations.present` and `declarations.ai` (an AI
+  declaration with `used: true` needs a `statement` and `tools`); the report gives the reproducibility level `U0`,
+  `U1` or `none`, never claimed for a check that did not run.
 - `snark-documents`: `DocumentDescriptor.title` also reads a localized title (`title: { ru: "…", en: "…" }`) and
   gives the value for the `language` of the document.
 - `examples/document`: the article manifest has the title in Russian and English, an abstract, keywords and a

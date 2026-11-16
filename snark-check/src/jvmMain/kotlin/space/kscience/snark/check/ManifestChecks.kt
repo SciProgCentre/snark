@@ -17,13 +17,13 @@ import java.util.Locale
 // LLM generated code: the manifest checks of R0-07 T2
 
 /** Problems of the manifest are located in the manifest, the data item `document`. */
-private val manifestLocation = Location("document")
+internal val manifestLocation = Location("document")
 
-private fun manifestProblem(code: String, severity: Severity, message: String, hint: String) =
+internal fun manifestProblem(code: String, severity: Severity, message: String, hint: String) =
     Diagnostic(code, severity, message, manifestLocation, hint)
 
 /** A value that is not null, blank or an empty list, or a node that has one. */
-private fun Meta.hasContent(): Boolean = value.hasContent() || items.values.any { it.hasContent() }
+internal fun Meta.hasContent(): Boolean = value.hasContent() || items.values.any { it.hasContent() }
 
 private fun Value?.hasContent(): Boolean = when (this?.type) {
     null, ValueType.NULL -> false
