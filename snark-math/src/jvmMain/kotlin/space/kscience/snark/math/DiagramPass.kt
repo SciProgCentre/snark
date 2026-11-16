@@ -193,11 +193,14 @@ public class DiagramPass(
         block.replaceWith(figure)
     }
 
-    /** `accTitle` of the source, the caption of the enclosing figure or the name of the language. */
+    /**
+     * `accTitle` of the source, the caption of the enclosing figure or the name of the language. Formulas of the
+     * caption give their MathML text, not the TeX of their annotations.
+     */
     private fun alt(diagram: Diagram): String =
         ACC_TITLE.find(diagram.source)?.groupValues?.get(1)?.trim()
-            ?: diagram.block.parents().firstOrNull { it.normalName() == "figure" }
-                ?.selectFirst("figcaption")?.text()?.takeIf { it.isNotBlank() }
+            ?: diagram.block.parents().firstOrNull { it.normalName() == "figure" }?.selectFirst("figcaption")
+                ?.clone()?.apply { select("annotation").remove() }?.text()?.takeIf { it.isNotBlank() }
             ?: "${diagram.language} diagram"
 
     public companion object {

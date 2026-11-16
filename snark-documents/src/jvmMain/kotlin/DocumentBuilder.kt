@@ -2,6 +2,7 @@ package space.kscience.snark.html.document
 
 import kotlinx.coroutines.runBlocking
 import kotlinx.html.*
+import org.jsoup.Jsoup
 import space.kscience.dataforge.context.error
 import space.kscience.dataforge.context.info
 import space.kscience.dataforge.context.warn
@@ -136,7 +137,7 @@ public fun document(
 ): Unit {
     // files keep their path inside the document directory: figures/plot.png is served at <route>/figures/plot.png
     siteData.branch(dataName)?.filterByType<Binary>()?.forEach {
-        site.static(route + it.name, it)
+        if (!it.name.isHidden()) site.static(route + it.name, it)
     }
     page(route, descriptor.documentMeta ?: Meta.EMPTY) {
         val pageContext = contextOf<PageContextWithData>()
@@ -163,7 +164,7 @@ public fun document(
                 }
             }
 
-            unsafe { +resolved.bodyHtml }
+            unsafe { +resolved.bodyHtml.withResolvedFileLinks(resolved.assets.keys) { pageContext.resolveRef("$documentPath/$it") } }
             resolved.diagnostics.forEach { diagnostic ->
                 val text = "Document $route, fragment ${diagnostic.location?.fragment}: ${diagnostic.message}"
                 if (diagnostic.severity == Severity.ERROR) {
@@ -212,3 +213,25 @@ public fun allDocuments(
         )
     }
 }
+
+/**
+ * Passes write links to files of the document relative to the document directory (`figures/generated/a.svg`). A
+ * page shows the body at its own route, so the `src` of an element that names one of the [files] is resolved by
+ * [resolve]; other links are kept.
+ */
+internal fun String.withResolvedFileLinks(files: Set<String>, resolve: (String) -> String): String {
+    if (files.none { contains("src=\"$it\"") }) return this
+    val body = Jsoup.parseBodyFragment(this)
+    body.outputSettings().prettyPrint(false)
+    body.select("[src]").forEach { element ->
+        val src = element.attr("src")
+        if (src in files) element.attr("src", resolve(src))
+    }
+    return body.body().html()
+}
+
+/**
+ * A file in a hidden directory or a hidden file, such as the caches in `.snark/`: not a file of the document, not
+ * served by a site.
+ */
+internal fun Name.isHidden(): Boolean = tokens.any { it.body.startsWith(".") }

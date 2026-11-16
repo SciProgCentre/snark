@@ -1,5 +1,7 @@
 {
   "theme": "base",
+  "htmlLabels": false,
+  "flowchart": { "htmlLabels": false },
   "themeVariables": {
     "fontFamily": "Instrument Sans, Onest, Helvetica, Arial, sans-serif",
     "fontSize": "15px",

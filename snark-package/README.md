@@ -214,11 +214,12 @@ before the stylesheets of the package. The site tells where its profiles are:
 
 ```kotlin
 HtmlSite {
-    allPackageDocuments { id -> JournalProfile.find(id, dataDirectory).profile }
+    allPackageDocuments(dataDirectory = dataDirectory) { id -> JournalProfile.find(id, dataDirectory).profile }
 }
 ```
 
-`packageDocument(dataName, manifest, profile)` does the same for one package.
+With `dataDirectory` each package gets its directory as `packageRoot`, where passes keep generated files such as
+diagrams. `packageDocument(dataName, manifest, profile, root = packageDirectory)` does the same for one package.
 
 A value is taken from the first layer that has it: data item (front matter), branch (`@meta.yaml`), package
 manifest, profile, SNARK defaults. `JournalProfile.read` fails with `ProfileReadException` naming the file and the

@@ -20,6 +20,8 @@ kscience {
         implementation(projects.snarkDocuments)
         implementation(projects.snarkPackage)
         implementation(projects.snarkCite)
+        // formulas and diagrams drawn at build time
+        implementation(projects.snarkMath)
         implementation(projects.snarkKtor)
         implementation("io.ktor:ktor-server-cio")
         implementation(spclibs.logback.classic)
@@ -27,6 +29,8 @@ kscience {
 
     jvmTest {
         implementation("io.ktor:ktor-server-test-host")
+        // the golden test is skipped without Pandoc
+        implementation(projects.snarkPandoc)
     }
 }
 

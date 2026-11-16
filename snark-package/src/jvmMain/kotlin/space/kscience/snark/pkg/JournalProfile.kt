@@ -224,15 +224,17 @@ public fun ResearchPackage.renderOptions(
     profile: JournalProfile,
     strict: Boolean = false,
     passes: List<DocumentPass> = emptyList(),
-): RenderOptions = RenderOptions(
-    strict, passes,
-    Laminate(profile.renderMeta(descriptor.meta), Meta { PACKAGE_ROOT_KEY put root.toAbsolutePath().normalize().toString() }),
-)
+): RenderOptions = RenderOptions(strict, passes, profile.renderMeta(descriptor.meta, root))
 
 /**
  * Metadata for rendering a package with the [manifest]: the manifest over the profile, with the directory of the
- * profile in `profileRoot`, so that passes can find files of the profile such as the citation style.
+ * profile in `profileRoot`, so that passes can find files of the profile such as the citation style, and the
+ * [packageRoot] directory in `packageRoot`, where passes keep generated files.
  */
-public fun JournalProfile.renderMeta(manifest: Meta): Laminate = Laminate(
-    manifest, meta, root?.let { Meta { JournalProfile.ROOT_KEY put it.toAbsolutePath().normalize().toString() } }
+public fun JournalProfile.renderMeta(manifest: Meta, packageRoot: Path? = null): Laminate = Laminate(
+    manifest, meta,
+    Meta {
+        root?.let { JournalProfile.ROOT_KEY put it.toAbsolutePath().normalize().toString() }
+        packageRoot?.let { PACKAGE_ROOT_KEY put it.toAbsolutePath().normalize().toString() }
+    },
 )

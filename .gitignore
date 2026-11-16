@@ -8,3 +8,6 @@ logs/
 
 # Pandoc downloaded by snark-pandoc on first use
 snark-pandoc/pandoc/
+
+# caches of generated output kept inside packages (formulas); figures/generated/ is committed
+.snark/

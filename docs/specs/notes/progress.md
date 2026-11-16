@@ -1424,3 +1424,47 @@ one online build on each machine until the JS target question is decided.
     without it, formulas are not cached and diagrams are only read from the document files. T7 has to give the
     example site the package directory, together with the image links found in T5.
 - Questions: none
+
+## R0-05 T7 — 2026-11-16
+
+- Status: done
+- Changed: `examples/document/src/jvmMain/kotlin/main.kt` (KaTeX and Mermaid from the CDN and the client script
+  removed; `examplePlugins()` adds `SnarkCite` and `SnarkMath`; `dataDirectory`), `build.gradle.kts` (`snark-math`,
+  test `snark-pandoc`), `ArticleGoldenTest.kt`, golden `article.html`, `data/article/figures/generated/*.svg`
+  (2 files, new), README template and README; `examples/profiles/snark-journal-se/theme/mermaid.json`
+  (`htmlLabels: false`); `snark-documents` `DocumentBuilder.kt`, `ResolvedDocument.kt`; `snark-package`
+  `PackageSite.kt`, `JournalProfile.kt`, `ReadPackageTest.kt`, README template and README; `snark-math`
+  `DiagramPass.kt` (`alt`); `.gitignore` (`.snark/`); `CHANGELOG.md`
+- Tests: `articleMatchesGoldenInAllTopologies` (now tag `external`, skipped without Pandoc) renders the article
+  with `SnarkMath`: 69 `math` elements, no `math-error`, no external `script`/`link`; both diagrams are
+  `figure.snark-diagram` with `<img src="http://localhost/article/figures/generated/<key>.svg">`; the SVG files
+  are served next to the article and nothing of `.snark/` is published; numbers and references are unchanged; the
+  export has the same references and no new diagnostics. The SVGs were drawn once with
+  `-Dsnark.updateGolden=true` (diagrams are drawn only then; otherwise `render = false`) by mmdc 12.2.0 with Edge
+  (`PUPPETEER_EXECUTABLE_PATH`); a rerun gives the same golden file. `ReadPackageTest`: the version hash of the
+  article is updated (the SVG files belong to the package). `./gradlew check --offline`: passed (Pandoc present,
+  the golden test ran).
+- Deviations from the spec:
+  - Owner decision 2026-11-16: static SVG only. The two interactive figures (1 and 3) lose their click handlers
+    and the closure highlighting for now; the tab with the original PNG stays. Interactive figures return with 7.3.
+    Mermaid is not vendored.
+  - Owner decision 2026-11-16: diagram labels are SVG text (`htmlLabels: false`), so the files suit PDF and JATS.
+  - The article has 69 formulas and 2 diagrams, not 417 and 5: only Section 4 is in the example (owner decision
+    2026-11-14).
+  - To make the site work: `allPackageDocuments(dataDirectory)` / `packageDocument(root)` pass the package
+    directory as `packageRoot` (`JournalProfile.renderMeta(manifest, packageRoot)`); a document page resolves
+    `src` links that name document files (the diagram images) to its route; files in hidden directories
+    (`.snark/`) are not document files and are not served.
+  - `alt` of a diagram in a figure is the caption text without the TeX annotations of its formulas.
+  - The golden test needs Pandoc and is now `external`; without Pandoc the example has no offline test.
+- Findings outside the task scope:
+  - The figure hints ("Щёлкните по вершине…"), the tab name "Интерактивная схема", the inline closure script and
+    `#closure-report` of figure 3 stay in the article and are now inert. To clean up with 7.3 or by the author.
+  - A diagram file drawn during a build is served only from the next build: a site publishes the files read
+    before rendering.
+  - `snark-math/src/jvmTest/resources/mermaid-sample.svg` is still hand-written: the normalization test checks
+    cases (an id with a dot, `#` in text) that the real files don't have, so it was not replaced. The real output
+    of mmdc 12.2.0 is now in `figures/generated/`.
+  - The version hash is computed over the bytes of the working copy; Git line-ending conversion on checkout
+    (`core.autocrlf`) can change it for text files including SVG. A `.gitattributes` for packages may be needed.
+- Questions: none

@@ -49,7 +49,10 @@ original image.
    * [data/simple](data/simple) is served at `/simple` (the directory name);
    * [data/article](data/article) is served at `/article`.
 3. Fragments listed in the descriptor are rendered in order, and section and figure numbers are generated.
-4. KaTeX scripts added to the page header render formulas (`$...$` and `$$` blocks) in the browser.
-5. The Mermaid script turns ```` ```mermaid ```` code blocks into diagrams. `click` directives in a diagram add links and tooltips.
+4. The `SnarkMath` plugin renders formulas (`$...$` and `$$` blocks) to MathML with Pandoc, so the page needs no
+   script and no network. Pandoc is taken from the `PATH` or from `snark-pandoc/pandoc`.
+5. Mermaid diagrams (```` ```mermaid ```` blocks and `<pre class="mermaid">`) are shown as SVG files committed in
+   `figures/generated/` of the package. After a change of a diagram, run the build once on a machine with
+   mermaid-cli (`mmdc`) and commit the new file; the formula cache in `.snark/` is not committed.
 
 See [snark-documents](../../snark-documents) for the descriptor format.

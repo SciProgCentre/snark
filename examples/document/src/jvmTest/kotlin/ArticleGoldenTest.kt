@@ -13,6 +13,8 @@ import space.kscience.snark.html.static.staticSite
 import java.nio.file.Path
 import kotlin.io.path.Path
 import kotlin.io.path.exists
+import kotlin.io.path.listDirectoryEntries
+import java.nio.file.Files
 import kotlin.io.path.readText
 import kotlin.io.path.writeText
 import kotlinx.coroutines.runBlocking
@@ -24,7 +26,9 @@ import space.kscience.snark.html.document.DocumentDescriptor
 import space.kscience.snark.html.document.ExportPageContext
 import space.kscience.snark.html.document.RenderOptions
 import space.kscience.snark.html.document.ResolvedDocument
-import space.kscience.snark.cite.SnarkCite
+import org.junit.jupiter.api.Assumptions.assumeTrue
+import org.junit.jupiter.api.Tag
+import space.kscience.snark.pandoc.Pandoc
 import space.kscience.snark.pkg.renderMeta
 import space.kscience.dataforge.meta.get
 import space.kscience.dataforge.meta.string
@@ -58,10 +62,10 @@ class ArticleGoldenTest {
     private fun staticArticle(directory: Path): String {
         val snark = Context {
             plugin(SnarkHtml)
-            plugin(SnarkCite)
+            examplePlugins(renderDiagrams = updateGolden)
         }.request(SnarkHtml)
-        snark.staticSite(snark.parseDirectory(Path("data")), directory, siteUri = "http://localhost") {
-            allPackageDocuments { id -> exampleProfile(id) }
+        snark.staticSite(snark.parseDirectory(dataDirectory), directory, siteUri = "http://localhost") {
+            allPackageDocuments(dataDirectory = dataDirectory) { id -> exampleProfile(id) }
         }
         return body(directory.resolve("article.html").readText())
     }
@@ -70,23 +74,28 @@ class ArticleGoldenTest {
     private fun exportedArticle(): ResolvedDocument {
         val context = Context {
             plugin(SnarkHtml)
-            plugin(SnarkCite)
+            examplePlugins(renderDiagrams = false)
         }
-        val data = context.request(SnarkHtml).parseDirectory(Path("data"))
+        val data = context.request(SnarkHtml).parseDirectory(dataDirectory)
         val name = "article".asName()
         return runBlocking {
             val manifest = data["article.document"]!!.await() as Meta
-            val options = RenderOptions(meta = exampleProfile(manifest["profile"].string).renderMeta(manifest))
+            val options = RenderOptions(meta = exampleProfile(manifest["profile"].string).renderMeta(manifest, dataDirectory.resolve("article")))
             ExportPageContext(context, name).renderDocument(data, name, DocumentDescriptor.read(manifest), options)
         }
     }
 
+    private val updateGolden = System.getProperty("snark.updateGolden") == "true"
+
+    /** Formulas need Pandoc: on the `PATH` or installed by the tests of `snark-pandoc`. */
     @Test
+    @Tag("external")
     fun articleMatchesGoldenInAllTopologies(@TempDir directory: Path) = testApplication {
+        assumeTrue(Pandoc.isAvailable(Path("../../snark-pandoc/pandoc").toAbsolutePath().normalize()), "Pandoc is not installed")
         val static = staticArticle(directory)
 
         // one line per block keeps the golden file diffs readable; whitespace is collapsed again on comparison
-        if (System.getProperty("snark.updateGolden") == "true") golden.writeText(static.replace("> <", ">\n<") + "\n")
+        if (updateGolden) golden.writeText(static.replace("> <", ">\n<") + "\n")
         assertTrue(golden.exists(), "No golden file $golden, run with -Dsnark.updateGolden=true")
         assertEquals(body(golden.readText()), static, "Static article differs from $golden")
 
@@ -98,6 +107,9 @@ class ArticleGoldenTest {
         assertTrue("/article/theme/article.css\"" in directory.resolve("article.html").readText())
         assertEquals(stylesheet, directory.resolve("article/theme/article.css").readText())
         assertEquals(stylesheet, client.get("/article/theme/article.css").bodyAsText())
+        // diagrams are committed SVG files served next to the article; the formula cache in .snark/ is not served
+        assertTrue(directory.resolve("article/figures/generated").listDirectoryEntries("*.svg").isNotEmpty())
+        assertTrue(Files.walk(directory).use { files -> files.noneMatch { ".snark" in it.toString() } })
 
         // the same references in the static site, on the server and in the export; every target exists, except the
         // sections of the chapters that are not part of the example (only Section 4 of the paper is included)

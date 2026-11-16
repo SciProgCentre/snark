@@ -61,6 +61,14 @@
 - `snark-math`: the `SnarkMath` plugin adds `MathPass` (Pandoc) and `DiagramPass` (mmdc, theme `theme.mermaid` of
   the profile) to every document of the context. Both passes can take the cache and the renderers per document.
 - `snark-package`: `ResearchPackage.renderOptions` puts the package directory into `packageRoot`.
+- `snark-package`: `allPackageDocuments(dataDirectory = …)` and `packageDocument(root = …)` give each package its
+  directory; `JournalProfile.renderMeta` takes it as `packageRoot`.
+- `snark-documents`: a document page resolves `src` links to files of the document written by passes
+  (`figures/generated/a.svg`) to the route of the document. Files in hidden directories (`.snark/`) are not
+  document files and are not served.
+- `examples/document`: formulas and diagrams are drawn at build time by `SnarkMath`; KaTeX and Mermaid are no longer
+  loaded from a CDN. The article diagrams are committed in `figures/generated/`; the profile theme writes diagram
+  labels as SVG text (`htmlLabels: false`). The golden test needs Pandoc and is tagged `external`.
 - `snark-cite`: the `SnarkCite` plugin adds `CitePass` to every document of the context; the pass is configured by
   the document metadata (`bibliography` of the manifest, `citation.style` and `citation.locale` of the journal
   profile). `snark-package` puts the profile directory into the render metadata (`profileRoot`,

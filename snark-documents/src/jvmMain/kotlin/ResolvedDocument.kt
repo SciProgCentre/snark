@@ -200,7 +200,7 @@ public suspend fun renderDocument(
     }.removePrefix("<div>").removeSuffix("</div>")
 
     val assets = buildMap {
-        page.data.branch(dataName)?.filterByType<Binary>()?.forEach { put(it.name.toWebPath(), it) }
+        page.data.branch(dataName)?.filterByType<Binary>()?.forEach { if (!it.name.isHidden()) put(it.name.toWebPath(), it) }
     }.toSortedMap()
 
     val rendered = ResolvedDocument(
