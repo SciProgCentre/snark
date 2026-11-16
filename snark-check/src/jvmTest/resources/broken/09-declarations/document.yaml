@@ -1,0 +1,10 @@
+id: broken-09
+title: A broken package
+language: en
+license: MIT
+contributors:
+  - name: Ivanov I. I.
+declarations:
+  ai: { used: true }
+fragments:
+  - { type: data, name: body }

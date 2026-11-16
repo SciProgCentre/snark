@@ -1,0 +1,7 @@
+id: broken-01
+language: en
+license: MIT
+contributors:
+  - name: Ivanov I. I.
+fragments:
+  - { type: data, name: body }

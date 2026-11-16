@@ -1,0 +1,2 @@
+manifest.abstract.length manifest.abstract.length
+manifest.authors.alias manifest.authors.alias

@@ -1731,3 +1731,34 @@ one online build on each machine until the JS target question is decided.
   - The styles have a dark variant (`prefers-color-scheme`) and the tables scroll sideways on narrow screens.
 - Findings outside the task scope: none
 - Questions: none
+
+## R0-07 T8 — 2026-11-16
+
+- Status: done (R0-07 T1–T8 complete; T9 not started, see below)
+- Changed: `snark-check/src/jvmMain/kotlin/space/kscience/snark/check/SnarkCheck.kt` (new: `SnarkCheck`,
+  `builtInChecks`, `Context.packageChecks()`), `snark-check/build.gradle.kts` (test dependency `snark-cite`),
+  `snark-check/src/jvmTest/kotlin/AcceptanceTest.kt` (new), `src/jvmTest/resources/broken/` (new: ten packages,
+  a profile with the CSL style and locale of the example profile, README); README template and README of
+  `snark-check`; `CHANGELOG.md`
+- Tests: `theCatalogHasEveryCheckOnce` — the plugin gives the 23 checks of the catalog. 
+  `brokenPackagesGiveExactlyTheExpectedCodes` — ten packages, each rendered in strict mode with `SnarkCite` and
+  checked offline, give exactly the `<check> <code>` pairs of their `expected.txt` (missing required fields,
+  formats, alias and abstract length, a dangling reference, an unreferenced figure, a missing image and an image
+  without `alt`, a broken internal link, a mutable unlicensed artifact, AI and conflict declarations, citation
+  keys, fields and a duplicate DOI); every network check is `NOT_RUN`; every error and warning has a hint; no
+  package with a manifest or declaration error or an artifact problem gets a level.
+  `theExampleArticleHasNoErrorsButItsKnownReferences` — the example article, rendered in strict mode with its
+  profile, has exactly five errors, all `ref.unknown` of `structure.labels`. `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - Acceptance "the article gives no ERROR": in strict mode its five references to the sections of the chapters
+    that are not in the example (known state, owner decision 2026-11-14) are errors. The test pins exactly these
+    five; everything else of the article passes without errors.
+  - The custom check example is in the README (a plugin that adds one check), as the spec asks for docs.
+  - The acceptance test renders without `SnarkMath`: it would need Pandoc, and formulas give no errors here.
+  - `snark-cite` is a test dependency of `snark-check` (an internal module, for rendering with citations).
+- T9 (`language.spelling` with LanguageTool) is optional ("по остатку времени") and is not started: the plan's
+  decision table moves D5 to R1-08 if it does not fit sprint 5. Owner to confirm.
+- Findings outside the task scope:
+  - The CLI (R0-10) has to choose the render for `snark check`: export topology, strict mode, with the plugins
+    of citations and math; the acceptance test shows the minimal set.
+- Questions: confirm that T9 (LanguageTool) moves to R1-08.

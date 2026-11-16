@@ -19,6 +19,8 @@ kscience {
     }
     jvmTest {
         implementation(kotlin("test"))
+        // acceptance tests render packages with citations
+        implementation(projects.snarkCite)
     }
 }
 

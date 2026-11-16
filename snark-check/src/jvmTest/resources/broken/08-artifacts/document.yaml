@@ -1,0 +1,12 @@
+id: broken-08
+title: A broken package
+language: en
+license: MIT
+contributors:
+  - name: Ivanov I. I.
+declarations:
+  conflicts: none
+artifacts:
+  - { kind: code, ref: "https://github.com/org/repo/tree/main" }
+fragments:
+  - { type: data, name: body }

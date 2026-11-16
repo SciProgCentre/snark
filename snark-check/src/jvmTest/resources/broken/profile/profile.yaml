@@ -1,0 +1,9 @@
+# The journal of the broken packages: what each package must fill, the citation style, check settings.
+id: broken-journal
+version: 1
+required: [title, contributors, license, declarations.conflicts]
+citation:
+  style: csl/snark-numeric.csl
+  locale: ru-RU
+checks:
+  "manifest.abstract.length": { maxWords: 20 }

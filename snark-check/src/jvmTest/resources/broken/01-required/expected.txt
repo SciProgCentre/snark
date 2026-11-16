@@ -1,0 +1,3 @@
+declarations.present declarations.present
+manifest.required manifest.required
+manifest.required manifest.required

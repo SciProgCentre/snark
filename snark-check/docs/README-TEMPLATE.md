@@ -33,6 +33,28 @@ object TitleLength : PackageCheck {
 
 Every `ERROR` and `WARNING` has a hint. Messages are in English.
 
+## Plugin
+
+The `SnarkCheck` plugin provides the built-in catalog; a plugin of a journal adds its own checks, such as
+`TitleLength` above, the same way. `packageChecks()` gathers the checks of a context:
+
+```kotlin
+class JournalChecks : AbstractPlugin() {
+    override val tag = PluginTag("journal.checks")
+    override fun content(target: String): Map<Name, Any> = when (target) {
+        PackageCheck.DF_TYPE -> mapOf(NameToken(TitleLength.id).asName() to TitleLength)
+        else -> super.content(target)
+    }
+}
+
+val context = Context { plugin(SnarkCheck); plugin(JournalChecks()) }
+val report = runChecks(CheckContext(pkg, profile, document, offline = true), context.packageChecks())
+```
+
+The document of the context is the package rendered for export in strict mode, for example
+`ExportPageContext(context, Name.EMPTY).renderDocument(pkg.content, Name.EMPTY, pkg.document,
+pkg.renderOptions(profile, strict = true))`.
+
 ## Running checks
 
 ```kotlin

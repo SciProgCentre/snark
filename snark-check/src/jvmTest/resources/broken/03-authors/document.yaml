@@ -1,0 +1,13 @@
+id: broken-03
+title: A broken package
+language: en
+license: MIT
+abstract: one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone
+authors:
+  - name: Ivanov I. I.
+contributors:
+  - name: Ivanov I. I.
+declarations:
+  conflicts: none
+fragments:
+  - { type: data, name: body }

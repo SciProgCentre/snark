@@ -1,0 +1,11 @@
+id: broken-10
+title: A broken package
+language: en
+license: MIT
+contributors:
+  - name: Ivanov I. I.
+declarations:
+  conflicts: none
+bibliography: references.bib
+fragments:
+  - { type: data, name: body }
