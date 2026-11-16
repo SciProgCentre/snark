@@ -1830,3 +1830,33 @@ one online build on each machine until the JS target question is decided.
 - D1: the reader PDF is built with Chromium headless (installed Chrome, Chromium or Edge); `PdfExporter`
   `supports(ARCHIVE) = false` in R0, PDF/A-2b goes to the R1 backlog (WeasyPrint with SVG formulas or a Typst
   writer).
+
+## R0-08 T2 — 2026-11-17
+
+- Status: done
+- Changed: new module `snark-pdf` (`settings.gradle.kts`): `PdfExporter.kt` (`PdfVariant`, `PdfRequest`,
+  `PdfExporter`), `PrintHtml.kt` (`writePrintHtml`, `PRINT_HTML`), `src/jvmTest/kotlin/PrintHtmlTest.kt`,
+  `docs/README-TEMPLATE.md`, `README.md`; root `docs/README-TEMPLATE.md` (module list); `snark-package` README
+  template and README (`date`, `doi`); `CHANGELOG.md`
+- Tests: `thePrintHtmlIsSelfContainedWithATitleBlock` — a package with ru/en titles, abstracts and keywords, two
+  contributors with shared and own affiliations, license and date; a profile whose style sheet imports a web font
+  service and a local file and uses a local and a remote font; a body with a document image, a remote image, a
+  script and a frame: the page has no `script`, `iframe`, `link`, `object` or `embed`, its only `src` is the
+  document image (copied next to the file), the remote image is a link, the styles hold the local import, the font
+  as a data URI and then the print style, and no `https://`; the title block has the journal, both titles (package
+  language first), authors with affiliation numbers, both abstracts and keyword lists, license, DOI note and date;
+  a second call gives the same file. `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - The manifest has no date or DOI field; `writePrintHtml` reads the optional top-level `date` and `doi`
+    (documented in `snark-package`). Without `doi` the block says that the DOI is assigned on publication.
+  - "Self-contained" is read as: no network resource; style sheets inside the page with their local fonts and
+    images as data URIs; images of the document copied next to `print.html` with relative links (as the spec says
+    for figures). The file is `<directory>/print.html`.
+  - Titles, abstracts and keywords are printed in every language of the package, the package language first;
+    labels of the title block exist for `ru` and `en` (others use English).
+  - External style sheets and fonts are dropped (`@import` of a remote URL, remote `url()` becomes `none`), so the
+    PDF uses the fonts the profile ships or the system fonts.
+- Findings outside the task scope:
+  - The example profile loads its web fonts from Google Fonts in `article.css`; for the PDF it should ship them in
+    `theme/fonts/` (T4).
+- Questions: none

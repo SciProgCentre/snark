@@ -74,6 +74,8 @@ Package fields are top-level keys of `document.yaml`, next to the document keys 
 | `bibliography` | string                   | Bibliography file, relative to the package directory           |
 | `rinc`         | node                     | Russian Science Citation Index fields: `udc`, `edn`            |
 | `previous`     | node                     | Previous version: `hash`, `reason`                             |
+| `date`         | string                   | Date of the version, `YYYY-MM-DD`; printed in the PDF title block |
+| `doi`          | string                   | DOI assigned by the journal; absent until publication          |
 
 A localized text is a string (`title: "Title"`) or one value per language (`title: { ru: "…", en: "…" }`).
 `Localized.get("en")` returns the value for a language or the value given without a language.

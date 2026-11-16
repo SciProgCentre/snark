@@ -86,6 +86,10 @@
   report gives `dataDate`, the date of the oldest response used.
 - `snark-check`: `CheckReport.toHtml()` — the report as one self-contained HTML page (summary, level, results by
   group with places and hints; inline styles with a dark variant, no other resources).
+- `snark-pdf`: new module. `PdfRequest`, `PdfVariant`, the `PdfExporter` interface and `writePrintHtml`: a
+  self-contained print HTML with a title block from the manifest (titles, authors with affiliations, abstracts,
+  keywords, license, DOI, date) and the profile's style sheets inside; nothing is loaded from the network.
+  Manifests may give `date` and `doi`.
 - `snark-agents`: operations `package.check` (MCP tool `check`, right `package.check`) and `diagnostic.explain`
   (`explain_diagnostic`) over `SnarkCommands.check`, which renders the package in strict mode and runs the check
   catalog; long operations report progress, sent to MCP clients as progress notifications. `SnarkAgents` loads
