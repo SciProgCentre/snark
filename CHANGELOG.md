@@ -43,6 +43,9 @@
   `cite.style`, `cite.mixed`, `cite.bibliography.missing` and `cite.unused`. `snark-documents`:
   `ResolvedDocument.bibliography` holds the entries with their CSL-JSON items; `ownerOf` also accepts the element
   that carries the label key; a template function gets the name of the calling fragment.
+- `snark-math`: new module. `MathRenderer` is the interface of an engine that renders TeX formulas
+  (`MathSource`) to MathML (`MathResult`) in batches; `MathCache` keeps rendered formulas in `.snark/cache/math`
+  of a package, keyed by the renderer identifier, the display mode and the TeX source.
 - `snark-cite`: the `SnarkCite` plugin adds `CitePass` to every document of the context; the pass is configured by
   the document metadata (`bibliography` of the manifest, `citation.style` and `citation.locale` of the journal
   profile). `snark-package` puts the profile directory into the render metadata (`profileRoot`,

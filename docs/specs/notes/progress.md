@@ -1179,3 +1179,37 @@ one online build on each machine until the JS target question is decided.
     `ResolvedDocument.bibliography` has the structured data of the cited sources. The comparison with JATS
     `mixed-citation` waits for R0-09.
 - Questions: none
+
+## R0-05 T1 — 2026-11-16
+
+- Status: done
+- Changed: new module `snark-math` (`settings.gradle.kts`, `snark-math/build.gradle.kts`);
+  `snark-math/src/jvmMain/kotlin/space/kscience/snark/math/MathRenderer.kt` (`MathSource`, `MathResult`,
+  `MathRenderer`, `MathRenderer.render(sources, cache)`), `MathCache.kt` (`MathCache`);
+  `snark-math/src/jvmTest/kotlin/MathCacheTest.kt`; `snark-math/docs/README-TEMPLATE.md` and generated README;
+  `docs/README-TEMPLATE.md` (module list); `CHANGELOG.md`
+- Tests: `cachedFormulasAreNotRenderedAgain` — with a stub renderer: four formulas with one repeat go to the
+  renderer as one batch of three; the result is stored as `.snark/cache/math/<key>.mml`; an inline and a display
+  formula with the same TeX have different keys; a second run renders only the failed formula; a renderer with
+  another `id` does not use the stored results. `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - The spec gives no API for `MathCache`: it is a class over a directory with `get`/`set` by renderer id and
+    source, `MathCache.of(packageDirectory)` for `.snark/cache/math`, and `MathCache.key`.
+  - The key is the SHA-256 of `id`, `display` and `tex` joined by line breaks, not concatenated, so that two
+    different inputs can't give the same string.
+  - The cached lookup of step 2 of the pass ("render what is missing in one batch") is the extension
+    `MathRenderer.render(sources, cache)` of this task, so the cache is tested through its use; `MathPass` (T3)
+    calls it. A failed formula is not stored. A renderer that returns a wrong number of results fails with
+    `IllegalStateException`.
+  - `MathResult.Ok.mathml` is the content of the `math` element; the element with `display` and the TeX
+    annotation is written by `MathPass` (T3).
+  - The module depends on `snark-documents` from the start (the passes of T3 and T5 need it).
+- Findings outside the task scope:
+  - `.snark/` is not in `.gitignore` and not in the default ignore list of the version hash; to check in T7
+    (the spec says the cache is not a part of the version hash).
+  - The root `README.md` is not regenerated (it would lose module descriptions), so `snark-math` and
+    `snark-cite` are listed only in `docs/README-TEMPLATE.md`.
+- Questions:
+  - Diagram tasks T4, T5 and T7 (the Mermaid part) and the test T8 contradict the owner decision D of
+    2026-11-15 (interactive Mermaid stays): they need a new scope before they start. The math tasks T2 and T3
+    do not depend on it.

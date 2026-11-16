@@ -50,6 +50,7 @@ include(
     ":snark-package",
     ":snark-agents",
     ":snark-cite",
+    ":snark-math",
     ":snark-gradle-plugin",
     ":examples:document"
 )
