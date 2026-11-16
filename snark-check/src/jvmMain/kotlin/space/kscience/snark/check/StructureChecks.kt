@@ -22,8 +22,8 @@ public abstract class RenderingDiagnosticsCheck(
     override val id: String,
     private val prefixes: List<String>,
     private val defaultHint: String,
+    override val group: String = "structure",
 ) : PackageCheck {
-    override val group: String = "structure"
     override val network: Boolean = false
 
     override suspend fun run(context: CheckContext, config: Meta): List<Diagnostic> =

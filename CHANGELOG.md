@@ -78,6 +78,8 @@
 - `snark-check`: `artifacts.immutable`, `artifacts.license`, `declarations.present` and `declarations.ai` (an AI
   declaration with `used: true` needs a `statement` and `tools`); the report gives the reproducibility level `U0`,
   `U1` or `none`, never claimed for a check that did not run.
+- `snark-check`: reference checks without the network: `cite.keys`, `cite.fields`, `cite.doi.format`,
+  `cite.selfcitation` (authors matched by ORCID, otherwise by surname and initial) and `cite.nodoi`.
 - `snark-documents`: `DocumentDescriptor.title` also reads a localized title (`title: { ru: "…", en: "…" }`) and
   gives the value for the `language` of the document.
 - `examples/document`: the article manifest has the title in Russian and English, an abstract, keywords and a

@@ -4,6 +4,7 @@ import space.kscience.dataforge.context.Context
 import space.kscience.dataforge.context.request
 import space.kscience.dataforge.meta.Meta
 import space.kscience.snark.html.SnarkHtml
+import space.kscience.snark.html.document.BibliographyEntry
 import space.kscience.snark.html.document.Diagnostic
 import space.kscience.snark.html.document.DocumentDescriptor
 import space.kscience.snark.html.document.Label
@@ -40,13 +41,14 @@ internal fun checkContext(
     return CheckContext(pkg, JournalProfile.read(profileRoot), document, offline = true)
 }
 
-/** A rendered document with the [body], [labels], [references] and rendering [diagnostics]. */
+/** A rendered document with the [body], [labels], [references], rendering [diagnostics] and [bibliography]. */
 internal fun document(
     body: String,
     labels: List<Label> = emptyList(),
     references: List<ReferenceUse> = emptyList(),
     diagnostics: List<Diagnostic> = emptyList(),
+    bibliography: List<BibliographyEntry> = emptyList(),
 ): ResolvedDocument = ResolvedDocument(
     DocumentDescriptor.empty(), Meta.EMPTY, body, LabelIndex(labels.associateBy { it.key }), references, emptyMap(),
-    diagnostics,
+    diagnostics, bibliography,
 )

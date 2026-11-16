@@ -1634,3 +1634,33 @@ one online build on each machine until the JS target question is decided.
     reports nothing". Results of artifact checks are located in the manifest (fragment `document`).
 - Findings outside the task scope: none
 - Questions: none
+
+## R0-07 T5 — 2026-11-16
+
+- Status: done
+- Changed: `snark-check/src/jvmMain/kotlin/space/kscience/snark/check/ReferenceChecks.kt` (new: five checks,
+  `referenceChecks`, `personKey`), `StructureChecks.kt` (`RenderingDiagnosticsCheck` takes the group),
+  `snark-check/src/jvmTest/kotlin/ReferenceChecksTest.kt` (new), `TestPackages.kt` (bibliography of a test
+  document); README template and README of `snark-check`; `CHANGELOG.md`
+- Tests: `referenceProblemsAreReported` — six CSL-JSON entries and rendering diagnostics: exactly eight results —
+  a malformed DOI and a DOI shared by two entries (in other case and with a resolver prefix), a journal article
+  without journal and a source without title (a source with editors only counts as having authors),
+  `cite.unused` and `cite.key.unknown` with their severities (the latter gets the default hint, `ref.unknown`
+  is not taken), 1 of 4 articles without DOI over the profile limit 0.2, 2 of 6 own sources over 0.3 (one by
+  surname and initial, one by ORCID; a namesake with another ORCID is not counted). `namesBecomeSurnameAndInitial`
+  — manifest name forms, diacritics, Cyrillic, a single name. `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - Author matching: by ORCID when the source author has one (then the name is not used), otherwise by the
+    normalized surname and the FIRST initial (not all initials: sources often give one). Manifest names are read as
+    "Family, Given", "Family I. I." or "Given Family"; names in different scripts are not transliterated (as the
+    spec says for `cite.metadata.match`), so a Cyrillic manifest name doesn't match a Latin source name.
+  - `cite.selfcitation` and `cite.nodoi` give one `INFO` result with the share and the keys; `maxShare` defaults
+    to 0.3 and 0.5 (the spec gives no default for `cite.nodoi`). A DOI with a resolver prefix counts as a DOI.
+  - `cite.fields`: authors or editors (or a literal name), `issued`, `title`, and the source of the type:
+    `container-title` for journal, magazine, newspaper articles, chapters and conference papers, `publisher` for
+    books, reports and theses, `URL` for web pages; other types need no source.
+  - Results of the reference list have no location: entries are not fragments.
+- Findings outside the task scope:
+  - The example article contributor is "Serhii Terentiev" while its sources are written in Russian or English; a
+    self-citation in Cyrillic would not be found without an ORCID in the bibliography.
+- Questions: none

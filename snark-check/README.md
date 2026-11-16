@@ -87,8 +87,15 @@ JSON format is described by [report.schema.json](docs/report.schema.json).
 | `artifacts.license` | warning | Every artifact has a `license` |
 | `declarations.present` | error | The declarations in `required` of the check (by default the `declarations.*` paths of the profile `required`) are present |
 | `declarations.ai` | error | With `declarations.ai.used: true`, the declaration has a `statement` and names its `tools` |
+| `cite.keys` | as rendered | Citation problems found while rendering: unknown keys, unused sources, a missing bibliography |
+| `cite.fields` | warning | A source has authors or editors, a year, a title and the source its type needs (journal, publisher, URL) |
+| `cite.doi.format` | warning | A DOI has the form `10.<prefix>/<suffix>`; no two sources share a DOI |
+| `cite.selfcitation` | info | The share of sources with an author of the package is at most `maxShare` (0.3) |
+| `cite.nodoi` | info | The share of journal articles without a DOI is at most `maxShare` (0.5) |
 
-`manifestChecks`, `structureChecks` and `artifactChecks` list the checks of their groups. The SPDX License List 3.29.0 is bundled. Quote URLs in
+`manifestChecks`, `structureChecks`, `artifactChecks` and `referenceChecks` list the checks of their groups. An
+author of a source is an author of the package if their ORCID is the same or, without ORCID, the surname and the
+first initial are; names in other scripts are not transliterated. The SPDX License List 3.29.0 is bundled. Quote URLs in
 YAML values, `orcid: "https://orcid.org/0000-0002-1825-0097"`: the YAML reader rejects them unquoted.
 
 ## Reproducibility level
