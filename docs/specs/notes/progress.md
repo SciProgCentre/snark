@@ -1762,3 +1762,7 @@ one online build on each machine until the JS target question is decided.
   - The CLI (R0-10) has to choose the render for `snark check`: export topology, strict mode, with the plugins
     of citations and math; the acceptance test shows the minimal set.
 - Questions: confirm that T9 (LanguageTool) moves to R1-08.
+
+## Owner decision — 2026-11-16
+
+- R0-07 T9 (`language.spelling` with LanguageTool, decision D5) moves to R1-08. R0-07 is closed with T1–T8.
