@@ -81,8 +81,13 @@ JSON format is described by [report.schema.json](docs/report.schema.json).
 | `cite.doi.format` | warning | A DOI has the form `10.<prefix>/<suffix>`; no two sources share a DOI |
 | `cite.selfcitation` | info | The share of sources with an author of the package is at most `maxShare` (0.3) |
 | `cite.nodoi` | info | The share of journal articles without a DOI is at most `maxShare` (0.5) |
+| `cite.doi.exists` | warning | network: the DOI is registered in Crossref or, for other agencies, at doi.org |
+| `cite.metadata.match` | warning | network: title (similarity at least `minSimilarity`, 0.8) and year match the Crossref record |
+| `cite.retracted` | warning | network: the Crossref record (`updated-by`, also from Retraction Watch) has a retraction, withdrawal, removal or expression of concern; a correction is `info` |
+| `structure.links.external` | warning | network: links and images of other sites answer (HEAD, then GET) |
+| `artifacts.reachable` | warning | network: the DOI, SWHID or URL of an artifact resolves |
 
-`manifestChecks`, `structureChecks`, `artifactChecks` and `referenceChecks` list the checks of their groups. An
+`manifestChecks`, `structureChecks`, `artifactChecks`, `referenceChecks` and `networkChecks` list the checks. An
 author of a source is an author of the package if their ORCID is the same or, without ORCID, the surname and the
 first initial are; names in other scripts are not transliterated. The SPDX License List 3.29.0 is bundled. Quote URLs in
 YAML values, `orcid: "https://orcid.org/0000-0002-1825-0097"`: the YAML reader rejects them unquoted.
@@ -97,3 +102,19 @@ The report gives the level the package reaches:
 
 A level is claimed only when the checks behind it ran: a profile that switches `artifacts.license` off gets
 `none`, and one that switches `artifacts.immutable` off gets at most `U0`.
+
+## Network
+
+`KtorCheckHttp` sends at most 5 requests at once and retries a `429` answer after a pause; `CachedCheckHttp` keeps
+definite answers in `.snark/cache/http/` of the package with the date they were received (30 days by default):
+
+```kotlin
+KtorCheckHttp().use { network ->
+    val http = CachedCheckHttp(network, packageDirectory.resolve(CachedCheckHttp.DEFAULT_PATH))
+    val report = runChecks(CheckContext(pkg, profile, document, offline = false, http = http), checks)
+    report.dataDate   // the date of the oldest response used, also in the JSON
+}
+```
+
+Crossref requests carry the `crossref.mailto` address of the journal profile. When no address at all can be
+reached, a link check is reported as not run, never as a list of broken links.

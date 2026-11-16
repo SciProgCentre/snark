@@ -27,6 +27,8 @@ public data class CheckResult(val check: String, val group: String, val diagnost
  * @param results sorted by group, code and location
  * @param summary the number of results of every severity, in the order of [Severity]
  * @param level the reproducibility level reached: `U0`, `U1` or `none`
+ * @param dataDate the date of the oldest network response the checks used (`YYYY-MM-DD`, cached responses keep
+ * the date they were received), or `null` if no check used the network
  */
 public class CheckReport(
     public val schemaVersion: Int,
@@ -37,6 +39,7 @@ public class CheckReport(
     public val results: List<CheckResult>,
     public val summary: Map<Severity, Int>,
     public val level: String,
+    public val dataDate: String? = null,
 ) {
     public companion object {
         public const val SCHEMA_VERSION: Int = 1
@@ -66,6 +69,9 @@ public suspend fun runChecks(
     checks: Collection<PackageCheck>,
     tool: String = CheckReport.TOOL,
 ): CheckReport {
+    // the dates of network responses give the date of the data in the report
+    val http = RecordingCheckHttp(context.http)
+    val checkContext = context.copy(http = http)
     // checks that ran: not switched off and not skipped offline
     val ran = mutableSetOf<String>()
     val results = checks.sortedBy { it.id }.flatMap { check ->
@@ -78,7 +84,7 @@ public suspend fun runChecks(
         val diagnostics = if (check.network && context.offline) {
             listOf(notRun(check, "it needs the network and the check is offline"))
         } else try {
-            check.run(context, config)
+            check.run(checkContext, config)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -110,6 +116,7 @@ public suspend fun runChecks(
         results = results,
         summary = Severity.entries.associateWith { severity -> results.count { it.diagnostic.severity == severity } },
         level = reproducibilityLevel(results, ran),
+        dataDate = http.oldestDate,
     )
 }
 
@@ -178,4 +185,5 @@ public fun CheckReport.toJson(): String = json.encodeToString(JsonObject.seriali
     })
     putJsonObject("summary") { summary.forEach { (severity, count) -> put(severity.key(), count) } }
     put("level", level)
+    dataDate?.let { put("dataDate", it) }
 }) + "\n"

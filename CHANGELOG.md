@@ -80,6 +80,10 @@
   `U1` or `none`, never claimed for a check that did not run.
 - `snark-check`: reference checks without the network: `cite.keys`, `cite.fields`, `cite.doi.format`,
   `cite.selfcitation` (authors matched by ORCID, otherwise by surname and initial) and `cite.nodoi`.
+- `snark-check`: network checks `cite.doi.exists`, `cite.metadata.match`, `cite.retracted` (Crossref
+  `updated-by`), `structure.links.external` and `artifacts.reachable`; `KtorCheckHttp` (Ktor CIO, at most 5
+  requests at once, `429` retried) and `CachedCheckHttp` (`.snark/cache/http`, answers keep their date); the
+  report gives `dataDate`, the date of the oldest response used.
 - `snark-documents`: `DocumentDescriptor.title` also reads a localized title (`title: { ru: "…", en: "…" }`) and
   gives the value for the `language` of the document.
 - `examples/document`: the article manifest has the title in Russian and English, an abstract, keywords and a

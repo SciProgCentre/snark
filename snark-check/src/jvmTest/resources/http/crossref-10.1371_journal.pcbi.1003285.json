@@ -1,0 +1,33 @@
+{
+ "status": "ok",
+ "message-type": "work",
+ "message": {
+  "DOI": "10.1371/journal.pcbi.1003285",
+  "type": "journal-article",
+  "title": [
+   "Ten Simple Rules for Reproducible Computational Research"
+  ],
+  "subtitle": [],
+  "issued": {
+   "date-parts": [
+    [
+     2013,
+     10,
+     24
+    ]
+   ]
+  },
+  "published-online": {
+   "date-parts": [
+    [
+     2013,
+     10,
+     24
+    ]
+   ]
+  },
+  "container-title": [
+   "PLoS Computational Biology"
+  ]
+ }
+}

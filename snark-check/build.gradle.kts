@@ -13,6 +13,9 @@ kscience {
     jvmMain {
         // checks read the package, its journal profile and the rendered document
         api(projects.snarkPackage)
+        // network checks (Crossref, doi.org, links); the version comes from the platform of snark-ktor
+        implementation(project.dependencies.platform(spclibs.ktor.bom))
+        implementation("io.ktor:ktor-client-cio")
     }
     jvmTest {
         implementation(kotlin("test"))

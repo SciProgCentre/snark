@@ -49,6 +49,11 @@
         "not_run": { "type": "integer", "minimum": 0 }
       }
     },
-    "level": { "enum": ["U0", "U1", "none"] }
+    "level": { "enum": ["U0", "U1", "none"] },
+    "dataDate": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "description": "Date of the oldest network response used; absent if no check used the network"
+    }
   }
 }

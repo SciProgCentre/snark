@@ -1664,3 +1664,51 @@ one online build on each machine until the JS target question is decided.
   - The example article contributor is "Serhii Terentiev" while its sources are written in Russian or English; a
     self-citation in Cyrillic would not be found without an ORCID in the bibliography.
 - Questions: none
+
+## R0-07 T6 — 2026-11-16
+
+- Status: done
+- Changed: `snark-check/build.gradle.kts` (`io.ktor:ktor-client-cio` through the Ktor platform of `spclibs`),
+  `CheckHttpClients.kt` (new: `KtorCheckHttp`, `CachedCheckHttp`, `RecordingCheckHttp`), `NetworkChecks.kt` (new:
+  five checks, `networkChecks`, `titleSimilarity`), `PackageCheck.kt` (`CheckHttp.head`), `CheckReport.kt`
+  (`dataDate`), `ReferenceChecks.kt` (DOI helpers shared), `docs/report.schema.json` (`dataDate`);
+  `src/jvmTest/kotlin/NetworkChecksTest.kt`, `CheckHttpTest.kt`, `src/jvmTest/resources/http/` (new); README
+  template and README of `snark-check`; `CHANGELOG.md`
+- Crossref retractions (the question of the spec, checked 2026-11-16): the record of a retracted work has
+  `updated-by` entries with `type` (`retraction`, `correction`, …), the notice `DOI`, `source` (`publisher` or
+  `retraction-watch`) and `updated`; the notice itself has `update-to`. Confirmed on the live record of
+  10.1021/am300292v, which Crossref documents as an example. Sources:
+  https://www.crossref.org/documentation/retrieve-metadata/retraction-watch/ ,
+  https://www.crossref.org/blog/retraction-watch-retractions-now-in-the-crossref-api/ . A DOI unknown to Crossref
+  and to the Handle API of doi.org gives 404 (`responseCode` 100); a DataCite DOI is 404 in Crossref and
+  `responseCode` 1 at `https://doi.org/api/handles/{doi}`.
+- Tests (no request is sent): `networkChecksReadSavedResponses` — trimmed real Crossref and Handle responses
+  saved on 2026-11-16 and a stub: a DOI of another agency passes, an unregistered DOI is reported, a real DOI cited
+  with another title and year (an invented reference) gives two warnings, the retracted work gives the retraction
+  with its notice, a link refused by HEAD but served by GET passes, a 404 link and an unreachable image are
+  reported, an artifact URL with 404 is reported while a DOI and a SWHID resolve; the Crossref requests carry the
+  profile `mailto`; `dataDate` is the oldest response date. `aFailedNetworkIsNotRunNotBroken` — when no link can
+  be reached the check is `NOT_RUN`, without `dataDate`. `definiteAnswersAreCachedWithTheirDate` — success kept
+  with its date, 503 not kept, HEAD apart from GET, renewed after `maxAgeDays`. `titlesOfTheSameWorkMatch` — the
+  20 pairs of the spec: 10 spellings of the same title (case, punctuation, markup, diacritics, typos, Cyrillic) at
+  or above 0.8, 10 different works below. `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - `structure.links.external` (counted in T3 by the spec) is here with the other network checks.
+  - `cite.retracted`: retraction, partial retraction, withdrawal, removal and expression of concern are
+    `WARNING`; correction, corrigendum, erratum, addendum and clarification are `INFO`; new versions are ignored.
+    The same update from the publisher and from Retraction Watch is reported once.
+  - `cite.doi.exists` asks Crossref first and the Handle API of doi.org only for DOIs Crossref doesn't know (no
+    redirects are followed). `cite.metadata.match`: similarity is one minus the edit distance of normalized titles
+    (markup, entities, diacritics, case and punctuation removed; no transliteration) over the longer one, against
+    the title and title with subtitle; threshold `minSimilarity` 0.8. The year matches if it is the issue, print or
+    online year of the record.
+  - Network failure: a check fails (and is `NOT_RUN`) on a Crossref or doi.org answer other than 200/404, or when
+    no link at all can be reached; a single unreachable address is a broken link.
+  - `CheckHttp` got `head(url)` (default `get`). The cache keeps 2xx, 404 and 410 for 30 days (`maxAgeDays`); the
+    report field `dataDate` is the date of the oldest response the checks used (schema updated).
+  - `KtorCheckHttp` sends the user agent `snark-check`; contact data goes to Crossref only as the profile
+    `crossref.mailto`. `429` is retried twice after `Retry-After` (at most 60 s) or 2/4 s, then the request fails.
+  - The real client has no test of its own: tests must not use the network, and a mock engine is not a dependency
+    named by the spec.
+- Findings outside the task scope: none
+- Questions: none

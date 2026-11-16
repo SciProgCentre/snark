@@ -23,6 +23,9 @@ public fun interface CheckHttp {
     /** Requests [url]; fails with an exception if the network can't be reached. */
     public suspend fun get(url: String): CheckHttpResponse
 
+    /** Requests the headers of [url] only; the body of the response is empty. By default it is [get]. */
+    public suspend fun head(url: String): CheckHttpResponse = get(url)
+
     public companion object {
         /** No network: every request fails, so network checks are reported as not run. */
         public val NONE: CheckHttp = CheckHttp { url -> throw java.io.IOException("No network for '$url'") }

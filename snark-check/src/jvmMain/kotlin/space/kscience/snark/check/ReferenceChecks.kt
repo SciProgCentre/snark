@@ -21,15 +21,18 @@ public object CiteKeysCheck : RenderingDiagnosticsCheck(
     "cite.keys", listOf("cite."), "Correct the citation key or the bibliography file.", group = "references",
 )
 
-private fun JsonObject.text(field: String): String? =
+internal fun JsonObject.text(field: String): String? =
     (this[field] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
 
 private fun JsonObject.people(field: String): List<JsonObject> =
     (this[field] as? JsonArray)?.mapNotNull { it as? JsonObject } ?: emptyList()
 
 /** The DOI of an entry without a resolver prefix, or `null`. */
-private fun BibliographyEntry.doi(): String? =
+internal fun BibliographyEntry.doi(): String? =
     item.text("DOI")?.trim()?.replace(DOI_PREFIX, "")
+
+/** The form of a DOI: `10.<prefix>/<suffix>`. */
+internal val DOI_FORM = Regex("""10\.\d{4,9}/\S+""")
 
 private val DOI_PREFIX = Regex("""(?i)^(doi:|https?://(dx\.)?doi\.org/)""")
 
@@ -71,12 +74,10 @@ public object CiteDoiFormatCheck : PackageCheck {
     override val group: String = "references"
     override val network: Boolean = false
 
-    private val DOI = Regex("""10\.\d{4,9}/\S+""")
-
     override suspend fun run(context: CheckContext, config: Meta): List<Diagnostic> = buildList {
         val entries = context.document.bibliography.mapNotNull { entry -> entry.doi()?.let { entry to it } }
         entries.forEach { (entry, doi) ->
-            if (!DOI.matches(doi)) add(
+            if (!DOI_FORM.matches(doi)) add(
                 Diagnostic(
                     id, Severity.WARNING, "The DOI '$doi' of the source '${entry.key}' is not a DOI.", null,
                     hint = "Write the DOI as `10.1000/xyz123`, without spaces.",
