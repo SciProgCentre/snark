@@ -28,6 +28,7 @@ import space.kscience.snark.html.document.RenderOptions
 import space.kscience.snark.html.document.ResolvedDocument
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Tag
+import org.jsoup.Jsoup
 import space.kscience.snark.pandoc.Pandoc
 import space.kscience.snark.pkg.renderMeta
 import space.kscience.dataforge.meta.get
@@ -110,6 +111,16 @@ class ArticleGoldenTest {
         // diagrams are committed SVG files served next to the article; the formula cache in .snark/ is not served
         assertTrue(directory.resolve("article/figures/generated").listDirectoryEntries("*.svg").isNotEmpty())
         assertTrue(Files.walk(directory).use { files -> files.noneMatch { ".snark" in it.toString() } })
+
+        // NF-02: the page reads without scripts and network: no external scripts or style sheets, every formula is
+        // MathML (only Section 4 of the paper is included: 387 formulas) and every diagram is a file of the article
+        val page = Jsoup.parse(directory.resolve("article.html").readText())
+        val external = page.select("script[src], link[href]").map { it.attr("src").ifEmpty { it.attr("href") } }
+            .filter { Regex("""^(https?:)?//""").containsMatchIn(it) && !it.startsWith("http://localhost/") }
+        assertEquals(emptyList(), external, "External scripts and style sheets")
+        assertEquals(387, page.select("math").size, "MathML formulas")
+        assertEquals(0, page.select(".math-error").size, "Formulas that can't be rendered")
+        assertEquals(2, page.select("figure.snark-diagram img[src$=.svg]").size, "Diagrams")
 
         // the same references in the static site, on the server and in the export; every target exists, except the
         // sections of the chapters that are not part of the example (only Section 4 of the paper is included)

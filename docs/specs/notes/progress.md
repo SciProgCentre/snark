@@ -1436,7 +1436,7 @@ one online build on each machine until the JS target question is decided.
   `PackageSite.kt`, `JournalProfile.kt`, `ReadPackageTest.kt`, README template and README; `snark-math`
   `DiagramPass.kt` (`alt`); `.gitignore` (`.snark/`); `CHANGELOG.md`
 - Tests: `articleMatchesGoldenInAllTopologies` (now tag `external`, skipped without Pandoc) renders the article
-  with `SnarkMath`: 69 `math` elements, no `math-error`, no external `script`/`link`; both diagrams are
+  with `SnarkMath`: 387 `math` elements (corrected in T8; 69 was a line count), no `math-error`, no external `script`/`link`; both diagrams are
   `figure.snark-diagram` with `<img src="http://localhost/article/figures/generated/<key>.svg">`; the SVG files
   are served next to the article and nothing of `.snark/` is published; numbers and references are unchanged; the
   export has the same references and no new diagnostics. The SVGs were drawn once with
@@ -1449,7 +1449,7 @@ one online build on each machine until the JS target question is decided.
     and the closure highlighting for now; the tab with the original PNG stays. Interactive figures return with 7.3.
     Mermaid is not vendored.
   - Owner decision 2026-11-16: diagram labels are SVG text (`htmlLabels: false`), so the files suit PDF and JATS.
-  - The article has 69 formulas and 2 diagrams, not 417 and 5: only Section 4 is in the example (owner decision
+  - The article has 387 formulas and 2 diagrams, not 417 and 5: only Section 4 is in the example (owner decision
     2026-11-14).
   - To make the site work: `allPackageDocuments(dataDirectory)` / `packageDocument(root)` pass the package
     directory as `packageRoot` (`JournalProfile.renderMeta(manifest, packageRoot)`); a document page resolves
@@ -1467,4 +1467,24 @@ one online build on each machine until the JS target question is decided.
     of mmdc 12.2.0 is now in `figures/generated/`.
   - The version hash is computed over the bytes of the working copy; Git line-ending conversion on checkout
     (`core.autocrlf`) can change it for text files including SVG. A `.gitattributes` for packages may be needed.
+- Questions: none
+
+## R0-05 T8 — 2026-11-16
+
+- Status: done (R0-05 complete)
+- Changed: `examples/document/src/jvmTest/kotlin/ArticleGoldenTest.kt`; correction of the T7 report (387
+  formulas, not 69)
+- Tests: NF-02 checks are added to `articleMatchesGoldenInAllTopologies` (tag `external`, needs Pandoc), which
+  already renders the page: the static `article.html` has no `script[src]` or `link[href]` outside the site
+  (`http://localhost/`), 387 `math` elements, no `.math-error`, and two `figure.snark-diagram` images with an SVG
+  file. `./gradlew check --offline`: passed (the test ran).
+- Deviations from the spec:
+  - 387 `math` elements instead of 417: only Section 4 is in the example (owner decision 2026-11-14); the same
+    number as the measurement of T2.
+  - The checks are part of the golden test, not a new test, so the article is rendered once.
+- Findings outside the task scope:
+  - Acceptance "opens with JavaScript and network off" is covered by these checks only: inline scripts of the
+    article (`assets/script.js`, the closure script) stay and are optional.
+  - During the task `snark-cite/.../SnarkCite.kt` had a truncated import (`TemplateFunctionProvid`) in the
+    working copy, not made by the agent; restored from Git with the owner's consent.
 - Questions: none
