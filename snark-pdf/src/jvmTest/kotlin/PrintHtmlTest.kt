@@ -61,30 +61,22 @@ class PrintHtmlTest {
 
     @Test
     fun thePrintHtmlIsSelfContainedWithATitleBlock(@TempDir root: Path) {
-        val packageRoot = root.resolve("package").createDirectories()
-        packageRoot.resolve("document.yaml").writeText(manifest)
-        packageRoot.resolve("body.md").writeText("Text.\n")
-        val profileRoot = root.resolve("profile")
-        profileRoot.resolve("theme/fonts").createDirectories()
-        profileRoot.resolve("profile.yaml").writeText(profile)
-        profileRoot.resolve("theme/fonts/serif.woff2").writeBytes(byteArrayOf(1, 2, 3))
-        profileRoot.resolve("theme/article.css").writeText(
-            """
-            @import url("https://fonts.googleapis.com/css2?family=Onest");
-            @import "base.css";
-            @font-face { font-family: Serif; src: url("fonts/serif.woff2") format("woff2"), url(https://cdn.example/serif.woff2); }
-            """.trimIndent()
-        )
-        profileRoot.resolve("theme/base.css").writeText("body { color: black; }")
-        profileRoot.resolve("theme/print.css").writeText("@page { size: A4; }")
-
         val png = byteArrayOf(-119, 80, 78, 71)
-        val document = ResolvedDocument(
-            DocumentDescriptor.empty(), Meta.EMPTY, body, LabelIndex(emptyMap()), emptyList(),
-            mapOf("figures/plot.png" to Data.wrapValue<Binary>(png.asBinary())), emptyList(),
-        )
-        val pkg = Context { plugin(SnarkHtml) }.request(SnarkHtml).readPackage(packageRoot)
-        val request = PdfRequest(document, pkg, JournalProfile.read(profileRoot))
+        val request = pdfRequest(
+            root, body, manifest, profile, mapOf("figures/plot.png" to Data.wrapValue<Binary>(png.asBinary())),
+        ) { profileRoot ->
+            profileRoot.resolve("theme/fonts").createDirectories()
+            profileRoot.resolve("theme/fonts/serif.woff2").writeBytes(byteArrayOf(1, 2, 3))
+            profileRoot.resolve("theme/article.css").writeText(
+                """
+                @import url("https://fonts.googleapis.com/css2?family=Onest");
+                @import "base.css";
+                @font-face { font-family: Serif; src: url("fonts/serif.woff2") format("woff2"), url(https://cdn.example/serif.woff2); }
+                """.trimIndent()
+            )
+            profileRoot.resolve("theme/base.css").writeText("body { color: black; }")
+            profileRoot.resolve("theme/print.css").writeText("@page { size: A4; }")
+        }
         val file = writePrintHtml(request, root.resolve("out"))
         val html = file.readText()
         val page = Jsoup.parse(html)

@@ -1860,3 +1860,29 @@ one online build on each machine until the JS target question is decided.
   - The example profile loads its web fonts from Google Fonts in `article.css`; for the PDF it should ship them in
     `theme/fonts/` (T4).
 - Questions: none
+
+## R0-08 T3 — 2026-11-17
+
+- Status: done
+- Changed: `snark-pdf/src/jvmMain/kotlin/space/kscience/snark/pdf/ChromiumPdfExporter.kt` (new),
+  `src/jvmTest/kotlin/ChromiumPdfExporterTest.kt` (new), `TestRequests.kt` (new: shared request of the tests),
+  `PrintHtmlTest.kt` (uses it); README template and README of `snark-pdf`; `CHANGELOG.md`
+- Tests: `theBrowserIsFoundAndAMissingOneIsReported` — `SNARK_CHROMIUM` wins over the `PATH`, which wins over the
+  usual places; an invalid `PATH` entry is skipped; a variable naming no file finds nothing; versions from
+  `--version` output and from the version directory (the highest of `131.0.6778.86` and `99.0.1.2`); without a
+  browser the export returns one `pdf.engine.missing` with the variable in its hint; `ARCHIVE` is not supported and
+  gives `pdf.variant`. `aPdfIsPrinted` (tag `external`, ran here with the installed Edge 157) — the exporter id is
+  `chromium-157`, a document with a heading and MathML prints to a PDF without diagnostics.
+  `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - The environment variable is `SNARK_CHROMIUM`; the parameter is the constructor's `executable`. Search order:
+    variable, `PATH` (`chrome`, `chromium`, `chromium-browser`, `google-chrome`, `google-chrome-stable`, `msedge`,
+    `microsoft-edge`), then the usual places on Windows, macOS and Linux.
+  - The version: on Windows from the version directory next to the executable (Chrome on Windows opens a window
+    for `--version`), elsewhere from `--version`. The id is `chromium-<major>`, or `chromium` when unknown.
+  - Browser output is not reported on success: Chromium writes errors of its own (task manager) on every run.
+    On failure (exit code, timeout, no file) `pdf.engine` carries the last ten lines. Chromium's own header and
+    footer are off (`--no-pdf-header-footer`), bookmarks on (`--generate-pdf-document-outline`); a temporary
+    browser profile and the print HTML are deleted after the run.
+- Findings outside the task scope: none
+- Questions: none

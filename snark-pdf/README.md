@@ -47,3 +47,16 @@ Classes of the title block: `snark-title-block`, `snark-journal`, `snark-title`,
 
 A `PdfExporter` turns the print HTML into a PDF with an external engine; a plugin provides it as `snark.pdfExporter`
 content. `PdfVariant.READER` is the PDF for readers; `ARCHIVE` (PDF/A-2b) is not available in R0.
+
+`ChromiumPdfExporter` prints with Chromium headless: an installed Google Chrome, Chromium or Microsoft Edge. It
+draws MathML, takes the running head and page numbers from the CSS `@page` rules of the profile and makes
+bookmarks from the headings:
+
+```kotlin
+val diagnostics = ChromiumPdfExporter().export(request, Path("build/snark/article.pdf"))
+```
+
+The browser is the one named by `SNARK_CHROMIUM`, otherwise the first of Chrome, Chromium or Edge on the `PATH`
+or in its usual installation place. Without a browser the export gives `pdf.engine.missing` with what to install;
+a failed print gives `pdf.engine` with the last lines of the browser output. The engine id, such as `chromium-157`,
+is written to the build manifest.

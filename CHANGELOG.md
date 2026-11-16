@@ -90,6 +90,8 @@
   self-contained print HTML with a title block from the manifest (titles, authors with affiliations, abstracts,
   keywords, license, DOI, date) and the profile's style sheets inside; nothing is loaded from the network.
   Manifests may give `date` and `doi`.
+- `snark-pdf`: `ChromiumPdfExporter` prints the reader PDF with Chromium headless (Chrome, Chromium or Edge from
+  `SNARK_CHROMIUM`, the `PATH` or the usual places); a missing browser is the diagnostic `pdf.engine.missing`.
 - `snark-agents`: operations `package.check` (MCP tool `check`, right `package.check`) and `diagnostic.explain`
   (`explain_diagnostic`) over `SnarkCommands.check`, which renders the package in strict mode and runs the check
   catalog; long operations report progress, sent to MCP clients as progress notifications. `SnarkAgents` loads
