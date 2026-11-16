@@ -1,0 +1,30 @@
+D	(\mu_1 \oplus \mu_2)(n) = \begin{cases} \mu_1(n), & n \in \operatorname{dom}(\mu_1), \\ \mu_2(n), & n \in \operatorname{dom}(\mu_2) \setminus \operatorname{dom}(\mu_1), \\ \text{не определено} & \text{иначе.} \end{cases}
+D	\kappa(n) = H\bigl(\mathrm{ver} \parallel \mathrm{enc}(\hat\mu(n)) \parallel h(I(n)) \parallel \mathrm{id}(f)\bigr)
+D	\hat\mu(n) = \mu_n \oplus \beta(p_{k-1}) \oplus \beta(p_{k-2}) \oplus \cdots \oplus \beta(\varepsilon) \oplus \mu_x
+D	\begin{pmatrix} a_{11} & a_{12} \\ a_{21} & a_{22} \end{pmatrix}
+I	I(n), \kappa(n) = H(\operatorname{ver} \parallel \operatorname{enc}(\hat{\mu}(n)) \parallel h(I(n)) \parallel \operatorname{id}(f))
+I	\delta: \mathcal{N} \rightharpoonup \mathcal{M} \times \mathcal{G}(T)
+I	\varepsilon = p_{0} \prec p_{1} \prec \cdots \prec p_{k-1} \prec n
+I	\tau: \mathcal{N} \times \mathcal{N} \rightharpoonup \mathcal{L}
+I	A: \mathcal{D}(T_{1}) \times \mathcal{M} \to \mathcal{D}(T_{2})
+I	\sigma_{p} = \tau_{1}(p, \cdot) \circ \tau_{2}(p, \cdot)^{-1}
+I	V = \operatorname{dom}(\delta) \cup \operatorname{dom}(\beta)
+I	(\mu \oplus \nu) \oplus \rho = \mu \oplus (\nu \oplus \rho)
+I	n = \langle t_{1}, \dots, t_{k}\rangle \in \Sigma^{*}
+I	f(\hat{\mu}(n) \oplus c, \operatorname{force}(g_{n}))
+I	(\Delta_{1} \cup \Delta_{2}) = \operatorname{max}
+I	\mathit{Aff} = \{n : \kappa'(n) \ne \kappa(n)\}
+I	u = v_{0} \to v_{1} \to \cdots \to v_{j} = v
+I	\tau_{1}(p, n) = \sigma_{p}(\tau_{2}(p, n))
+I	\mu \oplus \nu \oplus \mu = \mu \oplus \nu
+I	(t, a, n, \varphi_{1} \cdots \varphi_{j})
+I	\downarrow n \cap \Delta \ne \varnothing
+I	f: \mathcal{M} \times T_{1} \to T_{2}
+I	\mathit{Aff} \subseteq \uparrow\Delta
+I	n \notin \operatorname{dom}(\mu)
+I	N = |\operatorname{dom}(\delta)|
+I	\mu, \nu, \rho \in \mathcal{M}
+I	(c[\tau \mapsto f \circ \tau])
+I	\uparrow\Delta \cap k^{-1}(C)
+I	\Theta(N \cdot d \cdot |\mu|)
+I	\uparrow\{n\} \cap k^{-1}(C)

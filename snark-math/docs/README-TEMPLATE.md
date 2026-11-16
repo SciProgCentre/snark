@@ -30,3 +30,16 @@ A renderer is provided by a context plugin as content of type `snark.mathRendere
 `MathCache.of(packageDirectory)` keeps rendered formulas in `.snark/cache/math` of the package. A formula found
 there is not rendered again; failed formulas are not stored. The key includes `MathRenderer.id`, so a new version
 of an engine renders everything anew. The directory can be deleted at any time and should not be committed.
+
+## Pandoc renderer
+
+`PandocMathRenderer` converts a whole batch with one call of Pandoc. Pandoc is taken from the `PATH` or from the
+given directory; `Pandoc.execute` downloads it there when it is not found.
+
+```kotlin
+val renderer = PandocMathRenderer(Path("pandoc"))
+renderer.id   // "pandoc-3.14"
+```
+
+A formula that TeX can't read gives `MathResult.Failed` with the reason and the position, for example
+`unexpected end of input at position 10`; the other formulas of the batch are not affected.

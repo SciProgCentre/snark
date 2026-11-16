@@ -10,6 +10,8 @@ kscience {
     jvmMain {
         // renderers are provided by context plugins and used by passes over a resolved document
         api(projects.snarkDocuments)
+        // the formula engine of R0 is Pandoc, an external process
+        implementation(projects.snarkPandoc)
     }
     jvmTest {
         implementation(kotlin("test"))

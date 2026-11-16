@@ -1213,3 +1213,49 @@ one online build on each machine until the JS target question is decided.
   - Diagram tasks T4, T5 and T7 (the Mermaid part) and the test T8 contradict the owner decision D of
     2026-11-15 (interactive Mermaid stays): they need a new scope before they start. The math tasks T2 and T3
     do not depend on it.
+
+## Owner decision — 2026-11-16 (R0-05, diagrams)
+
+- Decision D of 2026-11-15 is made concrete: the diagram tasks do both. `DiagramPass` builds the static SVG
+  as the spec says (`mmdc`, cache in `figures/generated/`), and this SVG is what PDF, JATS and a page without
+  JavaScript show. In HTML the local script may replace it with the interactive Mermaid diagram (click
+  handlers, figure 3). Mermaid is not loaded from a CDN. T8 asserts "no external scripts", not "no scripts".
+
+## R0-05 T2 — 2026-11-16
+
+- Status: done
+- Changed: `snark-math/src/jvmMain/kotlin/space/kscience/snark/math/PandocMathRenderer.kt` (new);
+  `snark-math/build.gradle.kts` (dependency on `snark-pandoc`);
+  `snark-math/src/jvmTest/kotlin/PandocMathRendererTest.kt`, `snark-math/src/jvmTest/resources/formulas.tsv`;
+  README template and README of `snark-math`; `CHANGELOG.md`
+- Tests: `articleFormulasBecomeMathml` (tag `external`, skipped without Pandoc; ran here with Pandoc 3.14) —
+  30 formulas plus one with a dollar sign, quotes and a line break give MathML without the `math` element and
+  the annotation; `cases` with Cyrillic `\text{}`, `\operatorname` and a matrix are checked by their elements;
+  an unknown command and an unclosed group give `Failed` with the reason while the rest of the batch is
+  rendered; a second call gives the same results. `brokenBatchIsRenderedFormulaByFormula` (no Pandoc, the
+  process is replaced) — a batch with a wrong number of results is repeated formula by formula, and a failed
+  call becomes `Failed` for that formula only. `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - The batch is a document in the Pandoc `native` format (`Para [Math InlineMath "…"]` per formula), not
+    Markdown with `$…$` and marker paragraphs: a `$`, an empty line or a marker inside a formula can't break
+    it, and the output is a paragraph per formula (`--wrap=none`).
+  - Pandoc does not fail on a formula it can't convert: it leaves the TeX in the output and writes a warning.
+    Such a paragraph becomes `Failed` with the `unexpected …` line of the warning and the position. The
+    formula-by-formula repeat is therefore only for a failed call or a wrong number of paragraphs.
+  - `id` is `pandoc-<version>` from `pandoc --version`, asked on the first use.
+  - The renderer takes the Pandoc location as a parameter (default `./pandoc`, as `Pandoc.execute`).
+  - The test set is 29 formulas of the example article and one matrix written for the test: the example has
+    only Section 4, and it has no matrices.
+- Findings outside the task scope:
+  - Measurement (И-09): all 387 formulas of the example (209 distinct; the spec says 417 for the full paper)
+    are converted by one Pandoc 3.14 call in about 0.15 s, with no failures.
+  - Pandoc MathML against KaTeX: no formula of the example fails to convert. A visual comparison was not
+    made (it needs a browser); to look at when T7 switches the example. Seen in the markup: `\operatorname`
+    and `\mathrm` give `<mi mathvariant="normal">`, `\bigl`/`\bigr` give `<mo maxsize="1.2em">`, cells of
+    `cases` carry an inline `style="text-align: left"`.
+  - Pandoc 3.14 prints "Deprecated: --mathml. Use --math-method=mathml instead". `PandocCommandBuilder` has
+    only `mathML()`, and older versions don't know the new option; the warning is harmless for now.
+  - `snark-pandoc` has no `maven-publish`, while `snark-math` and `snark-cite` are published: a published
+    `snark-math` would refer to an artifact that is not published.
+  - There is no Node.js and no `mmdc` on this machine: T7 needs them once to generate `figures/generated/`.
+- Questions: none
