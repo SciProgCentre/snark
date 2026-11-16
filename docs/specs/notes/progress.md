@@ -1355,3 +1355,41 @@ one online build on each machine until the JS target question is decided.
     instead of being skipped, because `mmdc` is now on the `PATH`. The variable is not yet set for the user.
   - T7 still has to replace the hand-written `mermaid-sample.svg` with real `mmdc` output.
 - Questions: none
+
+## R0-05 T5 — 2026-11-16
+
+- Status: done
+- Changed: `snark-math/src/jvmMain/kotlin/space/kscience/snark/math/DiagramPass.kt` (new),
+  `snark-math/src/jvmTest/kotlin/DiagramPassTest.kt` (new); README template and README of `snark-math`;
+  `CHANGELOG.md`
+- Tests: `existingFilesAreUsedAndMissingOnesAreDrawn` — a document with a `mermaid` code block whose file is in
+  `figures/generated/` and a raw `pre.mermaid` inside a captioned figure without a file: the stub renderer is
+  called only for the raw block, with the source as Mermaid reads it in a browser (`<br/>` kept, `&amp;`
+  decoded, indentation removed); its file is written into the package and added to `assets`; both blocks become
+  `figure.snark-diagram` with the image and the source; the image inside the figure takes its caption as `alt`;
+  an unused file gives `diagram.orphan` (`INFO`); a second pass and a build without a renderer that reads the
+  written file give the same HTML. `aDiagramWithoutFileAndRendererIsReported` — with `strict` both diagrams give
+  `diagram.missing` (`ERROR`) and stay as they are. `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - The constructor is `DiagramPass(renderers, render = true, strict = false, order = 300)`. The package
+    directory is not a constructor parameter: a pass of a context plugin (T6) serves every document, so the
+    directory comes from the document metadata `packageRoot`, like `profileRoot` for `CitePass`. Who sets it is
+    T6/T7. Files are looked for first among the document files (`assets`), then in `packageRoot`.
+  - `render` is the mode of the spec: `false` (a check) only reads files.
+  - Besides `pre > code.language-mermaid` the pass takes raw `pre.mermaid` (owner decision 2026-11-16). Its
+    source is the inner HTML with entities decoded and `<br>` written as `<br/>`, without common indentation, as
+    Mermaid reads it in a browser, so both forms of the same diagram have the same key.
+  - A diagram the renderer can't draw is reported as `diagram.render` (not in the spec) and stays as it is.
+  - The figure has `data-language` and the id of the block. The source is in `details > pre > code` without the
+    `language-mermaid` class, so neither the pass nor the current client script takes it again. `alt` is
+    `accTitle` of the source, the caption of the enclosing figure or `mermaid diagram`; `summary` is the language.
+  - A block inside a figure becomes a nested `figure.snark-diagram`; the outer figure and its caption stay.
+- Findings outside the task scope:
+  - `src` is `figures/generated/<key>.svg`, relative to the document as the spec says. The site pass runs after
+    link resolution, so the link is not resolved to `<route>/figures/generated/…`, and `document()` serves only
+    files that were in the site data before the build: a file drawn in this build is served from the next build.
+    T7 has to resolve the link and serve the files (`ResolvedDocument.assets` now holds them).
+  - Figure 3 of the article has an interactive `pre.mermaid` and a static PNG in `.figure-static`; after the pass
+    the interactive part holds an SVG too. T7 decides whether the PNG stays and how the local script restores the
+    click handlers from `details.snark-diagram-source`.
+- Questions: none

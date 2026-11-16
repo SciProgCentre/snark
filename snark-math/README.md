@@ -108,3 +108,27 @@ launch options file, `puppeteerConfigFile = Path.of("puppeteer.json")` with
 The key of a diagram, `DiagramRenderer.key(source)`, is the first 16 digits of the SHA-256 of its source. Mermaid
 puts random parts into ids, so the SVG is passed through `normalizeSvg`: other ids become `diagram-<key>-<n>` and
 the references to them follow, and the same diagram gives the same file in every build.
+
+## Diagram pass
+
+`DiagramPass` replaces the diagrams of a rendered document with SVG files kept in the package. A diagram is a
+Markdown code block `mermaid` or a raw HTML block `<pre class="mermaid">`:
+
+```kotlin
+val meta = Meta { DiagramPass.PACKAGE_ROOT_KEY put packageDirectory.toAbsolutePath().toString() }
+val options = RenderOptions(passes = listOf(DiagramPass(listOf(renderer))), meta = meta)
+```
+
+The file of a diagram is `figures/generated/<key>.svg`. A file that exists is used, so `mmdc` is not called; a
+missing one is drawn and written into the package directory. Commit `figures/generated/`: a build on a machine
+without mermaid-cli then finds every diagram. The block becomes
+
+```html
+<figure class="snark-diagram" data-language="mermaid"><img src="figures/generated/1f0e…svg" alt="…">
+  <details class="snark-diagram-source"><summary>mermaid</summary><pre><code>flowchart LR …</code></pre></details></figure>
+```
+
+The text of the image is `accTitle` of the diagram or the caption of the enclosing figure. A page script may
+draw an interactive diagram from the kept source. Diagnostics: `diagram.missing` when there is no file and no
+renderer (an error with `strict = true`), `diagram.render` when the renderer fails, `diagram.orphan` (`INFO`) for
+files that no diagram uses. With `render = false` the pass only reads files, as a check does.

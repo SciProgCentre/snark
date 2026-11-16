@@ -54,6 +54,10 @@
   found on the `PATH`, theme from a Mermaid configuration file, optional Puppeteer launch options for an installed
   browser); `normalizeSvg` renumbers the ids of an SVG, so
   the same diagram gives the same file. The example profile has the diagram theme in `theme/mermaid.json`.
+- `snark-math`: `DiagramPass` replaces Mermaid blocks (`pre > code.language-mermaid` and raw `pre.mermaid`) with
+  `figure.snark-diagram`: the image `figures/generated/<key>.svg` and the source in `details.snark-diagram-source`.
+  A committed file is used as it is; a missing one is drawn and written into the package (`packageRoot` in the
+  document metadata) or reported as `diagram.missing`. Unused files are reported as `diagram.orphan`.
 - `snark-cite`: the `SnarkCite` plugin adds `CitePass` to every document of the context; the pass is configured by
   the document metadata (`bibliography` of the manifest, `citation.style` and `citation.locale` of the journal
   profile). `snark-package` puts the profile directory into the render metadata (`profileRoot`,
