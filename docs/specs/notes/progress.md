@@ -1950,3 +1950,19 @@ one online build on each machine until the JS target question is decided.
     --format pdf` is R0-10.
 - Findings outside the task scope: none
 - Questions: none
+
+## R0-08 T7 — 2026-11-17
+
+- Status: done (ARCHIVE not supported in R0)
+- Changed: `docs/specs/R1-R3-backlog.md` (R1-10 "Архивный PDF")
+- Tests: `ChromiumPdfExporterTest.theBrowserIsFoundAndAMissingOneIsReported` already asserts
+  `supports(ARCHIVE) = false` and the `pdf.variant` error for an `ARCHIVE` request. `./gradlew check --offline`:
+  passed.
+- Result: Chromium, the engine of decision D1, can't write PDF/A-2b; `ChromiumPdfExporter.supports(ARCHIVE)` is
+  `false`, and the archive PDF is entry R1-10 of the backlog (WeasyPrint with SVG formulas or a Typst writer;
+  veraPDF as an optional CI step then). No veraPDF step in R0.
+- R0-08 is complete (T1–T7). Acceptance: the PDF of the example article is printed with all formulas and
+  diagrams and embedded fonts; numbers and references agree with the HTML (T6); two builds are equal after
+  normalizing Chromium's structure ids (rule pinned in T6); without a browser the export ends with
+  `pdf.engine.missing`. `snark build --format pdf` itself is R0-10 T3.
+- Questions: none
