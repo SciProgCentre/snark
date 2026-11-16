@@ -52,7 +52,7 @@ Snapshots of the problem spots: [WeasyPrint prints MathML as text](pdf-engine/we
 - Typst gives the best typography, PDF/A and reproducibility, but needs a second writer with explicit numbers —
   the HTML/PDF agreement would no longer hold by construction.
 
-## Decision (recommendation, to be confirmed by the owner)
+## Decision (confirmed by the owner 2026-11-17)
 
 - **READER PDF: Chromium headless** behind `PdfExporter` (`chromium-<version>`), found as Chrome, Chromium or Edge
   on the usual paths, the `PATH`, an environment variable or a parameter. Metadata (author, keywords, language,

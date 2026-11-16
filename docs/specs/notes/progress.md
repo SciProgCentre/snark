@@ -1824,3 +1824,9 @@ one online build on each machine until the JS target question is decided.
 - Findings outside the task scope: print CSS needs equation numbers beside formulas, diagrams scaled to the page
   and captions kept with figures (T4).
 - Questions: confirm D1 (Chromium for READER, no PDF/A in R0).
+
+## Owner decision — 2026-11-17
+
+- D1: the reader PDF is built with Chromium headless (installed Chrome, Chromium or Edge); `PdfExporter`
+  `supports(ARCHIVE) = false` in R0, PDF/A-2b goes to the R1 backlog (WeasyPrint with SVG formulas or a Typst
+  writer).
