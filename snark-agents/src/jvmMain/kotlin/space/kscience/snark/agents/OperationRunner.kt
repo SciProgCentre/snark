@@ -9,6 +9,7 @@ import space.kscience.dataforge.context.PluginFactory
 import space.kscience.dataforge.context.PluginTag
 import space.kscience.dataforge.context.gather
 import space.kscience.dataforge.meta.Meta
+import space.kscience.snark.check.SnarkCheck
 import space.kscience.dataforge.names.Name
 import space.kscience.dataforge.names.NameToken
 import space.kscience.dataforge.names.asName
@@ -111,9 +112,12 @@ public class OperationRunner(
 public class SnarkAgents : AbstractPlugin() {
     override val tag: PluginTag get() = Companion.tag
 
-    // the read operations of this module; other plugins add theirs in the same way
+    // package.check needs the check catalog
+    override fun dependsOn(): Map<PluginFactory<*>, Meta> = mapOf(SnarkCheck to Meta.EMPTY)
+
+    // the operations of this module; other plugins add theirs in the same way
     override fun content(target: String): Map<Name, Any> = when (target) {
-        Operation.DF_TYPE -> readOperations(context).associateBy { NameToken(it.id).asName() }
+        Operation.DF_TYPE -> (readOperations(context) + checkOperations(context)).associateBy { NameToken(it.id).asName() }
         else -> super.content(target)
     }
 

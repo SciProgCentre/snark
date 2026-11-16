@@ -4,6 +4,8 @@ import io.modelcontextprotocol.kotlin.sdk.server.Server
 import io.modelcontextprotocol.kotlin.sdk.server.ServerOptions
 import io.modelcontextprotocol.kotlin.sdk.types.CallToolResult
 import io.modelcontextprotocol.kotlin.sdk.types.Implementation
+import io.modelcontextprotocol.kotlin.sdk.types.ProgressNotification
+import io.modelcontextprotocol.kotlin.sdk.types.ProgressNotificationParams
 import io.modelcontextprotocol.kotlin.sdk.types.ServerCapabilities
 import io.modelcontextprotocol.kotlin.sdk.types.TextContent
 import io.modelcontextprotocol.kotlin.sdk.types.ToolSchema
@@ -108,7 +110,12 @@ public fun OperationRunner.mcpServer(
             outputSchema = operation.outputSerializer.descriptor.toolSchema(operation.id),
         ) { request ->
             try {
-                val output = run(operation.id, call(), request.arguments ?: JsonObject(emptyMap()))
+                // a client that sends a progress token gets the progress of long operations as notifications
+                val token = request.meta?.progressToken
+                val context = if (token == null) call() else call().withProgress { progress, total, message ->
+                    notification(ProgressNotification(ProgressNotificationParams(token, progress, total, message)))
+                }
+                val output = run(operation.id, context, request.arguments ?: JsonObject(emptyMap()))
                 CallToolResult(
                     content = listOf(TextContent(text = OperationRunner.json.encodeToString(JsonElement.serializer(), output))),
                     structuredContent = output as JsonObject,

@@ -4,7 +4,9 @@ import io.modelcontextprotocol.kotlin.sdk.server.StdioServerTransport
 import io.modelcontextprotocol.kotlin.sdk.client.Client
 import io.modelcontextprotocol.kotlin.sdk.client.StdioClientTransport
 import io.modelcontextprotocol.kotlin.sdk.types.CallToolResult
+import io.modelcontextprotocol.kotlin.sdk.shared.RequestOptions
 import io.modelcontextprotocol.kotlin.sdk.types.Implementation
+import io.modelcontextprotocol.kotlin.sdk.types.Progress
 import io.modelcontextprotocol.kotlin.sdk.types.TextContent
 import kotlinx.coroutines.runBlocking
 import kotlinx.io.asSink
@@ -62,7 +64,10 @@ class McpToolsTest {
         // the tools are the operations of the catalog, with schemas derived from the serializers
         val tools = client.listTools().tools
         assertEquals(
-            listOf("find_references", "get_bibliography", "get_object", "list_objects", "package_info", "profile_requirements"),
+            listOf(
+                "check", "explain_diagnostic", "find_references", "get_bibliography", "get_object", "list_objects",
+                "package_info", "profile_requirements",
+            ),
             tools.map { it.name }.sorted()
         )
         val getObject = tools.first { it.name == "get_object" }
@@ -100,6 +105,26 @@ class McpToolsTest {
             requirements["counters"]!!.jsonObject["figure"]!!.jsonObject["prefix"]!!.jsonObject["en"]!!.jsonPrimitive.content
         )
 
+        // the check runs offline on one group and reports its progress: the rendering, then each check
+        scopes = setOf("package.read", CHECK_SCOPE)
+        val progress = mutableListOf<Progress>()
+        val report = client.callTool(
+            "check", mapOf("offline" to true, "groups" to listOf("structure")),
+            options = RequestOptions(onProgress = { synchronized(progress) { progress += it } }),
+        ).structured()
+        val results = report["results"]!!.jsonArray.map { it.jsonObject }
+        assertTrue(results.all { it["group"]!!.jsonPrimitive.content == "structure" })
+        // the five references to the chapters that are not in the example
+        assertEquals(5, results.count { it["code"]!!.jsonPrimitive.content == "ref.unknown" })
+        assertEquals("not_run", results.first { it["check"]!!.jsonPrimitive.content == "structure.links.external" }["severity"]!!.jsonPrimitive.content)
+        assertEquals(pkg.versionHash, report["versionHash"]!!.jsonPrimitive.content)
+        val steps = synchronized(progress) { progress.toList() }
+        assertTrue(steps.size >= 2 && steps.zipWithNext().all { (a, b) -> a.progress <= b.progress }, steps.toString())
+        assertEquals(steps.last().total, steps.last().progress)
+        val explanation = tool("explain_diagnostic", "code" to "ref.unknown").structured()
+        assertEquals("structure.labels", explanation["check"]!!.jsonPrimitive.content)
+        assertEquals(true, tool("explain_diagnostic", "code" to "no.such.code").isError)
+
         // a failure is an error result with the message: an unknown key, then a call without the right
         val unknown = tool("get_object", "key" to "fig-missing")
         assertEquals(true, unknown.isError)
@@ -109,7 +134,7 @@ class McpToolsTest {
         assertContains((denied.content.first() as TextContent).text, "`package.read`")
 
         // every call is in the event log
-        assertEquals(9, events.events.size)
+        assertEquals(12, events.events.size)
         assertEquals(listOf(Event.ERROR, Event.DENIED), events.events.takeLast(2).map { it.outcome })
         client.close()
         server.close()

@@ -1,11 +1,7 @@
 package space.kscience.snark.check
 
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.buildJsonArray
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
-import kotlinx.serialization.json.putJsonObject
 import space.kscience.dataforge.meta.get
 import space.kscience.dataforge.meta.string
 import space.kscience.snark.html.document.Diagnostic
@@ -63,18 +59,24 @@ private val resultOrder: Comparator<CheckResult> = compareBy<CheckResult>(
  * The journal profile sets the severity of a check (`checks.<id>.severity`); `off` does not run it. A network check
  * gives one `NOT_RUN` result offline or when the network fails, never a pass. A check that fails with an exception
  * is reported as `check.failed`.
+ *
+ * @param onCheck called before each check with the number of checks done, their total and the check, to show
+ * the progress of a long run
  */
 public suspend fun runChecks(
     context: CheckContext,
     checks: Collection<PackageCheck>,
     tool: String = CheckReport.TOOL,
+    onCheck: suspend (done: Int, total: Int, check: PackageCheck) -> Unit = { _, _, _ -> },
 ): CheckReport {
     // the dates of network responses give the date of the data in the report
     val http = RecordingCheckHttp(context.http)
     val checkContext = context.copy(http = http)
     // checks that ran: not switched off and not skipped offline
     val ran = mutableSetOf<String>()
-    val results = checks.sortedBy { it.id }.flatMap { check ->
+    val sorted = checks.sortedBy { it.id }
+    val results = sorted.withIndex().flatMap { (index, check) ->
+        onCheck(index, sorted.size, check)
         val config = context.profile.checkConfig(check.id)
         val configured = config["severity"].string?.lowercase()
         if (configured == "off") return@flatMap emptyList()
@@ -150,40 +152,62 @@ private fun failed(check: PackageCheck, e: Exception) = Diagnostic(
     hint = "Report the problem to the authors of the check; the other checks are not affected.",
 )
 
-private val json = Json { prettyPrint = true }
+/** @param line line in the fragment source, if known */
+@Serializable
+public data class CheckLocationData(val fragment: String, val line: Int? = null)
+
+/** One result of a report in its JSON form; [severity] is `error`, `warning`, `info` or `not_run`. */
+@Serializable
+public data class CheckResultData(
+    val check: String,
+    val group: String,
+    val code: String,
+    val severity: String,
+    val message: String,
+    val location: CheckLocationData? = null,
+    val hint: String? = null,
+)
+
+/**
+ * The JSON form of a [CheckReport], described by `docs/report.schema.json`: the file `toJson()` writes and the
+ * output of the operation `package.check`. Severities are in lower case, as in a profile.
+ */
+@Serializable
+public data class CheckReportData(
+    val schemaVersion: Int,
+    val packageId: String,
+    val versionHash: String,
+    val profile: String,
+    val tool: String,
+    val results: List<CheckResultData>,
+    val summary: Map<String, Int>,
+    val level: String,
+    val dataDate: String? = null,
+)
 
 private fun Severity.key(): String = name.lowercase()
 
-/**
- * The report as JSON with the fields of [CheckReport]; severities are written in lower case, as in a profile.
- * The same report gives the same text.
- */
-public fun CheckReport.toJson(): String = json.encodeToString(JsonObject.serializer(), buildJsonObject {
-    put("schemaVersion", schemaVersion)
-    put("packageId", packageId)
-    put("versionHash", versionHash)
-    put("profile", profile)
-    put("tool", tool)
-    put("results", buildJsonArray {
-        results.forEach { result ->
-            val diagnostic = result.diagnostic
-            add(buildJsonObject {
-                put("check", result.check)
-                put("group", result.group)
-                put("code", diagnostic.code)
-                put("severity", diagnostic.severity.key())
-                put("message", diagnostic.message)
-                diagnostic.location?.let { location ->
-                    putJsonObject("location") {
-                        put("fragment", location.fragment)
-                        location.line?.let { put("line", it) }
-                    }
-                }
-                diagnostic.hint?.let { put("hint", it) }
-            })
-        }
-    })
-    putJsonObject("summary") { summary.forEach { (severity, count) -> put(severity.key(), count) } }
-    put("level", level)
-    dataDate?.let { put("dataDate", it) }
-}) + "\n"
+/** The report in its JSON form. */
+public fun CheckReport.toData(): CheckReportData = CheckReportData(
+    schemaVersion = schemaVersion,
+    packageId = packageId,
+    versionHash = versionHash,
+    profile = profile,
+    tool = tool,
+    results = results.map { result ->
+        val diagnostic = result.diagnostic
+        CheckResultData(
+            result.check, result.group, diagnostic.code, diagnostic.severity.key(), diagnostic.message,
+            diagnostic.location?.let { CheckLocationData(it.fragment, it.line) }, diagnostic.hint,
+        )
+    },
+    summary = summary.entries.associate { (severity, count) -> severity.key() to count },
+    level = level,
+    dataDate = dataDate,
+)
+
+// absent values are left out, so the file has only the fields that have a value
+private val json = Json { prettyPrint = true; explicitNulls = false }
+
+/** The report as JSON (see [CheckReportData]). The same report gives the same text. */
+public fun CheckReport.toJson(): String = json.encodeToString(CheckReportData.serializer(), toData()) + "\n"

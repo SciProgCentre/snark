@@ -83,12 +83,18 @@ public class OperationContext private constructor(
     public val actor: Actor,
     public val events: EventLog,
     private val cache: DocumentCache,
+    /** Where a long operation reports how far it is; MCP sends it as progress notifications. */
+    public val progress: ProgressReporter = ProgressReporter.NONE,
 ) {
     public constructor(pkg: ResearchPackage, profile: JournalProfile, actor: Actor, events: EventLog) :
             this(pkg, profile, actor, events, DocumentCache())
 
     /** The same package, profile, log and rendered document for another [actor]. */
-    public fun withActor(actor: Actor): OperationContext = OperationContext(pkg, profile, actor, events, cache)
+    public fun withActor(actor: Actor): OperationContext = OperationContext(pkg, profile, actor, events, cache, progress)
+
+    /** The same context that reports progress to [progress]. */
+    public fun withProgress(progress: ProgressReporter): OperationContext =
+        OperationContext(pkg, profile, actor, events, cache, progress)
 
     /**
      * Address of the package version or, with a [key], of its node:
@@ -109,6 +115,18 @@ public class OperationContext private constructor(
     /** The package as a graph of nodes, see [ResearchObject]. */
     public suspend fun researchObject(context: Context): ResearchObject =
         ResearchObject.build(pkg, profile, document(context))
+}
+
+/**
+ * Receives the progress of a long operation: [progress] grows with every step, [total] is known or `null`.
+ */
+public fun interface ProgressReporter {
+    public suspend fun report(progress: Double, total: Double?, message: String?)
+
+    public companion object {
+        /** Progress that nobody watches. */
+        public val NONE: ProgressReporter = ProgressReporter { _, _, _ -> }
+    }
 }
 
 /** The rendered document of a package version, shared by the contexts of one session. */

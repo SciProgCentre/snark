@@ -1766,3 +1766,43 @@ one online build on each machine until the JS target question is decided.
 ## Owner decision — 2026-11-16
 
 - R0-07 T9 (`language.spelling` with LanguageTool, decision D5) moves to R1-08. R0-07 is closed with T1–T8.
+
+## R0-11 T3 — 2026-11-16
+
+- Status: done in the scope agreed with the owner (`package.build` moves to R0-10 T2)
+- Owner decisions 2026-11-16 (the spec has a dependency loop: R0-11 T3 builds the operations "over
+  `SnarkCommands`", R0-10 puts `SnarkCommands` in `snark-cli` and makes `snark-cli` call the operations, which would
+  make `snark-agents` and `snark-cli` depend on each other):
+  - `SnarkCommands` lives in `snark-agents`; `snark-cli` (R0-10) will be argument parsing over `OperationRunner`.
+  - T3 covers `package.check` and `diagnostic.explain`; `package.build` is added with `SnarkCommands.build` in
+    R0-10 T2 (the HTML build does not exist yet, PDF and JATS come in R0-08/R0-09).
+- Changed: `snark-agents`: `SnarkCommands.kt` (new: `SnarkCommands.check`, `CheckOptions`), `CheckOperations.kt`
+  (new: `package.check`, `diagnostic.explain`, `CHECK_SCOPE`), `Operation.kt` (`ProgressReporter`,
+  `OperationContext.progress`, `withProgress`), `McpTools.kt` (progress notifications), `OperationRunner.kt`
+  (`SnarkAgents` adds the operations and depends on `SnarkCheck`), `build.gradle.kts` (`api(projects.snarkCheck)`),
+  `McpToolsTest.kt`; `snark-check`: `CheckReport.kt` (`CheckReportData`, `toData()`, `toJson()` through it,
+  `runChecks(onCheck)`), `DiagnosticCatalog.kt` and `diagnostics.json` (new), `AcceptanceTest.kt`; README
+  templates and READMEs of both modules; `CHANGELOG.md`
+- Tests: `readToolsOfTheCatalogAnswerAnMcpClient` (extended) — the MCP tools now include `check` and
+  `explain_diagnostic`; `check` with `offline: true, groups: [structure]` over the in-memory MCP client returns
+  only structure results, the five known `ref.unknown` and `structure.links.external` as `not_run`, with the
+  version hash of the package; the client gets progress notifications that grow to their total;
+  `explain_diagnostic` explains `ref.unknown` and gives an error result for an unknown code; 12 events in the log.
+  `AcceptanceTest` — every check id and every code the broken packages produce has an explanation. The existing
+  JSON report tests pass unchanged with `toJson()` built on `CheckReportData`. `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - `SnarkCommands.check(context, pkg, profile, options, progress)` plus `check(root, context, options)`: the
+    spec's `check(root, options)` has no context, but `snarkContext()` is R0-10 T1; the context is a parameter.
+    `CheckOptions(offline = true, groups, tool)`; unknown groups are rejected.
+  - `package.check` output is `CheckReportData`, the same JSON as `toJson()`, so the tool's output schema and the
+    report file have one source. The input is `offline` (default `true`) and `groups`.
+  - `diagnostic.explain` reads `DiagnosticCatalog` (`snark-check/.../diagnostics.json`): code, the check that
+    reports it, summary, typical cause and fix for the 23 check ids, `check.failed`, `check.config` and the 15 codes
+    passed on from rendering. An unknown code is an error result.
+  - Progress: one step for the rendering, one per check, and a final step; MCP sends them only when the call
+    carries a progress token (`_meta.progressToken`).
+- Findings outside the task scope:
+  - `link.external.page`/`link.external.file` (export without a site address) and `profile.notFound` (profile
+    lookup) never reach a check report: no check takes `link.*`, and `SnarkCommands.check(root, …)` does not add
+    the lookup warning. To decide in R0-10 T4 (`snark check` output).
+- Questions: none

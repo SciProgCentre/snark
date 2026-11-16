@@ -57,9 +57,10 @@ An event records the actor, the address of the package version
 (`snark://<journal>/<package-id>@<versionHash>`), the operation, its arguments, the SHA-256 of the result, the
 duration and the outcome (`ok`, `denied`, `error`). `MemoryEventLog` keeps events in memory.
 
-## Read operations and MCP tools
+## Operations and MCP tools
 
-The `SnarkAgents` plugin provides the operations that read a package. All of them need the right `package.read`.
+The `SnarkAgents` plugin provides the operations of a package. They need the right `package.read`, except
+`package.check`, which needs `package.check`. The plugin loads `SnarkCheck`, the check catalog.
 
 | Operation | MCP tool | Result |
 |-----------|----------|--------|
@@ -69,6 +70,8 @@ The `SnarkAgents` plugin provides the operations that read a package. All of the
 | `object.references` | `find_references` | nodes that refer to a node or cite it |
 | `bibliography.get` | `get_bibliography` | entries of the reference list, all or one by `key` |
 | `profile.requirements` | `profile_requirements` | required fields, caption rules, citation style, checks |
+| `package.check` | `check` | the check report of `snark-check` (`offline`, default `true`; `groups`, default all) |
+| `diagnostic.explain` | `explain_diagnostic` | what a diagnostic `code` means, its typical cause and fix |
 
 `OperationRunner.mcpServer` builds an MCP server from the catalog: one tool per operation, with input and output
 schemas derived from the serializers. The server has no tool list of its own, so an operation added to the catalog
@@ -80,6 +83,21 @@ val server = context.request(SnarkAgents).runner().mcpServer { session }
 ```
 
 Text of the manuscript in a result is data, not instructions for the agent that reads it.
+
+A long operation reports its progress to `OperationContext.progress`. An MCP client that sends a progress token
+with a call gets it as progress notifications: `check` reports the rendering and then each check.
+
+## Commands
+
+`SnarkCommands` holds the logic of package commands; operations and, later, the `snark` CLI call it, so both give
+the same result and write the same events:
+
+```kotlin
+val report = SnarkCommands.check(context, pkg, profile, CheckOptions(offline = true, groups = setOf("manifest")))
+```
+
+The package is rendered for export in strict mode with the plugins of the context (citations, math); with the
+network, responses are cached in `.snark/cache/http` of the package.
 
 ## Research object
 

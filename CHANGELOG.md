@@ -86,6 +86,13 @@
   report gives `dataDate`, the date of the oldest response used.
 - `snark-check`: `CheckReport.toHtml()` — the report as one self-contained HTML page (summary, level, results by
   group with places and hints; inline styles with a dark variant, no other resources).
+- `snark-agents`: operations `package.check` (MCP tool `check`, right `package.check`) and `diagnostic.explain`
+  (`explain_diagnostic`) over `SnarkCommands.check`, which renders the package in strict mode and runs the check
+  catalog; long operations report progress, sent to MCP clients as progress notifications. `SnarkAgents` loads
+  `SnarkCheck`.
+- `snark-check`: `CheckReportData` is the JSON form of a report (`toData()`, used by `toJson()` and as the
+  output of `package.check`); `DiagnosticCatalog` explains every code a report can hold; `runChecks` takes an
+  `onCheck` progress callback.
 - `snark-check`: the `SnarkCheck` plugin provides the 23 built-in checks (`builtInChecks`) as `snark.check`
   content; `Context.packageChecks()` gathers them with the checks of other plugins.
 - `snark-documents`: `DocumentDescriptor.title` also reads a localized title (`title: { ru: "…", en: "…" }`) and

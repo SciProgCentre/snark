@@ -50,6 +50,8 @@ class AcceptanceTest {
         val ids = context.packageChecks().map { it.id }
         assertEquals(23, ids.size)
         assertEquals(builtInChecks.map { it.id }.sorted(), ids)
+        // diagnostic.explain knows every check
+        assertEquals(emptyList(), ids.filter { DiagnosticCatalog.explain(it) == null })
     }
 
     @Test
@@ -62,6 +64,8 @@ class AcceptanceTest {
             val report = check(directory) { profile }
             val expected = directory.resolve("expected.txt").readLines().filter { it.isNotBlank() }.sorted()
             assertEquals(expected, report.offlineResults().map { "${it.check} ${it.diagnostic.code}" }.sorted(), directory.name)
+            // diagnostic.explain knows every code the checks report
+            assertEquals(emptyList(), report.results.map { it.diagnostic.code }.filter { DiagnosticCatalog.explain(it) == null }, directory.name)
             // offline, every network check is reported as not run, never as passed
             assertEquals(networkChecks.size, report.results.count { it.diagnostic.severity == Severity.NOT_RUN }, directory.name)
             // every error and warning tells how to fix it
