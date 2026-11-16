@@ -1567,3 +1567,37 @@ one online build on each machine until the JS target question is decided.
     whitespace after COLON"). Templates and `snark init` (R0-10) should quote URLs; the docs say so.
   - The example article gives `manifest.authors.alias` (a known state since R0-02 T4).
 - Questions: none
+
+## R0-07 T3 — 2026-11-16
+
+- Status: done
+- Changed: `snark-check/src/jvmMain/kotlin/space/kscience/snark/check/StructureChecks.kt` (new: five checks,
+  `RenderingDiagnosticsCheck`, `structureChecks`), `snark-check/src/jvmTest/kotlin/StructureChecksTest.kt` (new),
+  `TestPackages.kt` (files and a rendered document for a test package); README template and README of
+  `snark-check`; `CHANGELOG.md`
+- Tests: `structureProblemsAreReported` — a document with good and bad cases of each check and a profile with
+  `minWidth: 100`: exactly eleven results — a missing image (`ERROR`), a 10×10 image and an image without `alt`
+  (`WARNING`), the `ref.*` and `template.*` diagnostics of rendering with their severities (the template error
+  gets the default hint), two links that lead to no file of the package (one leaves the package), `math.render`
+  and `diagram.orphan`, an unreferenced figure and table; a referenced figure, an unreferenced equation, an
+  existing file and directory, remote images and links, anchors and `mailto:` are not reported, nor is
+  `cite.unused`. Every result has a hint. `linksOfThePackageArePaths` — decoding, `.`/`..`, links that are not
+  package paths. `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - The spec counts 6 checks in T3, but the sixth structure check, `structure.links.external`, needs the network;
+    it is in T6 with the other network checks. `structureChecks` holds the five checks without the network.
+  - `structure.labels` takes `label.*`, `ref.*` and `template.*`; `structure.math` takes `math.*` and `diagram.*`.
+    Both keep the severity of rendering; a diagnostic without a hint (`template.error` has none) gets a default
+    one, so every `ERROR` and `WARNING` of the report has a hint.
+  - `structure.images`: `ERROR` for a missing file, `WARNING` for an empty `alt` and for a raster image smaller
+    than `minWidth`/`minHeight` of the profile; there is no size limit unless the profile sets one. Sizes are read
+    with `javax.imageio` (PNG, JPEG, GIF, BMP); SVG has no pixel size and is not measured. Images from other sites
+    are left to `structure.links.external`.
+  - `structure.links.internal` checks `a[href]` links that are relative paths; anchors are checked by `ref.*`. A
+    link to a directory is valid if the directory has files of the package.
+  - The location of an image or a link is the fragment of the nearest labelled element before it (the body has no
+    fragment markers, as in `MathPass`). The document must be rendered for export, where links to package files
+    are relative; a site rendering has absolute links, which the check skips.
+- Findings outside the task scope:
+  - `template.error` (FtlDocumentProcessor) has no hint; the check adds one, the source could too.
+- Questions: none
