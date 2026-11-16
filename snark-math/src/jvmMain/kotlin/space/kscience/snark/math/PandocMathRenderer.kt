@@ -1,5 +1,12 @@
 package space.kscience.snark.math
 
+import io.heapy.kotmark.ext.math.InlineMath
+import io.heapy.kotmark.ext.math.MathBlock
+import io.heapy.kotmark.ext.math.math
+import io.heapy.kotmark.extensions
+import io.heapy.kotmark.node.Document
+import io.heapy.kotmark.node.Paragraph
+import io.heapy.kotmark.renderer.markdown.markdownRenderer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import space.kscience.snark.pandoc.Pandoc
@@ -20,7 +27,7 @@ internal class PandocOutput(val html: String, val log: String)
  */
 public class PandocMathRenderer internal constructor(
     version: () -> String,
-    private val pandoc: (native: String) -> PandocOutput,
+    private val pandoc: (markdown: String) -> PandocOutput,
 ) : MathRenderer {
 
     /**
@@ -39,8 +46,17 @@ public class PandocMathRenderer internal constructor(
      * rendered by its own call, so that only the formula that breaks the batch fails.
      */
     override suspend fun render(sources: List<MathSource>): List<MathResult> = withContext(Dispatchers.IO) {
-        if (sources.isEmpty()) return@withContext emptyList()
-        try {
+        val invalid: Map<MathSource, MathResult> = sources.mapNotNull { source ->
+            invalidReason(source)?.let { source to MathResult.Failed(it) }
+        }.toMap()
+        val valid = sources.filter { it !in invalid }
+        val rendered: Map<MathSource, MathResult> = valid.zip(renderValid(valid)).toMap()
+        sources.map { invalid[it] ?: rendered.getValue(it) }
+    }
+
+    private fun renderValid(sources: List<MathSource>): List<MathResult> {
+        if (sources.isEmpty()) return emptyList()
+        return try {
             convert(sources)
         } catch (batchFailure: Exception) {
             if (sources.size == 1) {
@@ -58,7 +74,7 @@ public class PandocMathRenderer internal constructor(
     }
 
     private fun convert(sources: List<MathSource>): List<MathResult> {
-        val output = pandoc(nativeDocument(sources))
+        val output = pandoc(markdownDocument(sources))
         // one paragraph per formula; `<` inside a formula is escaped, so `</p>` only ends a paragraph
         val paragraphs = output.html.split("</p>").map { it.trim() }.filter { it.isNotEmpty() }
         check(paragraphs.size == sources.size) {
@@ -79,27 +95,52 @@ public class PandocMathRenderer internal constructor(
     private companion object {
         const val CONVERSION_WARNING = "Could not convert TeX math"
 
+        /** Pandoc reads the batch with the grammar of kotmark: CommonMark with `$…$` and `$$` blocks. */
+        const val INPUT_FORMAT = "commonmark+tex_math_dollars"
+
+        val markdownRenderer = markdownRenderer { extensions(extensions { math() }) }
+
         /**
-         * A document in the Pandoc `native` format with a paragraph per formula. Unlike Markdown, it needs no
-         * delimiters, so `$` or an empty line inside a formula can't break the batch.
+         * A Markdown document with a paragraph per formula, written by kotmark: inline formulas as `$…$`
+         * paragraphs, display formulas as `$$` blocks.
          */
-        fun nativeDocument(sources: List<MathSource>): String = sources.joinToString(",\n", "[", "]\n") { source ->
-            val type = if (source.display) "DisplayMath" else "InlineMath"
-            "Para [Math $type \"${haskellString(source.tex)}\"]"
+        fun markdownDocument(sources: List<MathSource>): String {
+            val document = Document()
+            sources.forEach { source ->
+                document.appendChild(
+                    if (source.display) {
+                        MathBlock(source.tex.trimEnd('\n') + "\n")
+                    } else {
+                        // an inline formula is one line without spaces at its ends
+                        Paragraph().apply { appendChild(InlineMath(source.tex.replace('\n', ' ').trim())) }
+                    }
+                )
+            }
+            return markdownRenderer.render(document)
         }
 
-        fun haskellString(text: String): String = buildString {
-            text.forEach { char ->
-                when {
-                    char == '\\' -> append("\\\\")
-                    char == '"' -> append("\\\"")
-                    char == '\n' -> append("\\n")
-                    char == '\t' -> append("\\t")
-                    // `\&` ends a numeric escape, so a digit after it is not read as its part
-                    char < ' ' || char == '\u007f' -> append('\\').append(char.code).append("\\&")
-                    else -> append(char)
+        /** Why [source] can't be a part of a batch, or `null`. */
+        fun invalidReason(source: MathSource): String? = when {
+            source.tex.isBlank() -> "The formula is empty"
+            // TeX does not allow a paragraph break in math, and Markdown would split the formula there
+            source.display && source.tex.trim('\n').lines().any { it.isBlank() } -> "The formula has an empty line"
+            // the CommonMark reader of Pandoc keeps such a formula as text and gives no reason
+            !bracesBalanced(source.tex) -> "The formula has unbalanced braces"
+            else -> null
+        }
+
+        fun bracesBalanced(tex: String): Boolean {
+            var depth = 0
+            var index = 0
+            while (index < tex.length) {
+                when (tex[index]) {
+                    '\\' -> index++ // `\{` and `\}` are characters, not groups
+                    '{' -> depth++
+                    '}' -> if (--depth < 0) return false
                 }
+                index++
             }
+            return depth == 0
         }
 
         /** The presentation MathML inside `<p><math …>…</math>`, without the TeX annotation Pandoc adds. */
@@ -130,13 +171,13 @@ public class PandocMathRenderer internal constructor(
             output.readText().lineSequence().first().trim().substringAfterLast(' ')
         }
 
-        fun runPandoc(pandocPath: Path, native: String): PandocOutput = withTemporaryDirectory { directory ->
-            val input = directory.resolve("formulas.native").apply { writeText(native) }
+        fun runPandoc(pandocPath: Path, markdown: String): PandocOutput = withTemporaryDirectory { directory ->
+            val input = directory.resolve("formulas.md").apply { writeText(markdown) }
             val output = directory.resolve("formulas.html")
             val log = directory.resolve("pandoc.log")
             try {
                 Pandoc.execute(redirectOutput = output, redirectError = log, pandocExecutablePath = pandocPath) {
-                    formatFrom("native")
+                    formatFrom(INPUT_FORMAT)
                     formatTo("html")
                     mathML()
                     wrapStrategy("none")

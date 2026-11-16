@@ -1233,12 +1233,21 @@ one online build on each machine until the JS target question is decided.
   the annotation; `cases` with Cyrillic `\text{}`, `\operatorname` and a matrix are checked by their elements;
   an unknown command and an unclosed group give `Failed` with the reason while the rest of the batch is
   rendered; a second call gives the same results. `brokenBatchIsRenderedFormulaByFormula` (no Pandoc, the
-  process is replaced) — a batch with a wrong number of results is repeated formula by formula, and a failed
-  call becomes `Failed` for that formula only. `./gradlew check --offline`: passed.
+  process is replaced) — the batch read back by the kotmark parser gives the same formulas, including one with
+  `\$` and a line break; a batch with a wrong number of results is repeated formula by formula, and a failed
+  call becomes `Failed` for that formula only; a display formula with an empty line is not sent.
+  `./gradlew check --offline`: passed.
+- Revised on the same day at the owner's request: the batch was first written in the Pandoc `native` format;
+  the owner asked to use kotmark, the Markdown library of the project (contributions to it can be prioritized).
 - Deviations from the spec:
-  - The batch is a document in the Pandoc `native` format (`Para [Math InlineMath "…"]` per formula), not
-    Markdown with `$…$` and marker paragraphs: a `$`, an empty line or a marker inside a formula can't break
-    it, and the output is a paragraph per formula (`--wrap=none`).
+  - The batch is Markdown as the spec says, but without marker paragraphs: it is a kotmark `Document` with a
+    paragraph of `InlineMath` or a `MathBlock` per formula, written by the kotmark `MarkdownRenderer` and read
+    by Pandoc as `commonmark+tex_math_dollars` (the grammar of kotmark). The output is a paragraph per formula
+    (`--wrap=none`), so no markers are needed.
+  - Two cases are checked before the call and give `Failed` without Pandoc: an empty line in a display
+    formula (it is invalid in TeX math and splits the Markdown paragraph) and unbalanced braces (the CommonMark
+    reader of Pandoc then keeps the formula as text and gives no reason). An inline formula is trimmed and its
+    line breaks become spaces, as kotmark can't write them.
   - Pandoc does not fail on a formula it can't convert: it leaves the TeX in the output and writes a warning.
     Such a paragraph becomes `Failed` with the `unexpected …` line of the warning and the position. The
     formula-by-formula repeat is therefore only for a failed call or a wrong number of paragraphs.

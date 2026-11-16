@@ -46,8 +46,8 @@
 - `snark-math`: new module. `MathRenderer` is the interface of an engine that renders TeX formulas
   (`MathSource`) to MathML (`MathResult`) in batches; `MathCache` keeps rendered formulas in `.snark/cache/math`
   of a package, keyed by the renderer identifier, the display mode and the TeX source.
-- `snark-math`: `PandocMathRenderer` renders a batch of formulas with one Pandoc call and reports a formula
-  that TeX can't read with the reason and the position.
+- `snark-math`: `PandocMathRenderer` renders a batch of formulas with one Pandoc call (a Markdown document
+  written by kotmark) and reports a formula that TeX can't read with the reason and the position.
 - `snark-cite`: the `SnarkCite` plugin adds `CitePass` to every document of the context; the pass is configured by
   the document metadata (`bibliography` of the manifest, `citation.style` and `citation.locale` of the journal
   profile). `snark-package` puts the profile directory into the render metadata (`profileRoot`,

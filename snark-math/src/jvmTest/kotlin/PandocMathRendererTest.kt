@@ -1,5 +1,13 @@
 package space.kscience.snark.math
 
+import io.heapy.kotmark.ext.math.InlineMath
+import io.heapy.kotmark.ext.math.MathBlock
+import io.heapy.kotmark.ext.math.math
+import io.heapy.kotmark.extensions
+import io.heapy.kotmark.node.AbstractVisitor
+import io.heapy.kotmark.node.CustomBlock
+import io.heapy.kotmark.node.CustomNode
+import io.heapy.kotmark.parser.parser
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Tag
@@ -52,37 +60,66 @@ class PandocMathRendererTest {
         assertContains(mathml[30], "цена \$5 и &quot;x&quot;</mtext><mo>&lt;</mo>")
 
         assertContains(assertIs<MathResult.Failed>(results[31]).message, "unexpected")
-        assertContains(assertIs<MathResult.Failed>(results[32]).message, "unexpected")
+        assertEquals(MathResult.Failed("The formula has unbalanced braces"), results[32])
 
         // the same input gives the same output
         assertEquals(results, renderer.render(sources + quoted + unknown + unclosed))
     }
 
+    /** The formulas of a batch as kotmark reads them back. */
+    private fun formulasOf(markdown: String): List<MathSource> {
+        val formulas = ArrayList<MathSource>()
+        parser { extensions(extensions { math() }) }.parse(markdown).accept(object : AbstractVisitor() {
+            override fun visit(customBlock: CustomBlock) {
+                if (customBlock is MathBlock) formulas += MathSource(customBlock.literal, display = true)
+            }
+
+            override fun visit(customNode: CustomNode) {
+                if (customNode is InlineMath) formulas += MathSource(customNode.literal, display = false)
+            }
+        })
+        return formulas
+    }
+
     @Test
     fun brokenBatchIsRenderedFormulaByFormula() = runBlocking<Unit> {
-        val calls = ArrayList<String>()
-        // loses a paragraph of a batch with `b`; fails on `c` alone
-        val renderer = PandocMathRenderer(version = { "test" }) { native ->
-            calls += native
-            val formulas = Regex("Math (\\w+) \"(.*)\"").findAll(native).map { it.groupValues[2] }.toList()
-            if (formulas == listOf("c")) error("Pandoc failed: out of memory")
+        val calls = ArrayList<List<MathSource>>()
+        // loses the paragraph of `b` in a batch; fails on `c` alone
+        val renderer = PandocMathRenderer(version = { "test" }) { markdown ->
+            val formulas = formulasOf(markdown).also { calls += it }
+            if (formulas.map { it.tex } == listOf("c")) error("Pandoc failed: out of memory")
             PandocOutput(
-                html = formulas.filter { it != "b" || formulas.size == 1 }.joinToString("\n") {
+                html = formulas.filter { it.tex != "b" || formulas.size == 1 }.joinToString("\n") {
                     "<p><math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics>" +
-                            "<mi>$it</mi><annotation encoding=\"application/x-tex\">$it</annotation></semantics></math></p>"
+                            "<mi>${it.tex.trim()}</mi><annotation encoding=\"application/x-tex\">${it.tex}</annotation>" +
+                            "</semantics></math></p>"
                 },
                 log = ""
             )
         }
         assertEquals("pandoc-test", renderer.id)
+        val price = MathSource("\\text{\\$5} \\$ x\n= y", display = true)
+        val emptyLine = MathSource("a\n\nb", display = true)
 
-        val results = renderer.render(listOf("a", "b", "c\\\"").map { MathSource(it.take(1), display = false) })
+        val results = renderer.render(
+            listOf(MathSource("a", display = false), price, MathSource("b", false), emptyLine, MathSource("c", false))
+        )
 
         assertEquals(
-            listOf(MathResult.Ok("<mi>a</mi>"), MathResult.Ok("<mi>b</mi>"), MathResult.Failed("Pandoc failed: out of memory")),
+            listOf(
+                MathResult.Ok("<mi>a</mi>"),
+                MathResult.Ok("<mi>\\text{\\$5} \\$ x\n= y</mi>"),
+                MathResult.Ok("<mi>b</mi>"),
+                MathResult.Failed("The formula has an empty line"),
+                MathResult.Failed("Pandoc failed: out of memory")
+            ),
             results
         )
-        assertEquals(4, calls.size)
-        assertEquals("[Para [Math InlineMath \"a\"],\nPara [Math InlineMath \"b\"],\nPara [Math InlineMath \"c\"]]\n", calls[0])
+        // the batch is read back by kotmark as it was written; the formula with an empty line is not sent
+        assertEquals(
+            listOf(MathSource("a", false), price.copy(tex = price.tex + "\n"), MathSource("b", false), MathSource("c", false)),
+            calls.first()
+        )
+        assertEquals(5, calls.size)
     }
 }

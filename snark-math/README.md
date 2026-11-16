@@ -44,8 +44,9 @@ of an engine renders everything anew. The directory can be deleted at any time a
 
 ## Pandoc renderer
 
-`PandocMathRenderer` converts a whole batch with one call of Pandoc. Pandoc is taken from the `PATH` or from the
-given directory; `Pandoc.execute` downloads it there when it is not found.
+`PandocMathRenderer` converts a whole batch with one call of Pandoc. The batch is a Markdown document written by
+kotmark, a paragraph per formula, and Pandoc reads it as CommonMark with `$` math, the grammar of kotmark. Pandoc
+is taken from the `PATH` or from the given directory; `Pandoc.execute` downloads it there when it is not found.
 
 ```kotlin
 val renderer = PandocMathRenderer(Path("pandoc"))
@@ -53,4 +54,5 @@ renderer.id   // "pandoc-3.14"
 ```
 
 A formula that TeX can't read gives `MathResult.Failed` with the reason and the position, for example
-`unexpected end of input at position 10`; the other formulas of the batch are not affected.
+`unexpected control sequence \foo at position 1`; the other formulas of the batch are not affected. A formula
+with unbalanced braces or, in display mode, with an empty line is reported without calling Pandoc.
