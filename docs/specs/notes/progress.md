@@ -1338,3 +1338,20 @@ one online build on each machine until the JS target question is decided.
     `img`, but PDF and JATS tools may not draw it; `"htmlLabels": false` in `theme/mermaid.json` gives plain SVG
     text. To decide in T7 or R0-08 (it changes how labels wrap).
 - Questions: none
+
+## R0-05 T4 (follow-up) — 2026-11-16
+
+- Status: done
+- Changed: `snark-math/src/jvmMain/kotlin/space/kscience/snark/math/MmdcDiagramRenderer.kt` (optional
+  `puppeteerConfigFile`, passed as `--puppeteerConfigFile`); README template and README of `snark-math`;
+  `CHANGELOG.md`
+- Tests: Node.js 26.13.1 and mermaid-cli 12.2.0 were installed on this machine. Windows application control
+  blocks the browser that Puppeteer downloads (`spawn UNKNOWN`), so `PUPPETEER_EXECUTABLE_PATH` pointed to the
+  installed Microsoft Edge. With it `mmdcDrawsTheSameSvgTwice` (tag `external`) ran and passed: the option names
+  `--svgId`, `--backgroundColor`, `--quiet` and `--configFile` are confirmed. `./gradlew check --offline`: passed.
+- Deviations from the spec: none
+- Findings outside the task scope:
+  - Without `PUPPETEER_EXECUTABLE_PATH` (or a launch options file) the `external` test fails on this machine
+    instead of being skipped, because `mmdc` is now on the `PATH`. The variable is not yet set for the user.
+  - T7 still has to replace the hand-written `mermaid-sample.svg` with real `mmdc` output.
+- Questions: none

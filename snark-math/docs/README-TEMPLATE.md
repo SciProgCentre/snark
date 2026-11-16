@@ -89,6 +89,11 @@ when (val result = renderer.render("flowchart LR\n  A --> B")) {
 }
 ```
 
+mmdc draws in a browser that Puppeteer downloads. Where that browser can't run (for example, Windows blocks
+unsigned programs), point Puppeteer to an installed browser with the `PUPPETEER_EXECUTABLE_PATH` variable or a
+launch options file, `puppeteerConfigFile = Path.of("puppeteer.json")` with
+`{"executablePath": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"}`.
+
 The key of a diagram, `DiagramRenderer.key(source)`, is the first 16 digits of the SHA-256 of its source. Mermaid
 puts random parts into ids, so the SVG is passed through `normalizeSvg`: other ids become `diagram-<key>-<n>` and
 the references to them follow, and the same diagram gives the same file in every build.

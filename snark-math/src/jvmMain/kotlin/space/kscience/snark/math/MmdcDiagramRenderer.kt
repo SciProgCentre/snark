@@ -21,11 +21,14 @@ import kotlin.io.path.writeText
  * @param executable the `mmdc` executable
  * @param configFile Mermaid configuration with the theme, `theme/mermaid.json` of a journal profile
  * @param timeoutSeconds time for one diagram; `mmdc` starts a browser for each call
+ * @param puppeteerConfigFile Puppeteer launch options for `mmdc`, such as `executablePath` of an installed browser
+ * when the browser downloaded by Puppeteer can't run; Puppeteer also reads `PUPPETEER_EXECUTABLE_PATH`
  */
 public class MmdcDiagramRenderer(
     private val executable: Path,
     private val configFile: Path? = null,
     private val timeoutSeconds: Long = 120,
+    private val puppeteerConfigFile: Path? = null,
 ) : DiagramRenderer {
 
     override val language: String = "mermaid"
@@ -45,6 +48,9 @@ public class MmdcDiagramRenderer(
                 addAll(listOf("--input", input.toString(), "--output", output.toString()))
                 addAll(listOf("--svgId", rootId, "--backgroundColor", "transparent", "--quiet"))
                 configFile?.let { addAll(listOf("--configFile", it.toAbsolutePath().toString())) }
+                puppeteerConfigFile?.let {
+                    addAll(listOf("--puppeteerConfigFile", it.toAbsolutePath().toString()))
+                }
             }
             val result = run(arguments)
             when {
