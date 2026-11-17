@@ -42,7 +42,8 @@ private val packageFiles = mapOf(
     // the version hash does not normalize line ends, so the repository keeps `\n` on every system
     ".gitattributes" to "* text=auto eol=lf\n*.png binary\n*.jpg binary\n*.jpeg binary\n*.gif binary\n*.pdf binary\n",
     SNARK_IGNORE_FILE to "# Files that are not a part of the package version, one pattern per line: `*.tmp`, `drafts/`.\n" +
-            "# `build/`, `.snark/` and `.git/` are always left out.\n",
+            "# `build/`, `.snark/` and `.git/` are always left out.\n" +
+            "# continuous integration of the repository, not a part of the article\n.github/\n",
 )
 
 /** A directory name turned into a package identifier: `My Article` → `my-article`. */

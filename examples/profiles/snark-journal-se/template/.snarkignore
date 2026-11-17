@@ -1,3 +1,5 @@
 # Files that are not part of the package version: one pattern per line.
 *.tmp
 drafts/
+# continuous integration of the repository, not a part of the article
+.github/

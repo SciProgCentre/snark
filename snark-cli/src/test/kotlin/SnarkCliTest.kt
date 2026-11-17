@@ -25,6 +25,7 @@ import kotlinx.serialization.json.Json
 import space.kscience.snark.check.BenchmarkDefect
 import space.kscience.snark.check.CheckReportData
 import kotlin.test.Test
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
@@ -143,6 +144,11 @@ class SnarkCliTest {
         val initResult = Json.decodeFromString(InitResult.serializer(), initJson)
         assertEquals(1 to "other", initResult.schemaVersion to initResult.packageId)
         assertTrue("document.yaml" in initResult.files && "Next steps:" in initMessages)
+        // the CI workflow of the template is copied, checks offline, builds and keeps build/snark, and is not a part
+        // of the version
+        val workflow = root.resolve(".github/workflows/snark.yml").readText()
+        listOf("run: snark check . --offline", "run: snark build .", "path: build/snark/").forEach { assertContains(workflow, it) }
+        assertTrue(initResult.files.none { it.startsWith(".github/") }, initResult.files.toString())
 
         // the template fills every required field with a placeholder, so no error is expected: the list is empty
         val expectedErrors = emptyList<String>()

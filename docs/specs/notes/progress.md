@@ -2675,3 +2675,33 @@ one online build on each machine until the JS target question is decided.
   - DataForge `Context.close()` does not remove the context from the children of its parent, so a later
     `Context(name)` with the same plugins returns the closed one; upstream fix: unregister on close.
 - Questions: none
+
+## R0-10 T8 — 2026-11-17
+
+- Status: done
+- Owner decisions 2026-11-17: no `snark` distribution is published, so the workflow builds `snark` from the SNARK
+  repository at a pinned ref (variable `SNARK_REF`, default `journal`); the journal profile comes from the same
+  checkout (`SNARK_PROFILE_DIR`, default `examples/profiles/snark-journal-se`).
+- Changed: `examples/profiles/snark-journal-se/template/.github/workflows/snark.yml` (new), the template's
+  `.snarkignore` (`.github/`); `snark-agents` `Init.kt` (the default `.snarkignore` has `.github/`); `snark-cli`
+  `SnarkCliTest.kt`, README template and README; `CHANGELOG.md`
+- Workflow: GitHub Actions syntax, which Gitea and Forgejo also read from `.github/workflows` (the comment says to
+  use `upload-artifact@v3` there). On push and pull request: checkout, Java 23 (Temurin), clone SNARK, cache Gradle
+  and `SNARK_HOME` (Pandoc is downloaded there on first use), `./gradlew :snark-cli:installDist`,
+  `snark check . --offline --profile …`, `snark build . --format $SNARK_FORMATS --profile …` (also after a failed
+  check), upload `build/snark/` as the artifact `article`.
+- Tests: `initCreatesAPackageThatChecksAndBuilds` checks that `init` copies the workflow, that it runs
+  `snark check . --offline` and `snark build .` and keeps `build/snark/`, and that `.github/` is not in the files of
+  the version. By hand: SnakeYAML 2.6 (from the Gradle cache, no dependency added) parses the workflow with its
+  eight steps and conditions. The workflow was not run on a CI server (none is set up, decision D7).
+  `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - The CI configuration is left out of the package version: changing CI does not change the article.
+  - `on: [push, pull_request]` (the list form) is used.
+- Findings outside the task scope:
+  - The YAML reader of DataForge (`YamlMetaFormat`) loses the keys that follow a mapping with empty values
+    (`on: { push:, pull_request: }`) or a list of mappings with block scalars (`jobs`); it is not a full YAML
+    parser. Manifests and profiles have not hit this so far.
+  - The workflow clones `https://git.sciprog.center/SPC/snark.git`: it must be readable without credentials from
+    the CI runner, or the clone step needs a token.
+- Questions: is the SNARK repository readable anonymously from CI runners?

@@ -66,6 +66,12 @@ is a directory or an identifier looked up as for a package. A directory that is 
 snark init my-article --profile examples/profiles/snark-journal-se --lang en
 ```
 
+The template of the example profile has a CI workflow, `.github/workflows/snark.yml` (GitHub Actions; Gitea and
+Forgejo read it too). On every push it builds `snark` from the SNARK repository (variable `SNARK_REF`, default
+`journal`), runs `snark check --offline` and `snark build` with the profile of that checkout
+(`SNARK_PROFILE_DIR`) and keeps `build/snark/` as the artifact `article`. `SNARK_FORMATS` chooses the formats. The
+workflow is not a part of the package version (`.snarkignore` has `.github/`).
+
 ## Check
 
 ```text

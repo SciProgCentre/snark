@@ -183,6 +183,9 @@
   `buildFormats`, `buildStrict`, `buildDirectory`, `failOnErrors`. `snark-agents`: `SnarkCommands.open` (a person's
   operation context on a package) and `OperationRunner.call` (a typed call through the JSON form), shared by the
   CLI and the plugin.
+- Example profile `snark-journal-se`: the package template has a CI workflow `.github/workflows/snark.yml` that
+  builds `snark` from the SNARK repository, runs `snark check --offline` and `snark build` and keeps `build/snark/`
+  as an artifact; `.github/` is left out of the package version (also in the default `.snarkignore` of `init`).
 - `snark-jats`: the module README has the mapping tables of the front matter, body and back matter and the list of
   `jats.*` diagnostics.
 - `snark-pdf`: `ChromiumPdfExporter` prints the reader PDF with Chromium headless (Chrome, Chromium or Edge from
