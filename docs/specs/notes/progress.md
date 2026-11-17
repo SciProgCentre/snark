@@ -2646,3 +2646,32 @@ one online build on each machine until the JS target question is decided.
   - DataForge `FlatDataTree.items` filters all keys on every access and `FilteredDataTree.items` checks `isEmpty()`
     of every child; walking a large tree is quadratic or worse. Upstream fix: cache the children of a level.
 - Questions: none
+
+## R0-10 T7 — 2026-11-17
+
+- Status: done
+- Changed: `snark-gradle-plugin` `SnarkPackageTasks.kt` (new: `snarkCheck`, `snarkBuild`), `SnarkGradlePlugin.kt`
+  (extension properties `checkOffline`, `reportDirectory`, `buildFormats`, `buildStrict`, `buildDirectory`,
+  `failOnErrors`; the tasks are registered in every project), `SnarkGradlePluginTest.kt`, README template and
+  README; `snark-agents` `SnarkCommands.kt` (`SnarkCommands.open`), `OperationRunner.kt` (`call`),
+  `SnarkContext.kt`; `snark-cli` `PackageSession.kt` (uses `open` and `call`); `CHANGELOG.md`
+- Tests: `anArticleRepositoryIsCheckedAndBuilt`: a project with only this plugin and a copy of
+  `benchmarks/packages/04-reference` with the benchmark profile; `snarkCheck` fails on the unknown label and
+  writes both reports; with `failOnErrors = false` it passes; `snarkBuild` with `html, jats`, not strict, writes
+  the HTML, JATS and the build manifest; the event log has the three calls with actor `gradle`; an unknown format
+  fails with a message. `./gradlew check --offline`: passed.
+- Found and fixed: `snarkContext()` built `Context("snark")`; DataForge keeps named children of `Global` and returns
+  an equal existing one, also after `close()` has detached its plugins. The second task run in one JVM (a Gradle
+  daemon, or any task after `snarkPackageMcp`) got the closed context and failed with "Plugin dependency must not
+  be called eagerly during initialization". `snarkContext()` now builds an unnamed context, new on every call.
+- Deviations from the spec:
+  - The tasks run in the Gradle process (as `snarkPackageMcp`), through the catalog operations like the CLI;
+    `SnarkCommands.open` and `OperationRunner.call` are shared by both.
+  - `checkOffline` is `true` by default (reproducible builds), unlike `snark check`, which is online unless
+    `--offline` is given.
+  - Errors fail the task (`failOnErrors`, default `true`); a missing PDF browser always fails `snarkBuild`.
+  - The tasks are not cacheable (always run): the inputs are the whole package and the profile.
+- Findings outside the task scope:
+  - DataForge `Context.close()` does not remove the context from the children of its parent, so a later
+    `Context(name)` with the same plugins returns the closed one; upstream fix: unregister on close.
+- Questions: none

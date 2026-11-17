@@ -178,6 +178,11 @@
   and reloads the page (Server-Sent Events) when a file of the package is saved. `snark-agents`: `packagePreview`,
   `PackageWatcher` (recursive, skips `build/`, `.snark/`, `.git/`); the page builder of `build` is shared.
 - `snark-html`: `parseDirectory(path, skip = …)` does not read the named top-level directories.
+- `snark-gradle-plugin`: tasks `snarkCheck` and `snarkBuild` over the operations `package.check` and
+  `package.build`, registered in every project; extension properties `checkOffline`, `reportDirectory`,
+  `buildFormats`, `buildStrict`, `buildDirectory`, `failOnErrors`. `snark-agents`: `SnarkCommands.open` (a person's
+  operation context on a package) and `OperationRunner.call` (a typed call through the JSON form), shared by the
+  CLI and the plugin.
 - `snark-jats`: the module README has the mapping tables of the front matter, body and back matter and the list of
   `jats.*` diagnostics.
 - `snark-pdf`: `ChromiumPdfExporter` prints the reader PDF with Chromium headless (Chrome, Chromium or Edge from
@@ -263,6 +268,9 @@
 
 ### Fixed
 
+- `snark-agents`: `snarkContext()` gave the same named context on every call, and DataForge hands out a named
+  context again after it is closed: a second task run in a Gradle daemon (or a run after `snarkPackageMcp`) failed
+  with "Plugin dependency must not be called eagerly". Every call now gives a new context.
 - `snark-package`: `readPackage` read the `build`, `.snark` and `.git` directories of a package into its content, so a
   build output became part of the next build; they are left out, as in the version hash.
 - `snark-package`: `readPackage` parsed the formula cache in `.snark/` and kept it under a filtered view that was

@@ -40,6 +40,30 @@ public data class CheckOptions(
  */
 public object SnarkCommands {
 
+    /**
+     * The operation context of a person who runs a command on the package in [root] (`snark check`, the Gradle task
+     * `snarkCheck`): the journal profile is [profile] or the one the manifest names (a lookup warning goes to
+     * [warn]), the actor has the rights [scopes], and the events go to [events], by default `.snark/events.jsonl` of
+     * the package.
+     *
+     * @throws space.kscience.snark.pkg.PackageReadException if [root] is not a readable package
+     */
+    public fun open(
+        context: Context,
+        root: Path,
+        profile: Path?,
+        scopes: Set<String>,
+        events: Path? = null,
+        actor: String = System.getProperty("user.name") ?: "user",
+        warn: (String) -> Unit = {},
+    ): OperationContext {
+        val pkg = context.request(SnarkHtml).readPackage(root.toAbsolutePath().normalize())
+        val lookup = pkg.findProfile(explicit = profile)
+        lookup.warning?.let { warn("warning ${it.code}: ${it.message}") }
+        val log = FileEventLog(events?.toAbsolutePath() ?: pkg.root.resolve(FileEventLog.DEFAULT_PATH))
+        return OperationContext(pkg, lookup.profile, Actor(ActorKind.HUMAN, actor, scopes = scopes), log)
+    }
+
     /** Check groups of the R0 catalog. */
     public val CHECK_GROUPS: Set<String> = setOf("manifest", "structure", "references", "artifacts", "declarations")
 

@@ -2,6 +2,7 @@ package space.kscience.snark.agents
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.JsonElement
 import space.kscience.dataforge.context.AbstractPlugin
 import space.kscience.dataforge.context.Context
@@ -90,6 +91,18 @@ public class OperationRunner(
      */
     public suspend fun run(id: String, context: OperationContext, input: JsonElement): JsonElement =
         runJson(operations[id] ?: throw UnknownOperationException(id), context, input)
+
+    /**
+     * Runs the operation [id] with a typed [input] and output, through the JSON form as a CLI command or an MCP
+     * tool does, so every caller goes the same way.
+     */
+    public suspend fun <I, O> call(
+        id: String,
+        context: OperationContext,
+        input: I,
+        inputSerializer: KSerializer<I>,
+        outputSerializer: KSerializer<O>,
+    ): O = json.decodeFromJsonElement(outputSerializer, run(id, context, json.encodeToJsonElement(inputSerializer, input)))
 
     private suspend fun <I, O> runJson(operation: Operation<I, O>, context: OperationContext, input: JsonElement) =
         json.encodeToJsonElement(

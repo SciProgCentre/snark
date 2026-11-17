@@ -27,8 +27,11 @@ public fun snarkHome(): Path =
  *
  * Pandoc is taken from the `PATH`, or from `tools/pandoc` of [home], where it is downloaded when it is missing;
  * `mmdc` is taken from the `PATH`.
+ *
+ * Every call gives a new context, so a closed one is never handed out again (DataForge reuses a named child context
+ * of `Global` and does not forget it when it is closed): a Gradle daemon runs the tasks many times in one process.
  */
-public fun snarkContext(home: Path = snarkHome()): Context = Context("snark") {
+public fun snarkContext(home: Path = snarkHome()): Context = Context {
     plugin(SnarkHtml)
     plugin(SnarkCite)
     plugin(SnarkMath, Meta {

@@ -6,15 +6,10 @@ import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 import space.kscience.dataforge.context.Context
 import space.kscience.dataforge.context.request
-import space.kscience.snark.agents.Actor
-import space.kscience.snark.agents.ActorKind
-import space.kscience.snark.agents.FileEventLog
 import space.kscience.snark.agents.OperationContext
 import space.kscience.snark.agents.SnarkAgents
-import space.kscience.snark.html.SnarkHtml
+import space.kscience.snark.agents.SnarkCommands
 import space.kscience.snark.pkg.PackageReadException
-import space.kscience.snark.pkg.findProfile
-import space.kscience.snark.pkg.readPackage
 import java.nio.file.Path
 
 // LLM generated code: what the package commands share (R0-10 T3, T4)
@@ -36,28 +31,18 @@ internal class PackageSession(
     var operationContext: OperationContext
 
     init {
-        val pkg = try {
-            context.request(SnarkHtml).readPackage(directory.toAbsolutePath().normalize())
+        operationContext = try {
+            SnarkCommands.open(context, directory, profile, scopes, events) {
+                if (!terminal.quiet) terminal.err(it + "\n")
+            }
         } catch (e: PackageReadException) {
             throw UsageError(e.message ?: "Not a package: $directory")
         }
-        val lookup = pkg.findProfile(explicit = profile)
-        lookup.warning?.let { if (!terminal.quiet) terminal.err("warning ${it.code}: ${it.message}\n") }
-        val actor = Actor(ActorKind.HUMAN, System.getProperty("user.name") ?: "user", scopes = scopes)
-        val log = FileEventLog(events ?: pkg.root.resolve(FileEventLog.DEFAULT_PATH))
-        operationContext = OperationContext(pkg, lookup.profile, actor, log)
     }
 
     /** Runs the operation [id] of the catalog, as the MCP tool of the operation does. */
-    fun <I, O> run(id: String, input: I, inputSerializer: KSerializer<I>, outputSerializer: KSerializer<O>): O {
-        val runner = context.request(SnarkAgents).runner()
-        return runBlocking {
-            Json.decodeFromJsonElement(
-                outputSerializer,
-                runner.run(id, operationContext, Json.encodeToJsonElement(inputSerializer, input)),
-            )
-        }
-    }
+    fun <I, O> run(id: String, input: I, inputSerializer: KSerializer<I>, outputSerializer: KSerializer<O>): O =
+        runBlocking { context.request(SnarkAgents).runner().call(id, operationContext, input, inputSerializer, outputSerializer) }
 
     /**
      * Prints a diagnostic to the error stream: errors always; warnings unless `--quiet`; other severities with

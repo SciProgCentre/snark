@@ -49,6 +49,24 @@ public class SnarkExtension(private val project: Project) {
     /** The port of `snarkPackageMcp` over HTTP; null (the default) serves over stdio. */
     public var packageMcpPort: Int? = null
 
+    /** `snarkCheck` does not run the checks that need the network (the default, for reproducible builds). */
+    public var checkOffline: Boolean = true
+
+    /** Where `snarkCheck` writes `check-report.json` and `check-report.html`; `build/snark` of the package by default. */
+    public var reportDirectory: File? = null
+
+    /** The formats of `snarkBuild`: `html`, `pdf`, `jats`; all by default. */
+    public var buildFormats: List<String> = listOf("html", "pdf", "jats")
+
+    /** `snarkBuild` treats a reference to an unknown label as an error (the default). */
+    public var buildStrict: Boolean = true
+
+    /** Where `snarkBuild` writes; `build/snark` of the package by default. */
+    public var buildDirectory: File? = null
+
+    /** `snarkCheck` and `snarkBuild` fail when the package has errors (the default). */
+    public var failOnErrors: Boolean = true
+
     public companion object {
         public const val DEFAULT_DATA_PATH: String = "data"
         public const val DEFAULT_MCP_PORT: Int = 3000
@@ -63,6 +81,8 @@ public class SnarkExtension(private val project: Project) {
  *
  * 1. Creates and adds a custom extension `snark` of type `SnarkExtension` to the project.
  *    The extension can be used to configure properties, such as the default data directory.
+ *    Registers the tasks `snarkCheck` and `snarkBuild` of the article package (`snark.packageDirectory`), as
+ *    `snark check` and `snark build` do.
  *
  * 2. If the `org.jetbrains.kotlin.jvm` plugin is applied:
  *    - Registers a task named `writeBuildDate` which generates a file containing the current build date and time.
@@ -82,6 +102,9 @@ public class SnarkGradlePlugin : Plugin<Project> {
     override fun apply(target: Project): Unit = with(target) {
         val snarkExtension = SnarkExtension(this)
         extensions.add("snark", snarkExtension)
+
+        // the tasks of an article package: an article repository needs no other plugin
+        registerPackageTasks(snarkExtension)
 
         plugins.withId("org.jetbrains.kotlin.jvm") {
             val writeBuildDate = tasks.register("writeBuildDate") {
