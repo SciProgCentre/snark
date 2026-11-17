@@ -53,6 +53,7 @@ include(
     ":snark-math",
     ":snark-check",
     ":snark-pdf",
+    ":snark-jats",
     ":snark-gradle-plugin",
     ":examples:document"
 )

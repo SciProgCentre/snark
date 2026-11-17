@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<article xmlns:ali="http://www.niso.org/schemas/ali/1.0/" xmlns:mml="http://www.w3.org/1998/Math/MathML" xmlns:xlink="http://www.w3.org/1999/xlink" article-type="research-article" dtd-version="1.4" xml:lang="ru">
+  <front>
+    <journal-meta>
+      <journal-id journal-id-type="publisher-id">jats-journal</journal-id>
+      <journal-title-group>
+        <journal-title>Журнал</journal-title>
+        <trans-title-group xml:lang="en">
+          <trans-title>Journal</trans-title>
+        </trans-title-group>
+      </journal-title-group>
+      <issn publication-format="electronic">0000-0000</issn>
+      <publisher>
+        <publisher-name>НЦФИ</publisher-name>
+      </publisher>
+    </journal-meta>
+    <article-meta>
+      <article-id pub-id-type="publisher-id">jats-2026</article-id>
+      <article-id pub-id-type="doi">10.0000/jats.2026</article-id>
+      <title-group>
+        <article-title>Ленивые деревья</article-title>
+      </title-group>
+      <contrib-group>
+        <contrib contrib-type="author" corresp="yes">
+          <contrib-id contrib-id-type="orcid">https://orcid.org/0000-0002-1825-0097</contrib-id>
+          <name>
+            <surname>Ivanov</surname>
+            <given-names>Ivan</given-names>
+          </name>
+          <role vocab="CRediT" vocab-identifier="https://credit.niso.org/" vocab-term="Conceptualization" vocab-term-identifier="https://credit.niso.org/contributor-roles/conceptualization/">Conceptualization</role>
+          <role vocab="CRediT" vocab-identifier="https://credit.niso.org/" vocab-term="Writing – original draft" vocab-term-identifier="https://credit.niso.org/contributor-roles/writing-original-draft/">Writing – original draft</role>
+          <email>ivanov@example.org</email>
+          <xref ref-type="aff" rid="aff-1"/>
+        </contrib>
+        <contrib contrib-type="author">
+          <string-name>Petrov P. P.</string-name>
+          <role vocab="CRediT" vocab-identifier="https://credit.niso.org/" vocab-term="Software" vocab-term-identifier="https://credit.niso.org/contributor-roles/software/">Software</role>
+          <role>reviewing</role>
+          <xref ref-type="aff" rid="aff-1"/>
+          <xref ref-type="aff" rid="aff-2"/>
+        </contrib>
+      </contrib-group>
+      <aff id="aff-1">
+        <institution-wrap>
+          <institution-id institution-id-type="ror">https://ror.org/05qrfxd25</institution-id>
+          <institution>SPC</institution>
+        </institution-wrap>
+      </aff>
+      <aff id="aff-2">
+        <institution-wrap>
+          <institution>MIPT</institution>
+        </institution-wrap>
+      </aff>
+      <pub-date publication-format="electronic" date-type="pub" iso-8601-date="2026-11-17">
+        <day>17</day>
+        <month>11</month>
+        <year>2026</year>
+      </pub-date>
+      <permissions>
+        <license>
+          <ali:license_ref>https://spdx.org/licenses/CC-BY-4.0.html</ali:license_ref>
+        </license>
+      </permissions>
+      <abstract>
+        <p>Краткая аннотация.</p>
+      </abstract>
+      <abstract abstract-type="plain-language-summary">
+        <p>Просто о деревьях.</p>
+      </abstract>
+      <kwd-group>
+        <kwd>деревья</kwd>
+        <kwd>метаданные</kwd>
+      </kwd-group>
+    </article-meta>
+  </front>
+</article>

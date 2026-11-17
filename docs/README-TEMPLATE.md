@@ -66,6 +66,7 @@ readers and processors: load a plugin with `plugin(SnarkHtml)` and get it with `
 * [Formulas and diagrams](snark-math) — MathML and SVG rendered at build time
 * [Package checks](snark-check) — one catalog of checks for authors and editors, with JSON and HTML reports
 * [PDF](snark-pdf) — the article as PDF from the same rendered document as the page
+* [JATS](snark-jats) — the article as JATS 1.4 XML for archives and aggregators
 * [Operations](snark-agents) — the operation catalog behind CLI commands and MCP tools
 * [Serving with Ktor](snark-ktor) and the [MCP server](snark-ktor/docs/mcp.md)
 * [Gradle plugin](snark-gradle-plugin) — distribution, MCP task and deployment

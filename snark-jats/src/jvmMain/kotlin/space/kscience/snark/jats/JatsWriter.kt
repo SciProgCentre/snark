@@ -1,0 +1,87 @@
+package space.kscience.snark.jats
+
+import space.kscience.snark.html.document.Diagnostic
+import space.kscience.snark.html.document.ResolvedDocument
+import space.kscience.snark.pkg.JournalProfile
+import space.kscience.snark.pkg.ResearchPackage
+import java.io.StringWriter
+import java.nio.file.Path
+import kotlin.io.path.createDirectories
+import kotlin.io.path.writeText
+
+// LLM generated code: the JATS writer skeleton of R0-09 T1
+
+/**
+ * @param graphicBase prefix of the `xlink:href` of graphics: where the files of the package are published
+ */
+public class JatsOptions(
+    public val graphicBase: String = "",
+)
+
+/** The JATS version written, the `dtd-version` of the article. */
+public const val JATS_VERSION: String = "1.4"
+
+/** Collects the diagnostics of one run of the writer. */
+internal class JatsContext(
+    val document: ResolvedDocument,
+    val pkg: ResearchPackage,
+    val profile: JournalProfile,
+    val options: JatsOptions,
+) {
+    val diagnostics: MutableList<Diagnostic> = mutableListOf()
+
+    /** The main language of the package; texts in other languages are translations. */
+    val language: String? = pkg.descriptor.language
+}
+
+/** The article element and the diagnostics of writing it. */
+internal fun jatsArticle(
+    document: ResolvedDocument,
+    pkg: ResearchPackage,
+    profile: JournalProfile,
+    options: JatsOptions,
+): Pair<XmlElement, List<Diagnostic>> {
+    val context = JatsContext(document, pkg, profile, options)
+    val article = XmlElement(
+        "article",
+        listOfNotNull(
+            pkg.descriptor.type?.let { "article-type" to it },
+            "dtd-version" to JATS_VERSION,
+            context.language?.let { "xml:lang" to it },
+        ),
+    )
+    article.children += context.front()
+    return article to context.diagnostics.toList()
+}
+
+/** The JATS XML of the article as text; the same arguments give the same text. */
+internal fun jatsXml(
+    document: ResolvedDocument,
+    pkg: ResearchPackage,
+    profile: JournalProfile,
+    options: JatsOptions = JatsOptions(),
+): Pair<String, List<Diagnostic>> {
+    val (article, diagnostics) = jatsArticle(document, pkg, profile, options)
+    val text = StringWriter().also { writeXml(article, it) }.toString()
+    return text to diagnostics
+}
+
+/**
+ * Writes the article as JATS 1.4 XML (Journal Publishing tag set) to [target]: the front matter from the package
+ * manifest and the journal profile. The output is deterministic: attributes in a fixed order, an indent of two
+ * spaces, UTF-8 and `\n` line ends.
+ *
+ * @return `jats.*` diagnostics: what could not be written or is missing for a valid article
+ */
+public fun writeJats(
+    document: ResolvedDocument,
+    pkg: ResearchPackage,
+    profile: JournalProfile,
+    target: Path,
+    options: JatsOptions = JatsOptions(),
+): List<Diagnostic> {
+    val (text, diagnostics) = jatsXml(document, pkg, profile, options)
+    target.toAbsolutePath().parent?.createDirectories()
+    target.writeText(text, Charsets.UTF_8)
+    return diagnostics
+}

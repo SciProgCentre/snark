@@ -43,7 +43,8 @@ public class Localized<T>(public val values: Map<String, T>) {
 /** A text in one or several languages. */
 public typealias LocalizedText = Localized<String>
 
-internal fun Meta?.localizedText(): LocalizedText? = Localized.read(this) { it.string }
+/** The text of this metadata item, given once or per language; null if it is absent. */
+public fun Meta?.localizedText(): LocalizedText? = Localized.read(this) { it.string }
 
 internal fun Meta?.localizedStrings(): Localized<List<String>>? =
     Localized.read(this) { item -> item.stringList?.takeIf { it.isNotEmpty() } }

@@ -100,6 +100,10 @@
 - `snark-pdf`: `writePdfMetadata` (Apache PDFBox 3.0.5) writes title, authors, abstract, keywords, language and
   XMP from the manifest, the manifest `date` instead of the build time, and a document id from the version hash;
   `ChromiumPdfExporter` applies it after printing.
+- `snark-jats`: new module. `writeJats` writes the article as JATS 1.4 XML (Journal Publishing): the front matter
+  from the journal profile (journal id, titles, ISSN, publisher) and the manifest (ids, DOI, title, contributors
+  with ORCID, CRediT roles and affiliations with ROR, date, license, abstract, plain-language summary, keywords);
+  deterministic output. `snark-package`: `localizedText()` is public.
 - `snark-pdf`: `ChromiumPdfExporter` prints the reader PDF with Chromium headless (Chrome, Chromium or Edge from
   `SNARK_CHROMIUM`, the `PATH` or the usual places); a missing browser is the diagnostic `pdf.engine.missing`.
 - `snark-agents`: operations `package.check` (MCP tool `check`, right `package.check`) and `diagnostic.explain`

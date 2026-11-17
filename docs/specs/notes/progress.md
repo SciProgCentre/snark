@@ -1966,3 +1966,36 @@ one online build on each machine until the JS target question is decided.
   normalizing Chromium's structure ids (rule pinned in T6); without a browser the export ends with
   `pdf.engine.missing`. `snark build --format pdf` itself is R0-10 T3.
 - Questions: none
+
+## R0-09 T1 — 2026-11-17
+
+- Status: done
+- Changed: `settings.gradle.kts`; `snark-jats` (new module: `build.gradle.kts`, `JatsWriter.kt` with `JatsOptions`
+  and `writeJats`, `Front.kt`, `Xml.kt`, `src/jvmTest/kotlin/JatsFrontTest.kt`, `src/jvmTest/resources/front.xml`,
+  README template and README); `snark-package` `LocalizedText.kt` (`localizedText()` made public for the
+  profile's journal fields); `docs/README-TEMPLATE.md` (module list); `CHANGELOG.md`
+- Tests: `theFrontComesFromTheManifestAndTheProfile` — a minimal package and profile give the reference XML
+  `front.xml` (journal-meta with trans-title, ISSN by format, publisher; article ids and DOI, title, two
+  contributors with ORCID, CRediT roles, an unknown role kept as text, email, corresp, shared and own affiliations
+  with ROR, pub-date, SPDX license link, abstract, plain-language summary, keywords) and the same bytes twice;
+  `whatIsMissingIsReported` — no ISSN (`issn: null`) and a date `17.11.2026` give `jats.issn.missing` and
+  `jats.metadata`, and `pub-date-not-available`. `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - The DOI is the manifest key `doi` (documented in `snark-package`, used by the PDF since R0-08 T2), not
+    `documentMeta.doi`: in the example article `documentMeta.doi` is a template placeholder `0`.
+  - `XMLStreamWriter` writes the elements; indentation is done by the writer (an element with only element
+    children is indented, mixed content is kept on one line), because the JDK writer does not indent.
+  - Only the main language in T1; `trans-title-group`, `trans-abstract`, other `kwd-group`s and
+    `name-alternatives` of the article are T7. The journal title translations are written now (front table).
+  - A contributor name is free text in the manifest: `Family, Given` becomes `name/surname/given-names`, any other
+    form is `string-name` (no guessing of the surname).
+  - The license link is `https://spdx.org/licenses/<id>.html` (no mapping table to the license's own site).
+  - `JatsOptions.validate` and `validateJats` come with T2; `funding-group` and the other declarations with T6;
+    `body` is empty until T3.
+- Findings outside the task scope:
+  - JATS Journal Publishing requires `issn` in `journal-meta` (to be confirmed by the schema in T2); the example
+    profile has `issn: null`, so the example article will not validate until the journal has an ISSN or the
+    owner accepts a placeholder.
+- Questions:
+  - DOI from the manifest `doi` instead of `documentMeta.doi` — accept?
+  - ISSN of the example profile for T2 validation: placeholder value or a known invalid result?
