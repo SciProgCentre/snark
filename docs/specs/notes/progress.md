@@ -2741,3 +2741,29 @@ one online build on each machine until the JS target question is decided.
   `./gradlew :snark-check:jvmTest --offline`: passed.
 - Deviations from the spec: the check report keeps the version hash of the package as read; the drawn file
   changes the version, as a build does (commit `figures/generated/`).
+
+## R0-10 T10 — 2026-11-17
+
+- Status: done (R0-10 complete; R0 complete: gate G0 passed)
+- Owner decisions 2026-11-17: the two articles besides the example are new example packages; the false
+  `structure.images` error on newly drawn diagrams is fixed before the gate (commit `cb6ba9d`).
+- Changed: `scripts/g0.sh` (new), `docs/specs/notes/g0.md` (new), `examples/packages/cache-note` and
+  `examples/packages/trace-review` (new packages made with `snark init`, with `figures/generated/` of the diagram);
+  `CHANGELOG.md`
+- Tests: `scripts/g0.sh` passed all eight conditions (table in `g0.md`); it runs the agreement and topology tests
+  of `examples/document` with `--rerun`. Both new packages build and check with 0 errors and 0 warnings offline; an
+  online check confirmed their DOIs in Crossref (only `structure.links.external` warnings: doi.org answers 403 to
+  automated requests for a Science DOI). `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - The PDF/HTML agreement test runs on the example article; the new articles are checked through JATS `xref`
+    targets and the build diagnostics.
+  - HTML without network: external `@import` of web fonts in the profile stylesheet is reported as a note, not a
+    failure (the page stays readable with local fonts).
+  - The script is a bash script for Git Bash or Linux; it uses `node` for JSON and `perl` for the PDF normalization.
+- Findings outside the task scope:
+  - `declarations.ai.statement` is read as one string, while `declarations.conflicts` may be given per language; a
+    bilingual statement fails `declarations.ai`. The new packages use one statement.
+  - A table written as `<table>` with an HTML `<caption>` has no JATS rule (`jats.unmapped`) and its label has no
+    JATS target; the form of the example article (`<figure class="table">` with `<figcaption>` and a Markdown table)
+    works.
+- Questions: none

@@ -1,0 +1,55 @@
+# Example package of the journal: a short technical note, one of the three articles of gate G0.
+id: snark-2026-0002
+version: 1
+profile: snark-journal-se
+type: research-article
+language: ru
+license: CC-BY-4.0
+
+title:
+  ru: "Кэш формул и скорость сборки статьи"
+  en: "A formula cache and the build time of an article"
+abstract:
+  ru: >-
+    Сборка статьи с сотнями формул кэширует их отрисовку в каталоге пакета. Мы показываем, что кэш, прочитанный
+    вместе с текстом и скрытый фильтром, замедлил отрисовку статьи-примера в двадцать раз, и описываем исправление:
+    каталоги, не входящие в версию пакета, не читаются вовсе. Время от сохранения файла до обновления страницы
+    предпросмотра сократилось с девяти секунд до одной.
+  en: >-
+    Building an article with hundreds of formulas caches their rendering in the package directory. We show that the
+    cache, read together with the text and hidden behind a filter, made the rendering of the example article twenty
+    times slower, and describe the fix: directories outside the package version are not read at all. The time from
+    saving a file to a refreshed preview page went down from nine seconds to one.
+keywords:
+  ru: [воспроизводимые сборки, кэширование, дерево данных, предпросмотр]
+  en: [reproducible builds, caching, data tree, preview]
+
+contributors:
+  - name: { ru: "Сопровождающие SNARK", en: "SNARK maintainers" }
+    corresponding: true
+    roles: [software, writing-original-draft]
+    affiliations:
+      - name: { ru: "SciProgCentre", en: "SciProgCentre" }
+
+declarations:
+  conflicts:
+    ru: "Авторы разрабатывают описываемую систему; иных конфликтов интересов нет."
+    en: "The authors develop the system described; there are no other conflicts of interest."
+  ai:
+    used: true
+    statement: "Текст и измерения подготовлены ИИ-ассистентом при разработке SNARK и проверены по журналу задач."
+    tools: [Claude Opus 5.5]
+
+bibliography: references.bib
+
+fragments:
+  - type: data
+    name: summary
+  - type: data
+    name: sections.intro
+  - type: data
+    name: sections.cause
+  - type: data
+    name: sections.results
+  - type: data
+    name: sections.references

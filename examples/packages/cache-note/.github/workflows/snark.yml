@@ -1,0 +1,63 @@
+# Checks and builds the article on every push and pull request; the files of build/snark/ are kept as an artifact.
+# GitHub Actions syntax: Gitea and Forgejo read .github/workflows too (there, use actions/upload-artifact@v3).
+#
+# Repository variables (optional):
+#   SNARK_REF          the branch or tag of SNARK to build `snark` from (default: journal)
+#   SNARK_PROFILE_DIR  the journal profile, relative to the SNARK checkout (default: the example journal)
+#   SNARK_FORMATS      the formats to build (default: html,pdf,jats; the PDF needs Chrome, Chromium or Edge)
+name: snark
+
+on: [push, pull_request]
+
+env:
+  SNARK_REF: ${{ vars.SNARK_REF || 'journal' }}
+  SNARK_PROFILE_DIR: ${{ vars.SNARK_PROFILE_DIR || 'examples/profiles/snark-journal-se' }}
+  SNARK_FORMATS: ${{ vars.SNARK_FORMATS || 'html,pdf,jats' }}
+
+jobs:
+  article:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the article
+        uses: actions/checkout@v4
+
+      - name: Set up Java 23
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '23'
+
+      - name: Check out SNARK
+        run: git clone --depth 1 --branch "$SNARK_REF" https://git.sciprog.center/SPC/snark.git "$RUNNER_TEMP/snark"
+
+      - name: Cache Gradle and the tools of snark
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ${{ runner.temp }}/snark-home
+          key: snark-${{ env.SNARK_REF }}-${{ runner.os }}
+
+      - name: Build snark
+        run: |
+          cd "$RUNNER_TEMP/snark"
+          ./gradlew --no-daemon :snark-cli:installDist
+          echo "$RUNNER_TEMP/snark/snark-cli/build/install/snark/bin" >> "$GITHUB_PATH"
+          # Pandoc is downloaded here on first use
+          echo "SNARK_HOME=$RUNNER_TEMP/snark-home" >> "$GITHUB_ENV"
+
+      - name: Check the article
+        run: snark check . --offline --profile "$RUNNER_TEMP/snark/$SNARK_PROFILE_DIR"
+
+      - name: Build the article
+        # built even when the check found errors, so the report and the files can be looked at
+        if: success() || failure()
+        run: snark build . --format "$SNARK_FORMATS" --profile "$RUNNER_TEMP/snark/$SNARK_PROFILE_DIR"
+
+      - name: Keep build/snark
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: article
+          path: build/snark/

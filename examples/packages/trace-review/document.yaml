@@ -1,0 +1,53 @@
+# Example package of the journal: a short methods note, one of the three articles of gate G0.
+id: snark-2026-0003
+version: 1
+profile: snark-journal-se
+type: research-article
+language: en
+license: CC-BY-4.0
+
+title:
+  ru: "Покрытие провенансом и замкнутость доказательств в трассах агентов"
+  en: "Provenance coverage and evidence closure of agent traces"
+abstract:
+  ru: >-
+    Агент, работающий над статьёй, оставляет трассу: вызовы инструментов, утверждения и результаты. Мы определяем две
+    метрики трассы — долю утверждений, привязанных к узлам статьи, и долю утверждений, доказательства которых
+    замыкаются на узлы статьи или успешные вызовы, — и вычисляем их на трёх сохранённых трассах.
+  en: >-
+    An agent that works on an article leaves a trace: tool calls, claims and outputs. We define two metrics of a
+    trace — the share of claims anchored to nodes of the article, and the share of claims whose evidence closes on
+    nodes of the article or on successful calls — and compute them on three saved traces.
+keywords:
+  ru: [агенты, трассы, провенанс, воспроизводимость]
+  en: [agents, traces, provenance, reproducibility]
+
+contributors:
+  - name: { ru: "Сопровождающие SNARK", en: "SNARK maintainers" }
+    corresponding: true
+    roles: [software, writing-original-draft]
+    affiliations:
+      - name: { ru: "SciProgCentre", en: "SciProgCentre" }
+
+declarations:
+  conflicts:
+    ru: "Авторы разрабатывают описываемую систему; иных конфликтов интересов нет."
+    en: "The authors develop the system described; there are no other conflicts of interest."
+  ai:
+    used: true
+    statement: "The text was prepared by an AI assistant while developing SNARK; the values come from the tests of the trace metrics."
+    tools: [Claude Opus 5.5]
+
+bibliography: references.bib
+
+fragments:
+  - type: data
+    name: summary
+  - type: data
+    name: sections.intro
+  - type: data
+    name: sections.metrics
+  - type: data
+    name: sections.results
+  - type: data
+    name: sections.references

@@ -1,0 +1,5 @@
+# The version hash of a package is computed over file bytes: keep line endings the same on every system.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary
