@@ -151,6 +151,10 @@
   schemas are generated from the serializers into `docs/schemas/` (`snark-init`, `snark-check`, `snark-build`);
   a test fails when a document class changes without its schema. `snark-agents`: `BuildResult` has
   `schemaVersion`; `BUILD_SCHEMA_VERSION`.
+- `snark-agents`: `AgentManifest` reads and validates agent manifests `snark.agent/v0` (`docs/schemas/agent.schema.json`):
+  required fields, kinds, roles, rights, network, connection, model, outputs, team members and workflow; rights not
+  granted yet are reported as reserved. `snark-cli`: `snark agent validate <file>`. Examples in `examples/agents/`:
+  `reference-checker`, `reproducibility-reviewer` and the team `review-board`.
 - `snark-jats`: the module README has the mapping tables of the front matter, body and back matter and the list of
   `jats.*` diagnostics.
 - `snark-pdf`: `ChromiumPdfExporter` prints the reader PDF with Chromium headless (Chrome, Chromium or Edge from

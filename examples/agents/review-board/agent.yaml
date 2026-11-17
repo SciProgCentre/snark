@@ -1,0 +1,43 @@
+# An example team manifest (snark.agent/v0): three reviewers and a meta-reviewer that combines their reports;
+# the run stops before the recommendation goes to the editor, who decides. A description only, no implementation.
+schema: snark.agent/v0
+id: review-board
+version: 0.1.0
+kind: team
+title: { ru: "Рецензионная коллегия", en: "Review board" }
+description:
+  ru: "Три независимых рецензента и мета-рецензент; рекомендация передаётся редактору только после его решения."
+  en: "Three independent reviewers and a meta-reviewer; the recommendation reaches the editor only after a person decides."
+vendor:
+  name: "SNARK examples"
+  responsible: "Journal editor, editor@example.org"
+  license: Apache-2.0
+roles: [reviewer, meta-reviewer]
+scopes:
+  - package.read
+  - package.check
+  # reserved in R0
+  - review.read
+  - review.report.write
+network: none
+connection:
+  type: builtin
+  entry: "space.kscience.snark.agents.examples.ReviewBoard"
+model:
+  via: gateway
+output:
+  types: [review-report, summary]
+members:
+  - { agent: reproducibility-reviewer, role: reviewer }
+  - { agent: methods-reviewer, role: reviewer }
+  - { agent: reference-checker, role: reference-checker }
+  - { agent: board-summary, role: meta-reviewer }
+workflow:
+  - { type: parallel, agents: [reproducibility-reviewer, methods-reviewer, reference-checker] }
+  - { type: sequential, agents: [board-summary] }
+aggregator: board-summary
+humanGates:
+  - { after: board-summary, decision: "The editor accepts, edits or rejects the recommendation of the board" }
+limits: { maxMinutes: 60, maxCost: 15.0 }
+dataPolicy: { retention: none, training: false }
+evaluation: {}

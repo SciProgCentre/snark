@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sciprog.center/snark/agent-v0.schema.json",
+  "title": "SNARK agent manifest snark.agent/v0",
+  "description": "An agent or a team of agents (agent.yaml). Rights that the platform does not grant yet are valid and reported as reserved.",
+  "type": "object",
+  "required": ["schema", "id", "version", "kind", "title", "vendor", "roles", "connection"],
+  "additionalProperties": true,
+  "$defs": {
+    "localized": {
+      "description": "A text given once or per language: \"Text\" or { ru: \"…\", en: \"…\" }",
+      "oneOf": [
+        { "type": "string" },
+        { "type": "object", "additionalProperties": { "type": "string" } }
+      ]
+    },
+    "role": {
+      "enum": ["author-assistant", "screener", "reviewer", "reference-checker", "reproducer", "meta-reviewer", "reader-assistant", "copyeditor"]
+    }
+  },
+  "properties": {
+    "schema": { "const": "snark.agent/v0" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
+    "version": { "type": "string", "minLength": 1 },
+    "kind": { "enum": ["agent", "team"] },
+    "title": { "$ref": "#/$defs/localized" },
+    "description": { "$ref": "#/$defs/localized" },
+    "vendor": {
+      "type": "object",
+      "required": ["responsible"],
+      "properties": {
+        "name": { "type": "string" },
+        "responsible": { "type": "string", "minLength": 1, "description": "The person accountable for the agent" },
+        "license": { "type": "string" }
+      }
+    },
+    "roles": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/role" } },
+    "scopes": {
+      "type": "array",
+      "description": "Requested rights; the journal grants a subset",
+      "items": {
+        "enum": ["package.read", "package.check", "package.build", "review.read", "review.comment.write", "review.report.write", "thread.write", "submission.read", "sandbox.exec"]
+      }
+    },
+    "network": { "enum": ["none", "crossref", "allowlist"] },
+    "connection": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["builtin", "mcp-client", "container", "a2a"] },
+        "entry": { "type": "string", "description": "A class, an image or an endpoint, depending on the type" }
+      }
+    },
+    "model": {
+      "type": "object",
+      "properties": {
+        "via": { "enum": ["gateway", "own"] },
+        "requires": { "type": "object" }
+      }
+    },
+    "output": {
+      "type": "object",
+      "properties": {
+        "types": { "type": "array", "items": { "enum": ["review-report", "diagnostics", "summary", "reviewer-suggestions", "answer"] } }
+      }
+    },
+    "limits": { "type": "object" },
+    "price": { "type": "object" },
+    "dataPolicy": { "type": "object" },
+    "evaluation": { "type": "object", "description": "Filled in by the platform after a benchmark run" },
+    "members": {
+      "type": "array",
+      "description": "The agents of a team",
+      "items": {
+        "type": "object",
+        "required": ["agent", "role"],
+        "properties": {
+          "agent": { "type": "string", "description": "The id of the member agent" },
+          "role": { "$ref": "#/$defs/role" }
+        }
+      }
+    },
+    "workflow": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type"],
+        "properties": { "type": { "enum": ["sequential", "parallel", "debate", "vote"] } }
+      }
+    },
+    "aggregator": { "type": "string", "description": "The id of the agent that combines the results" },
+    "humanGates": {
+      "type": "array",
+      "description": "Steps where a run stops until a person decides",
+      "items": { "type": "object" }
+    }
+  },
+  "if": { "properties": { "kind": { "const": "team" } } },
+  "then": { "required": ["members"], "properties": { "members": { "minItems": 1 } } }
+}

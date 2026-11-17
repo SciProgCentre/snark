@@ -1,0 +1,34 @@
+# An example agent manifest (snark.agent/v0): a description only, no implementation.
+schema: snark.agent/v0
+id: reproducibility-reviewer
+version: 0.1.0
+kind: agent
+title: { ru: "Рецензент воспроизводимости", en: "Reproducibility reviewer" }
+description:
+  ru: "Собирает пакет, проверяет артефакты и заявления о данных и коде, пишет замечания с якорями на узлы статьи."
+  en: "Builds the package, checks the artifacts and the data and code statements, and writes comments anchored to nodes of the article."
+vendor:
+  name: "SNARK examples"
+  responsible: "Journal editor, editor@example.org"
+  license: Apache-2.0
+roles: [reviewer, reproducer]
+scopes:
+  - package.read
+  - package.check
+  - package.build
+  # reserved in R0: granted when the editorial server and the sandbox exist
+  - review.comment.write
+  - sandbox.exec
+network: none
+connection:
+  type: builtin
+  entry: "space.kscience.snark.agents.examples.ReproducibilityReviewer"
+model:
+  via: gateway
+  requires: { tools: true, contextTokens: 100000 }
+output:
+  types: [review-report]
+limits: { maxMinutes: 30, maxCost: 5.0 }
+price: { perRun: null, currency: RUB }
+dataPolicy: { retention: none, training: false }
+evaluation: {}

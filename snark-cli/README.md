@@ -119,6 +119,15 @@ A client configuration has the general form:
 { "mcpServers": { "article": { "command": "snark", "args": ["mcp", "/path/to/article"] } } }
 ```
 
+## Agent manifests
+
+```text
+snark agent validate <file>
+```
+
+Checks an agent manifest (`agent.yaml`, format `snark.agent/v0`) and prints its problems; rights that the platform
+does not grant yet are shown as reserved. The exit code is 1 if the manifest is not valid.
+
 ## External tools
 
 `snarkContext()` creates the DataForge context of a package build: pages, citations, formulas and diagrams, and

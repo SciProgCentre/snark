@@ -2422,3 +2422,32 @@ one online build on each machine until the JS target question is decided.
     describe the same document; the hand-written one is stricter (patterns, enums of severities). One of them
     should go, or the generator should take such constraints from annotations.
 - Questions: none
+
+## R0-11 T7 — 2026-11-17
+
+- Status: done
+- Changed: `snark-agents` `AgentManifest.kt` (new: reading `agent.yaml` into `Meta`, validation with `agent.*`
+  diagnostics), `AgentManifestTest.kt` (new); `snark-cli` `AgentCommand.kt` (new: `snark agent validate`),
+  `Main.kt`, `SnarkCliTest.kt`; `docs/schemas/agent.schema.json` (new); `examples/agents/reference-checker`,
+  `reproducibility-reviewer`, `review-board` (`agent.yaml`, new); README templates and READMEs of both modules;
+  `CHANGELOG.md`
+- Tests: `AgentManifestTest`: the three examples have no error or warning; the reserved rights of
+  `reproducibility-reviewer` are `review.comment.write` and `sandbox.exec`; a manifest with an unknown right, no
+  `vendor.responsible`, `kind: team` without members and an unknown field gives exactly those four diagnostics,
+  each with a hint; the enumerations and fields of `agent.schema.json` equal those of the validator. `SnarkCliTest`:
+  `snark agent validate` gives 0 on an example (2 reserved rights printed) and 1 without a responsible person. By
+  hand: the installed command accepts `review-board` as a valid team with 2 reserved rights. `./gradlew check
+  --offline`: passed.
+- Deviations from the spec:
+  - Diagnostic codes: `agent.schema`, `agent.field.missing`, `agent.field.invalid`, `agent.scope.unknown` (error),
+    `agent.scope.reserved` (info), `agent.field.unknown` (warning).
+  - Reserved rights are the v0 rights other than `package.read`, `package.check`, `package.build`.
+  - A team needs `members` with `agent` and `role`; `workflow` step types are checked (`sequential`, `parallel`,
+    `debate`, `vote`); `aggregator` and `humanGates` are not required. Member agent ids are not resolved (no
+    registry in R0).
+  - The JSON Schema is hand-written (the manifest is YAML input, not a serializer output); a test keeps its value
+    lists equal to the validator's. Locations name the file only: `Meta` from YAML has no line numbers.
+  - Examples are `examples/agents/<id>/agent.yaml`; `snark agent validate` has no `--json` (not named by T6).
+- Findings outside the task scope: none
+- Questions: the names of rights and tools become a public contract (open question of R0-11); the examples use
+  `editor@example.org` as the responsible person.

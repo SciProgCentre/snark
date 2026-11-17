@@ -1,0 +1,30 @@
+# An example agent manifest (snark.agent/v0): a description only, no implementation.
+schema: snark.agent/v0
+id: reference-checker
+version: 0.1.0
+kind: agent
+title: { ru: "Проверка источников", en: "Reference checker" }
+description:
+  ru: "Сверяет список литературы с Crossref: существование DOI, совпадение названия и года, отзывы статей."
+  en: "Compares the reference list with Crossref: DOIs exist, titles and years match, retractions are reported."
+vendor:
+  name: "SNARK examples"
+  responsible: "Journal editor, editor@example.org"
+  license: Apache-2.0
+roles: [reference-checker]
+scopes:
+  - package.read
+  - package.check
+network: crossref
+connection:
+  type: mcp-client
+  entry: "snark mcp"
+model:
+  via: gateway
+  requires: { tools: true, contextTokens: 32000 }
+output:
+  types: [diagnostics, summary]
+limits: { maxMinutes: 10, maxCost: 1.0 }
+price: { perRun: null, currency: RUB }
+dataPolicy: { retention: none, training: false }
+evaluation: {}

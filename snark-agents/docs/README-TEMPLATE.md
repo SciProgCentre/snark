@@ -143,6 +143,24 @@ diagnostics), its old output is removed and the other formats are built. The bui
 tool the build did not use (Pandoc for a document without formulas) is `null`. The same package with the same tools
 gives the same files. The operation `package.build` builds into `OperationContext.buildDirectory`.
 
+## Agent manifest
+
+An agent or a team of agents is described by `agent.yaml` in the format `snark.agent/v0`
+([agent.schema.json](../docs/schemas/agent.schema.json)): identifier, version, kind (`agent` or `team`), title,
+the person responsible for it, roles, requested rights, network, connection, model, outputs and limits. A team
+adds `members`, `workflow`, `aggregator` and `humanGates`, the steps where a run waits for a person. In R0 a
+manifest is only validated; agents are not run.
+
+```kotlin
+val manifest = AgentManifest.read(Path("agent.yaml"))
+manifest.valid        // no error
+manifest.diagnostics  // agent.field.missing, agent.scope.unknown, agent.scope.reserved, …
+```
+
+A manifest without `vendor.responsible` or with an unknown right is not valid. Rights of v0 that the platform
+does not grant yet (`review.*`, `thread.write`, `submission.read`, `sandbox.exec`) are accepted and reported as
+reserved. Examples are in `examples/agents/`.
+
 ## Research object
 
 `ResearchObject.build(pkg, profile, document)` shows a package as a graph of nodes. It is a view computed from the

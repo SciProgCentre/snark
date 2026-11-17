@@ -55,7 +55,9 @@ internal class SnarkCommand(private val terminal: Terminal) : CliktCommand(name 
 
     init {
         versionOption(SNARK_VERSION.ifEmpty { "unknown" }, names = setOf("--version"))
-        subcommands(InitCommand(terminal), CheckCommand(terminal), BuildCommand(terminal), McpCommand(terminal))
+        subcommands(
+            InitCommand(terminal), CheckCommand(terminal), BuildCommand(terminal), McpCommand(terminal), AgentCommand(terminal),
+        )
     }
 
     override fun help(context: Context): String = "Create, check, build and preview an article package."

@@ -18,13 +18,14 @@ import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.name
 import kotlin.io.path.readLines
 import kotlin.io.path.readText
+import kotlin.io.path.writeText
 import kotlinx.serialization.json.Json
 import space.kscience.snark.check.CheckReportData
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-// LLM generated code: tests of the snark command line (R0-10 T1, T3, T4, T5)
+// LLM generated code: tests of the snark command line (R0-10 T1, T3, T4, T5; R0-11 T6, T7)
 class SnarkCliTest {
 
     private fun run(vararg args: String): Triple<Int, String, String> {
@@ -154,6 +155,21 @@ class SnarkCliTest {
         assertEquals(1, result.schemaVersion)
         assertEquals(listOf("article.xml", "html/index.html"), result.manifest.outputs.map { it.path }.filter { "/" !in it || it.endsWith("index.html") })
         assertTrue("Built " in buildErrors, buildErrors)
+    }
+
+    @Test
+    fun agentValidateAcceptsTheExamplesAndRejectsAManifestWithoutAResponsiblePerson(@TempDir directory: Path) {
+        val example = Path("../examples/agents/reproducibility-reviewer/agent.yaml")
+        val (valid, summary, reserved) = run("agent", "validate", example.toString())
+        assertEquals(ExitCode.OK, valid)
+        assertTrue("valid agent 'reproducibility-reviewer'" in summary, summary)
+        assertEquals(2, Regex("""^info agent\.scope\.reserved""", RegexOption.MULTILINE).findAll(reserved).count(), reserved)
+
+        val broken = directory.resolve("agent.yaml")
+        broken.writeText(example.readText().replace(Regex("""\n  responsible: .*"""), ""))
+        val (invalid, _, errors) = run("agent", "validate", broken.toString())
+        assertEquals(ExitCode.ERRORS, invalid)
+        assertTrue("error agent.field.missing" in errors && "vendor.responsible" in errors, errors)
     }
 
     @Test
