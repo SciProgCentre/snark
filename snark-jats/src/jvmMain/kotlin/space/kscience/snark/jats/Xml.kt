@@ -75,7 +75,8 @@ private fun XMLStreamWriter.write(element: XmlElement, depth: Int, inline: Boole
     if (root) NAMESPACES.forEach { (prefix, uri) -> writeNamespace(prefix, uri) }
     element.attributes.forEach { (name, value) -> attribute(name, value) }
     if (element.children.isEmpty()) return
-    val block = !inline && element.children.all { it is XmlElement && (element.name in ELEMENT_ONLY || it.name !in INLINE_ELEMENTS) }
+    // MathML is written on one line: a space between its elements means nothing, and formulas stay compact
+    val block = !inline && !element.name.startsWith("mml:") && element.children.all { it is XmlElement && (element.name in ELEMENT_ONLY || it.name !in INLINE_ELEMENTS) }
     element.children.forEach { child ->
         if (block) writeCharacters("\n" + "  ".repeat(depth + 1))
         when (child) {

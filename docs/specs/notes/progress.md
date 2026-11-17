@@ -2087,3 +2087,26 @@ one online build on each machine until the JS target question is decided.
 - Questions:
   - Should `ownerOf` itself prefer the `figure` over a paragraph inside its `figcaption` (a change in
     `snark-documents` and its `LabelOwnerTest`)? Then `objectOf` in `snark-jats` can go.
+
+## R0-09 T5 — 2026-11-17
+
+- Status: done
+- Changed: `snark-jats` `Math.kt` (new: `inline-formula`, `disp-formula`, MathML in the `mml` namespace, `tex-math`),
+  `Body.kt` (dispatch of `.math` and `.math-block`), `Xml.kt` (MathML is written on one line), `JatsWriterTest.kt`,
+  `src/jvmTest/resources/math.xml` (new); README template and README of `snark-jats`; `CHANGELOG.md`
+- Tests: `formulasAreMathml` — an inline formula as `MathPass` writes it (MathML with `semantics`, whitespace
+  between elements, a token with spaces, the TeX annotation), a formula that could not be rendered
+  (`code.math-error`), a labelled equation (`div.snark-equation` with the number) and a reference to it, and an
+  unrendered display formula give the reference XML `math.xml`, valid by the schema, with no diagnostics.
+  `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - A formula without MathML (the document was not passed through `MathPass`, or the formula failed with
+    `math.render`, which is already reported) is written as TeX in `tex-math`, not as `mml:math`; no new diagnostic.
+  - The `label` of `disp-formula` is the number of the `LabelIndex` (`1`), not the visible `(1)`, as for the other
+    objects (T8).
+  - The `xmlns` attribute of `math` is dropped (the prefix is declared on `article`); whitespace-only text between
+    MathML elements is dropped, text in token elements (`mi`, `mn`, `mo`, `mtext`, `ms`, `annotation`) is kept.
+  - An inline formula with an equation label (allowed by `MathPass`, the anchor stays after the formula) keeps the
+    anchor as text after `inline-formula`.
+- Findings outside the task scope: none
+- Questions: none

@@ -91,6 +91,7 @@ internal fun JatsContext.inline(nodes: List<Node>, into: XmlElement) {
                 val format = INLINE_FORMATS[name]
                 when {
                     format != null -> into.element(format) { inline(node.childNodes(), this) }
+                    node.isFormula() -> inlineFormula(node, into)
                     name == "span" -> inline(node.childNodes(), into)
                     name == "br" -> into.text("\n")
                     name == "a" && EXTERNAL_LINK.containsMatchIn(node.attr("href")) -> into.element(
@@ -132,6 +133,7 @@ internal fun JatsContext.blocks(nodes: List<Node>, into: XmlElement) {
 }
 
 internal fun JatsContext.block(element: Element, into: XmlElement) {
+    if (element.isDisplayFormula()) return displayFormula(element, into)
     when (val name = element.normalName()) {
         "p" -> statementLabel(element)?.let { statement(it, element, emptyList(), into) }
             ?: paragraph(element.childNodes(), into)

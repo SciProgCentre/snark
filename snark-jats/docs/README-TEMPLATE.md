@@ -54,6 +54,8 @@ Content before the first heading stands in the body itself.
 | `img` in a figure, elsewhere | `graphic` with `alt-text`, `inline-graphic` |
 | `table` | `table-wrap` with the XHTML table model of JATS |
 | `pre > code`, `pre` | `code` with `language`, `preformat`; boxed if labelled |
+| `.math` (inline formula) | `inline-formula` with `mml:math` |
+| `.math-block`, `.snark-equation` | `disp-formula` with `id` and `label` if labelled, and `mml:math` |
 | a labelled paragraph (definition, proposition, …) | `statement` with `id`, `label` and `title` |
 | `a.snark-ref`, `a.snark-cite-ref` | `xref` with `ref-type` by the object: `fig`, `table`, `sec`, `statement`, `disp-formula`, `bibr`, `other` |
 | `script`, `style`, elements with `hidden` | left out |
@@ -66,5 +68,8 @@ The `id` of an object is its label key and its `label` is the number of the `Lab
 (`**Figure 1.**`) is left out of the `caption`. A paragraph that opens a `div` makes the whole `div` its statement,
 and a title in parentheses after the label (`**Definition 1** (Tree).`) becomes the `title`. A figure with a
 `.figure-static` view is written with that view only. Graphic links are the image paths with
-`JatsOptions.graphicBase` before them. A reference whose target is not in the article (an unknown label) is kept as
+`JatsOptions.graphicBase` before them.
+
+The MathML of `snark-math` is copied with the `mml` prefix, with its TeX annotation, on one line. A formula without
+MathML (no math pass, or a formula that could not be rendered) is written as TeX in `tex-math`. A reference whose target is not in the article (an unknown label) is kept as
 text with the warning `jats.xref.unresolved`.

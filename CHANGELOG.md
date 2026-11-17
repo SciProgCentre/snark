@@ -113,6 +113,8 @@
 - `snark-jats`: labelled objects: figures (`fig` with `graphic`, the static view of an interactive figure), tables
   (`table-wrap`), listings (`boxed-text` with `code`), statements for numbered paragraphs, and `xref` for SNARK
   references and citations; a reference without a target is text with the warning `jats.xref.unresolved`.
+- `snark-jats`: formulas: `inline-formula` and `disp-formula` (with `id` and `label` for an equation label) with
+  the MathML of `snark-math` in the `mml` namespace and its TeX annotation; a formula without MathML is `tex-math`.
 - `snark-pdf`: `ChromiumPdfExporter` prints the reader PDF with Chromium headless (Chrome, Chromium or Edge from
   `SNARK_CHROMIUM`, the `PATH` or the usual places); a missing browser is the diagnostic `pdf.engine.missing`.
 - `snark-agents`: operations `package.check` (MCP tool `check`, right `package.check`) and `diagnostic.explain`

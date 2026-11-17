@@ -23,7 +23,7 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-// LLM generated code: tests of the JATS writer (R0-09 T1-T3)
+// LLM generated code: tests of the JATS writer (R0-09 T1-T5)
 class JatsWriterTest {
 
     private fun document(body: String, labels: List<Label> = emptyList()) = ResolvedDocument(
@@ -157,6 +157,25 @@ class JatsWriterTest {
             listOf("missing", "ref-knuth1984"),
             diagnostics.map { assertEquals(JATS_XREF_CODE, it.code); it.message.substringAfter('\'').substringBefore('\'') },
         )
+    }
+
+    @Test
+    fun formulasAreMathml(@TempDir root: Path) {
+        val math = """<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline">"""
+        val body = """
+            <p>Inline <span class="math math-inline">$math<semantics>
+              <mrow><msup><mi>a</mi><mn>2</mn></msup><mo>&lt;</mo><mtext> and </mtext></mrow>
+              <annotation encoding="application/x-tex">a^2 &lt; \text{ and }</annotation></semantics></math></span>, broken <span class="math math-inline"><code class="math-error" title="unexpected">\bad</code></span> and ${"""<a class="snark-ref" href="#eq-a">(1)</a>"""}.</p>
+            <div class="math math-block snark-equation" id="eq-a">${math.replace("inline", "block")}<semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math><span class="snark-equation-number"><a class="snark-label" href="#eq-a" data-snark-number="1">(1)</a></span></div>
+            <div class="math math-block">y = 1</div>
+        """.trimIndent()
+        val target = root.resolve("article.xml")
+        val diagnostics = write(
+            root, "id: math-2026\nlanguage: en\ntitle: Math", "id: math-journal\nversion: 1\njournal: { issn: \"0000-0000\" }\n",
+            target, document(body, listOf(Label("eq-a", "equation", "1", "intro"))),
+        )
+        assertEquals(emptyList(), diagnostics)
+        assertEquals(reference("math.xml"), target.readText())
     }
 
     @Test
