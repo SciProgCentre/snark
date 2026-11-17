@@ -172,6 +172,8 @@
   is refused. The package server has the resources `snark://package/manifest`, `snark://package/fragment/<name>`,
   `snark://package/labels`, `snark://report/check` (manuscript resources with `_meta.untrusted`) and the prompts
   `prepare-for-submission` and `fix-diagnostic`; `snark mcp` and `snarkPackageMcp` serve them.
+- `docs/agents.md`: the agent guide: connecting an MCP client to `snark mcp <dir>`, the tools, resources and
+  prompts, the scenario "fix a diagnostic", agent manifests and the event log with trace metrics.
 - `snark-jats`: the module README has the mapping tables of the front matter, body and back matter and the list of
   `jats.*` diagnostics.
 - `snark-pdf`: `ChromiumPdfExporter` prints the reader PDF with Chromium headless (Chrome, Chromium or Edge from

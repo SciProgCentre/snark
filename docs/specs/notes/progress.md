@@ -2575,3 +2575,33 @@ one online build on each machine until the JS target question is decided.
   - Something outside this task added three empty lines at the top of `CHANGELOG.md` in the working copy; they are
     left there and not committed.
 - Questions: none
+
+## R0-11 T11 — 2026-11-17
+
+- Status: done (R0-11 complete)
+- Changed: `docs/agents.md` (new: connecting a client to `snark mcp <dir>`, `--http`, `--events`, the Gradle task;
+  tools, resources, prompts, addresses and the untrusted rule; the scenario "fix a diagnostic" on the example
+  article; the agent manifest; the event log and the trace metrics); `docs/README-TEMPLATE.md` (link);
+  `CHANGELOG.md`
+- Tests: no code change; the examples of the guide were compared with the code (check result fields, the
+  `ref.unknown` message and hint, fragment keys, addresses, the event line, the Gradle call).
+  `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - The root `README.md` is not regenerated (it drops module descriptions missing from build scripts); the link
+    is in `docs/README-TEMPLATE.md` and appears with the next regeneration.
+  - The guide is in English, as the module documentation (AGENTS.md).
+- Acceptance of R0-11:
+  - An MCP client connects to `snark mcp`, lists the tools with schemas, reads a fragment by key, runs `check` and
+    `build` — yes (`McpCommandTest`, `McpToolsTest`, `McpSafetyTest`).
+  - Tools and CLI commands come from one catalog — yes for tools; the CLI commands `check` and `build` call the
+    catalog operations; the read operations have no CLI commands of their own yet (`snark info`, `snark objects`,
+    `snark get`, `snark explain` of the spec table are not implemented).
+  - Every call from the CLI or MCP is in the event log with actor and address; the file follows the schema — yes
+    (written by `OperationRunner`; schema fields tested, lines not validated at run time).
+  - `snark agent validate` accepts the three examples and refuses an unknown right or no responsible — yes.
+  - On the injection package no tool returns manuscript text outside `untrusted: true` — yes.
+  - The server changes no file outside `build/` and `.snark/` — yes (version hash test).
+- Findings outside the task scope:
+  - The CLI commands of the read operations (`snark info`, `objects`, `get`, `explain`) named in the operation
+    table of R0-11 are not assigned to any task and do not exist.
+- Questions: should the read operations get CLI commands in R0?

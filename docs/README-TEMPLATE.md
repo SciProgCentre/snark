@@ -69,6 +69,7 @@ readers and processors: load a plugin with `plugin(SnarkHtml)` and get it with `
 * [JATS](snark-jats) — the article as JATS 1.4 XML for archives and aggregators
 * [Command line](snark-cli) — the `snark` command for authors and CI
 * [Operations](snark-agents) — the operation catalog behind CLI commands and MCP tools
+* [AI agents](docs/agents.md) — connecting an agent to a package, fixing diagnostics, agent manifests and traces
 * [Serving with Ktor](snark-ktor) and the [MCP server](snark-ktor/docs/mcp.md)
 * [Gradle plugin](snark-gradle-plugin) — distribution, MCP task and deployment
 
