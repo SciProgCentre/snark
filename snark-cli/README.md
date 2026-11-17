@@ -31,6 +31,26 @@ Messages are in English. Exit codes:
 
 General options go before the command: `snark --quiet build`.
 
+## Check
+
+```text
+snark check [DIR] [--profile <path>] [--offline] [--report <dir>] [--format json,html]
+```
+
+Renders the package in strict mode and runs the check catalog of `snark-check`. The reports `check-report.json`
+and `check-report.html` are written to `build/snark/` of the package or `--report`. The console has the errors and
+warnings with their place and hint (`--verbose` adds the other results) and a summary:
+
+```text
+error ref.unknown (model.intro): Reference to an unknown label 'sec-architecture'.
+  hint: Define a label with the key 'sec-architecture' or correct the key.
+Checked snark-2026-0001: 5 errors, 1 warnings, 5 not run; level U1.
+```
+
+Network checks (DOIs in Crossref, retractions, external links, artifacts) run unless `--offline` is given; offline
+they are reported as not run. The exit code is 1 if there are errors. The command calls the operation
+`package.check`, as the MCP tool `check` does, and writes the reports from its result.
+
 ## Build
 
 ```text

@@ -72,6 +72,9 @@ class CheckReportTest {
         val json = report.toJson()
         assertEquals(json, runChecks(context, checks.reversed(), tool = "snark-test").toJson())
         assertTrue("\"severity\": \"not_run\"" in json && "\"versionHash\": \"sha256:" in json, json)
+        // the JSON form gives the report back, so a caller of the operation writes the same files
+        assertEquals(json, report.toData().toReport().toJson())
+        assertEquals(report.toHtml(), report.toData().toReport().toHtml())
         assertTrue(CheckReport.TOOL.startsWith("snark-0."), CheckReport.TOOL)
     }
 

@@ -10,12 +10,19 @@ import kotlin.io.path.Path
 import org.junit.jupiter.api.io.TempDir
 import space.kscience.dataforge.context.Context
 import space.kscience.snark.agents.SnarkAgents
+import kotlin.io.path.isDirectory
 import kotlin.io.path.isRegularFile
+import kotlin.io.path.listDirectoryEntries
+import kotlin.io.path.name
+import kotlin.io.path.readLines
+import kotlin.io.path.readText
+import kotlinx.serialization.json.Json
+import space.kscience.snark.check.CheckReportData
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-// LLM generated code: tests of the snark command line (R0-10 T1, T3)
+// LLM generated code: tests of the snark command line (R0-10 T1, T3, T4)
 class SnarkCliTest {
 
     private fun run(vararg args: String): Triple<Int, String, String> {
@@ -64,6 +71,39 @@ class SnarkCliTest {
         val (lenient, _, warnings) = build("--format", "html", "--no-strict", options = listOf("--quiet"))
         assertEquals(ExitCode.OK, lenient)
         assertEquals("", warnings)
+    }
+
+    @Test
+    fun checkReportsTheBrokenPackagesOfTheCheckCatalog(@TempDir reports: Path) {
+        val context = { Context { plugin(SnarkHtml); plugin(SnarkCite); plugin(SnarkAgents) } }
+        val root = Path("../snark-check/src/jvmTest/resources/broken")
+        val packages = root.listDirectoryEntries().filter { it.isDirectory() && it.name != "profile" }.sorted()
+        assertEquals(10, packages.size)
+        val codes = packages.map { directory ->
+            val report = reports.resolve(directory.name)
+            val stdout = StringBuilder()
+            val stderr = StringBuilder()
+            val code = runSnark(
+                listOf("check", directory.toString(), "--offline", "--profile", root.resolve("profile").toString(), "--report", report.toString()),
+                { stdout.append(it) }, { stderr.append(it) }, context,
+            )
+            // the JSON report has the results the check catalog gives for the package
+            val data = Json.decodeFromString(CheckReportData.serializer(), report.resolve(JSON_REPORT).readText())
+            val expected = directory.resolve("expected.txt").readLines().filter { it.isNotBlank() }.sorted()
+            assertEquals(expected, data.results.filter { it.severity != "not_run" }.map { "${it.check} ${it.code}" }.sorted(), directory.name)
+            assertTrue(report.resolve(HTML_REPORT).isRegularFile(), directory.name)
+
+            // the console has every error with its hint and the summary; the exit code tells whether there are errors
+            val errors = data.summary["error"] ?: 0
+            assertEquals(errors, Regex("""^error """, RegexOption.MULTILINE).findAll(stderr).count(), directory.name)
+            assertEquals(errors, Regex("""^  hint: """, RegexOption.MULTILINE).findAll(stderr).count() -
+                    Regex("""^warning """, RegexOption.MULTILINE).findAll(stderr).count(), directory.name)
+            assertTrue("Checked ${data.packageId}: $errors errors" in stdout, stdout.toString())
+            assertEquals(if (errors > 0) ExitCode.ERRORS else ExitCode.OK, code, directory.name)
+            code
+        }
+        // the broken packages give both exit codes
+        assertEquals(setOf(ExitCode.OK, ExitCode.ERRORS), codes.toSet())
     }
 
     @Test

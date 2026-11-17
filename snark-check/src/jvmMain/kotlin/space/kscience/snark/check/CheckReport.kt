@@ -5,6 +5,7 @@ import kotlinx.serialization.json.Json
 import space.kscience.dataforge.meta.get
 import space.kscience.dataforge.meta.string
 import space.kscience.snark.html.document.Diagnostic
+import space.kscience.snark.html.document.Location
 import space.kscience.snark.html.document.Severity
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -211,3 +212,31 @@ private val json = Json { prettyPrint = true; explicitNulls = false }
 
 /** The report as JSON (see [CheckReportData]). The same report gives the same text. */
 public fun CheckReport.toJson(): String = json.encodeToString(CheckReportData.serializer(), toData()) + "\n"
+
+/**
+ * The report of its JSON form, the inverse of [toData]: a caller that gets the report as data (from the operation
+ * `package.check`) writes it in every format.
+ */
+public fun CheckReportData.toReport(): CheckReport {
+    fun severity(key: String) = Severity.entries.firstOrNull { it.key() == key }
+        ?: throw IllegalArgumentException("Unknown severity '$key' in a check report.")
+    return CheckReport(
+        schemaVersion = schemaVersion,
+        packageId = packageId,
+        versionHash = versionHash,
+        profile = profile,
+        tool = tool,
+        results = results.map { result ->
+            CheckResult(
+                result.check, result.group,
+                Diagnostic(
+                    result.code, severity(result.severity), result.message,
+                    result.location?.let { Location(it.fragment, it.line) }, result.hint,
+                ),
+            )
+        },
+        summary = Severity.entries.associateWith { summary[it.key()] ?: 0 },
+        level = level,
+        dataDate = dataDate,
+    )
+}

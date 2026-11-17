@@ -85,6 +85,9 @@ JSON format is described by [report.schema.json](docs/report.schema.json).
 group with their places and hints. The styles are inside the page and it loads nothing else, so it can be sent
 or archived as one file; text from the package is always shown as text.
 
+`report.toData()` is the JSON form (`CheckReportData`, the result of the operation `package.check`), and
+`data.toReport()` gives the report back, so a caller of the operation writes the same JSON and HTML files.
+
 ## Catalog
 
 | Check | Default | What it checks |

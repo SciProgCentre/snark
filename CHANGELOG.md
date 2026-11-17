@@ -136,6 +136,9 @@
   output. `package.build` takes `strict` and builds into `OperationContext.buildDirectory`.
 - `snark-cli`: `snark build [DIR] --format html,pdf,jats --out --profile --strict/--no-strict` over the operation
   `package.build`: diagnostics with place and hint, a summary, exit code 1 on errors and 3 without a PDF browser.
+- `snark-cli`: `snark check [DIR] --profile --offline --report --format json,html` over the operation
+  `package.check`: writes `check-report.json` and `check-report.html`, prints errors and warnings with place and
+  hint and a summary, exit code 1 on errors. `snark-check`: `CheckReportData.toReport()`, the inverse of `toData()`.
 - `snark-jats`: the module README has the mapping tables of the front matter, body and back matter and the list of
   `jats.*` diagnostics.
 - `snark-pdf`: `ChromiumPdfExporter` prints the reader PDF with Chromium headless (Chrome, Chromium or Edge from

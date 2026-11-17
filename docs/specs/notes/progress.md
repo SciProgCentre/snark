@@ -2307,3 +2307,27 @@ one online build on each machine until the JS target question is decided.
   - The distribution has no SLF4J binding: every run prints three `SLF4J(W)` lines to stderr. A binding would be
     a new dependency.
 - Questions: none
+
+## R0-10 T4 — 2026-11-17
+
+- Status: done
+- Changed: `snark-cli` `CheckCommand.kt` (new: `snark check`), `PackageSession.kt` (new: reading the package and
+  profile, running an operation, printing a diagnostic; shared with `build`), `BuildCommand.kt` (uses it),
+  `Main.kt` (subcommand `check`), `SnarkCliTest.kt`; `snark-check` `CheckReport.kt` (`CheckReportData.toReport()`),
+  `CheckReportTest.kt`; README templates and READMEs of both modules; `CHANGELOG.md`
+- Tests: `checkReportsTheBrokenPackagesOfTheCheckCatalog` runs `snark check --offline` on the 10 broken packages of
+  R0-07: the JSON report has exactly the codes of `expected.txt`, the HTML report is written, stderr has one
+  `error` line with a hint per error, stdout has the summary, the exit code is 1 with errors and 0 without (both
+  occur). `CheckReportTest`: `toData().toReport()` gives the same JSON and HTML. By hand: the installed
+  `snark check examples/document/data/article --offline` (about 11 s with formulas) prints the 5 `ref.unknown`
+  errors and the `manifest.authors.alias` warning, writes both reports, exit code 1; `--format pdf` is rejected.
+  `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - SnarkCommands.check existed since R0-11 T3; T4 adds the command, the report files and the console output.
+  - The command writes the reports from the result of the operation `package.check` (`toReport()`), so the
+    operation itself writes no files.
+  - Network checks run unless `--offline` is given (the flag of the spec); the operation stays offline by default.
+- Findings outside the task scope:
+  - The level of the example article is `U1` although it has 5 errors: the level looks only at manifest,
+    declaration and artifact checks (R0-07 rule); an owner may want errors of other groups to lower it.
+- Questions: none
