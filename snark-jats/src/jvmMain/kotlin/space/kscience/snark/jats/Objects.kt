@@ -22,20 +22,10 @@ private const val INTERACTIVE_VIEW_CLASS = "figure-interactive"
 
 private val TABLE_PARTS = setOf("thead", "tbody", "tfoot", "tr", "colgroup", "col")
 
-/**
- * The object that [label] numbers: `ResolvedDocument.ownerOf`, except that a paragraph of a figure caption
- * (`figcaption > p`, a caption written in Markdown) stands for its figure.
- */
-private fun JatsContext.objectOf(label: Label): Element? {
-    val owner = document.ownerOf(label) ?: return null
-    if (owner.normalName() != "p") return owner
-    return owner.parents().firstOrNull { it.normalName() == "figcaption" }?.parent()?.takeIf { it.normalName() == "figure" } ?: owner
-}
-
 /** The label of [element] if [element] is the object the label numbers. */
 private fun JatsContext.objectLabel(element: Element): Label? =
     element.select("a.$LABEL_CLASS[id]").firstNotNullOfOrNull { anchor ->
-        document.labels[anchor.id()]?.takeIf { objectOf(it) === element }
+        document.labels[anchor.id()]?.takeIf { document.ownerOf(it) === element }
     }
 
 /** The JATS element of a figure: `table-wrap` for a table, `boxed-text` for a listing, `fig` otherwise. */
@@ -187,7 +177,7 @@ internal fun JatsContext.pre(element: Element, into: XmlElement) {
 
 /** The `ref-type` of a reference to [label], by the JATS element its object is written as. */
 private fun JatsContext.refType(label: Label): String {
-    val owner = objectOf(label) ?: return "other"
+    val owner = document.ownerOf(label) ?: return "other"
     return when (owner.normalName()) {
         "figure" -> when (figureKind(owner, label)) {
             "table-wrap" -> "table"

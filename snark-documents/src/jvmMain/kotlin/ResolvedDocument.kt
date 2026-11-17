@@ -104,6 +104,8 @@ public class ResolvedDocument(
     /**
      * The element that a label numbers: the element with the key of the label or its nearest ancestor that is a `figure`, `table`, `pre`,
      * display formula (`.math-block`), heading, `li` (for the `reference` counter) or `p` (for other counters).
+     * A paragraph of a figure caption (`figcaption > p`, a caption written in Markdown) is not an owner: the label
+     * numbers its figure.
      *
      * Returns null if the label is not in the body or has no such ancestor.
      */
@@ -111,7 +113,7 @@ public class ResolvedDocument(
         when (element.normalName()) {
             "figure", "table", "pre", "h1", "h2", "h3", "h4", "h5", "h6" -> true
             "li" -> label.counter == REFERENCE_COUNTER
-            "p" -> label.counter != REFERENCE_COUNTER
+            "p" -> label.counter != REFERENCE_COUNTER && element.closest("figcaption") == null
             else -> element.hasClass("math-block")
         }
     }

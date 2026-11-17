@@ -2110,3 +2110,17 @@ one online build on each machine until the JS target question is decided.
     anchor as text after `inline-formula`.
 - Findings outside the task scope: none
 - Questions: none
+
+## R0-09 T4 follow-up — 2026-11-17
+
+- Status: done (owner decision on the T4 question)
+- Changed: `snark-documents` `ResolvedDocument.ownerOf` (a paragraph inside `figcaption` is not an owner, so the
+  label numbers the figure: picture, diagram or snapshot with its caption), `LabelOwnerTest` (a Markdown caption
+  case), README template and README of `snark-documents`; `snark-jats` `Objects.kt` (`objectOf` removed, `ownerOf`
+  is used); `CHANGELOG.md`
+- Tests: `LabelOwnerTest` — a label in `figcaption > p > strong` is owned by the `figure`; a caption paragraph
+  outside a figure still owns its label. Tests of `snark-documents`, `snark-jats`, `snark-agents`, `snark-check`
+  pass. `./gradlew check --offline`: passed.
+- Deviations from the spec: none (the R0-04 owner rule is refined for Markdown captions)
+- Findings outside the task scope: `object.get` of the agent operations now returns the whole figure.
+- Questions: none

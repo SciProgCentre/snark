@@ -20,9 +20,11 @@ class LabelOwnerTest {
             "ref-a" to ("reference" to "li"),
             "def-a" to ("definition" to "p"),
             "fig-caption" to ("figure" to "p"),
+            "fig-markdown" to ("figure" to "figure"),
         )
         val html = """
             <figure><img src="a.png"><figcaption>Figure ${anchor("fig-a")}</figcaption></figure>
+            <figure><img src="c.png"><figcaption><p><strong>Figure ${anchor("fig-markdown")}.</strong> Caption.</p></figcaption></figure>
             <table><caption>Table ${anchor("tab-a")}</caption><tr><td>x</td></tr></table>
             <pre><code>Listing ${anchor("lst-a")}</code></pre>
             <div class="math math-block">a^2 \tag{${anchor("eq-a")}}</div>

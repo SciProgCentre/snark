@@ -172,6 +172,8 @@
 
 ### Changed
 
+- `snark-documents`: `ownerOf` gives the figure, not the caption paragraph, for a label in a Markdown caption
+  (`figcaption > p`); the agent operation `object.get` returns the whole figure with its caption.
 - `examples/document`: the article manifest has package fields (`id`, `version`, `license`, `language`,
   `contributors`) and the article directory has a `.gitattributes` that keeps LF line endings; the
   page is unchanged.
