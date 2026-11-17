@@ -12,6 +12,7 @@ import space.kscience.snark.pkg.renderOptions
 import space.kscience.dataforge.misc.DfType
 import space.kscience.snark.pkg.JournalProfile
 import space.kscience.snark.pkg.ResearchPackage
+import space.kscience.snark.check.CheckReportData
 import java.nio.file.Path
 
 /**
@@ -120,6 +121,14 @@ public class OperationContext private constructor(
             .also { cache.document = it }
     }
 
+    /** The report of the last `package.check` of this version in this session; null if none ran. */
+    public val lastCheck: CheckReportData? get() = cache.lastCheck
+
+    /** Keeps [report] as the [lastCheck]. */
+    public fun recordCheck(report: CheckReportData) {
+        cache.lastCheck = report
+    }
+
     /** The package as a graph of nodes, see [ResearchObject]. */
     public suspend fun researchObject(context: Context): ResearchObject =
         ResearchObject.build(pkg, profile, document(context))
@@ -141,4 +150,7 @@ public fun interface ProgressReporter {
 private class DocumentCache {
     val mutex = Mutex()
     var document: ResolvedDocument? = null
+
+    @Volatile
+    var lastCheck: CheckReportData? = null
 }

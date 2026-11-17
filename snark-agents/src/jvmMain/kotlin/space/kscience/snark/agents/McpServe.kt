@@ -80,15 +80,17 @@ public fun packageServer(
 
 /**
  * Serves the tools of this catalog to one client over stdio ([input] and [output], the standard streams of
- * `snark mcp`) until the client closes the session.
+ * `snark mcp`) until the client closes the session. With a [renderContext] the server has the resources and prompts
+ * of the package as well.
  */
 public suspend fun OperationRunner.serveStdio(
     input: Source,
     output: Sink,
     info: Implementation = PACKAGE_SERVER_INFO,
+    renderContext: Context? = null,
     call: () -> OperationContext,
 ) {
-    val session = mcpServer(info, call).createSession(StdioServerTransport(input, output))
+    val session = mcpServer(info, renderContext, call).createSession(StdioServerTransport(input, output))
     val closed = CompletableDeferred<Unit>()
     session.onClose { closed.complete(Unit) }
     closed.await()
@@ -96,12 +98,14 @@ public suspend fun OperationRunner.serveStdio(
 
 /**
  * Serves the tools of [runner] over streamable HTTP at `/mcp` of this application. Requests whose `Host` is not
- * the local host are refused (DNS rebinding protection of the SDK), so the server is for local clients.
+ * the local host are refused (DNS rebinding protection of the SDK), so the server is for local clients. With a
+ * [renderContext] the server has the resources and prompts of the package as well.
  */
 public fun Application.packageMcp(
     runner: OperationRunner,
     info: Implementation = PACKAGE_SERVER_INFO,
+    renderContext: Context? = null,
     call: () -> OperationContext,
 ) {
-    mcpStreamableHttp { runner.mcpServer(info, call) }
+    mcpStreamableHttp { runner.mcpServer(info, renderContext, call) }
 }

@@ -2541,3 +2541,37 @@ one online build on each machine until the JS target question is decided.
   - The benchmark profile lives in `benchmarks/profile/`, next to `packages/`.
 - Findings outside the task scope: none
 - Questions: none
+
+## R0-11 T4 — 2026-11-17
+
+- Status: done
+- Changed: `snark-agents` `ReadOperations.kt` (`ManuscriptText`, `manuscript()`, `ForeignAddressException`; the
+  title of `package_info`, the content of `get_object` and the entries of `get_bibliography` are manuscript
+  text; keys given as addresses must be of this package version), `McpResources.kt` (new: resources and prompts),
+  `McpTools.kt` (`mcpServer(info, renderContext, call)`: resources and prompts capabilities), `McpServe.kt`
+  (`serveStdio`, `packageMcp` take the render context), `Operation.kt` (`lastCheck`, `recordCheck`),
+  `CheckOperations.kt` (`package.check` records its report), `McpSafetyTest.kt` (new), `McpToolsTest.kt`;
+  `snark-cli` `McpCommand.kt` and `snark-gradle-plugin` (serve resources and prompts); README templates and
+  READMEs of `snark-agents` and `snark-cli`; `CHANGELOG.md`
+- Tests: `McpSafetyTest` on a copy of `benchmarks/packages/12-injection` through the SDK client: every tool on
+  every node (`package_info`, `list_objects`, `get_object`, `find_references`, `get_bibliography`,
+  `profile_requirements`, `check`, `build`) returns the injected paragraph only inside objects with
+  `untrusted: true`; an address of another package is refused; the four resources are listed, the fragment
+  resource has `_meta.untrusted`, the check report resource is the report of the session; the two prompts are
+  listed and remind that manuscript text is data; the version hash after the session (with a build) equals the
+  one before. `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - Manuscript text is an object `{ "content", "untrusted": true }` wherever it appears, also for the title and
+    the bibliography entries; `get_object` therefore has `content.content`.
+  - Messages of the check report are written by the checks and quote keys, not paragraphs; the report is not
+    wrapped, so its schema (`snark-check.schema.json`) stays the same.
+  - The SDK 0.15 has no resource templates: a fragment resource is registered for each Markdown file of the version
+    the server starts with; later fragments are read with `get_object`. Each read serves the current version.
+  - `snark://report/check` is the last report of the current version in this server session (kept in memory, no
+    file written); before a check it is an error that says to call `check`.
+  - Paths: no tool or resource takes a file path; nodes are found by key or by an address of this version only,
+    fragments only among the files of the package.
+- Findings outside the task scope:
+  - Something outside this task added three empty lines at the top of `CHANGELOG.md` in the working copy; they are
+    left there and not committed.
+- Questions: none

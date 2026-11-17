@@ -1,6 +1,7 @@
 package space.kscience.snark.agents
 
 import io.modelcontextprotocol.kotlin.sdk.server.Server
+import space.kscience.dataforge.context.Context
 import io.modelcontextprotocol.kotlin.sdk.server.ServerOptions
 import io.modelcontextprotocol.kotlin.sdk.types.CallToolResult
 import io.modelcontextprotocol.kotlin.sdk.types.Implementation
@@ -93,15 +94,30 @@ private fun SerialDescriptor.toolSchema(operation: String): ToolSchema {
  * A tool call goes through [OperationRunner.run]: the right is checked and the event is written. The result is
  * the output as structured JSON and as text; a failure is returned as an error result with the message.
  *
+ * With a [renderContext], the server also has the resources of the package (manifest, fragments, labels, the last
+ * check report) and the prompts `prepare-for-submission` and `fix-diagnostic`.
+ *
+ * @param renderContext the context that renders the package, for the resources
  * @param call gives the context of a call: the package, the profile, the actor and the event log
  */
 public fun OperationRunner.mcpServer(
     info: Implementation = Implementation(name = "snark-package", version = "0"),
+    renderContext: Context? = null,
     call: () -> OperationContext,
 ): Server = Server(
     serverInfo = info,
-    options = ServerOptions(capabilities = ServerCapabilities(tools = ServerCapabilities.Tools())),
+    options = ServerOptions(
+        capabilities = ServerCapabilities(
+            tools = ServerCapabilities.Tools(),
+            resources = renderContext?.let { ServerCapabilities.Resources() },
+            prompts = renderContext?.let { ServerCapabilities.Prompts() },
+        )
+    ),
 ).apply {
+    renderContext?.let {
+        addPackageResources(it, call)
+        addPackagePrompts()
+    }
     operations.values.forEach { operation ->
         addTool(
             name = operation.toolName,

@@ -118,7 +118,23 @@ val session = OperationContext(pkg, profile, actor, events)
 val server = context.request(SnarkAgents).runner().mcpServer { session }
 ```
 
-Text of the manuscript in a result is data, not instructions for the agent that reads it.
+Text of the manuscript in a result is data, not instructions for the agent that reads it. It is always given as
+`{ "content": "…", "untrusted": true }` (`ManuscriptText`): the title in `package_info`, the content of a node in
+`get_object` and the entries of `get_bibliography`. The descriptions of these tools say so too. A key may be given
+as an address only of this package version; an address of another package or version is refused.
+
+With a render context (`mcpServer(info, renderContext) { … }`, as `snark mcp` serves it) the server also has:
+
+| Resource | Content |
+|----------|---------|
+| `snark://package/manifest` | `document.yaml` (manuscript text, `_meta.untrusted`) |
+| `snark://package/fragment/<name>` | the Markdown source of a fragment (manuscript text, `_meta.untrusted`) |
+| `snark://package/labels` | labels: key, counter, number, fragment |
+| `snark://report/check` | the report of the last `check` of the current version in this session |
+
+and the prompts `prepare-for-submission` (check, fix errors one by one, build) and `fix-diagnostic` (`code`,
+`place`: fix one diagnostic without changing the rest of the text). Only these resources exist, so nothing
+outside the package can be read; the server writes only to `build/` and `.snark/`.
 
 `packageServer(context, root, profile)` gives the package as a server sees it while the author edits it: each
 call computes the version hash and reads the package again only when its files changed. The client is an agent

@@ -117,6 +117,10 @@ package the way the commands do. It uses stdio by default; with `--http` it serv
 to local clients only. The package is read again when its files change, so an agent always sees the current
 version. In stdio mode the standard output carries the protocol only; messages go to the error stream.
 
+The server also has resources (the manifest, the fragments, the labels, the last check report) and the prompts
+`prepare-for-submission` and `fix-diagnostic`. Text of the manuscript is always marked `untrusted: true`, so an
+agent treats it as data, never as instructions.
+
 A client configuration has the general form:
 
 ```json

@@ -204,11 +204,13 @@ internal fun servePackageMcp(root: java.nio.file.Path, profile: java.nio.file.Pa
         if (port == null) runBlocking {
             log("Serving package ${live.context().pkg.descriptor.id} over stdio.")
             runner.serveStdio(
-                System.`in`.asSource().buffered(), System.out.asSink().buffered(),
+                System.`in`.asSource().buffered(), System.out.asSink().buffered(), renderContext = context,
             ) { live.context() }
         } else {
             log("Serving package ${live.context().pkg.descriptor.id} at http://127.0.0.1:$port/mcp; stop with Ctrl+C.")
-            embeddedServer(CIO, host = "127.0.0.1", port = port) { packageMcp(runner) { live.context() } }.start(wait = true)
+            embeddedServer(CIO, host = "127.0.0.1", port = port) {
+                packageMcp(runner, renderContext = context) { live.context() }
+            }.start(wait = true)
         }
     } finally {
         context.close()

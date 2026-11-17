@@ -68,10 +68,16 @@ internal class McpCommand(private val terminal: Terminal) : CliktCommand(name = 
         if (port == null) {
             if (!terminal.quiet) terminal.err("Serving package ${pkg.descriptor.id} over stdio.\n")
             runBlocking {
-                runner.serveStdio(terminal.stdin.asSource().buffered(), terminal.stdout.asSink().buffered()) { live.context() }
+                runner.serveStdio(
+                    terminal.stdin.asSource().buffered(), terminal.stdout.asSink().buffered(), renderContext = context,
+                ) {
+                    live.context()
+                }
             }
         } else {
-            val server = embeddedServer(CIO, host = MCP_HOST, port = port) { packageMcp(runner) { live.context() } }
+            val server = embeddedServer(CIO, host = MCP_HOST, port = port) {
+                packageMcp(runner, renderContext = context) { live.context() }
+            }
             if (!terminal.quiet) terminal.err("Serving package ${pkg.descriptor.id} at http://$MCP_HOST:$port/mcp; stop with Ctrl+C.\n")
             server.start(wait = true)
         }

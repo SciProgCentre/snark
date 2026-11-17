@@ -88,14 +88,14 @@ class McpToolsTest {
         assertEquals(3, figures.size)
         val key = figures.first()["key"]!!.jsonPrimitive.content
         val figure = tool("get_object", "key" to key, "format" to "html").structured()
-        assertContains(figure["content"]!!.jsonPrimitive.content, "id=\"$key\"")
+        assertContains(figure["content"]!!.jsonObject["content"]!!.jsonPrimitive.content, "id=\"$key\"")
         assertEquals(key, figure["node"]!!.jsonObject["key"]!!.jsonPrimitive.content)
         val users = tool("find_references", "key" to key).objects()
         assertTrue(users.isNotEmpty() && users.all { it["type"]!!.jsonPrimitive.content == "fragment" })
         // a fragment is read as its Markdown source
         val fragment = tool("get_object", "key" to users.first()["key"]!!.jsonPrimitive.content).structured()
         assertEquals("source", fragment["format"]!!.jsonPrimitive.content)
-        assertContains(fragment["content"]!!.jsonPrimitive.content, "ref(\"$key\")")
+        assertContains(fragment["content"]!!.jsonObject["content"]!!.jsonPrimitive.content, "ref(\"$key\")")
 
         assertEquals(12, tool("get_bibliography").structured()["entries"]!!.jsonArray.size)
         val requirements = tool("profile_requirements").structured()

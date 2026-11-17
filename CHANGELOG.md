@@ -167,6 +167,11 @@
   `benchmarks/profile/`; each has a truth file `defects.yaml` instead of `expected.txt`. Two new packages: a source
   whose DOI leads to another work (`11-fabricated-source`, found with the network) and a paragraph addressed to AI
   agents (`12-injection`). `snark-check`: `BenchmarkDefect` reads the truth files.
+- `snark-agents`: manuscript text in tool results is `ManuscriptText` (`{ content, untrusted: true }`): the title of
+  `package_info`, the content of `get_object`, the entries of `get_bibliography`; an address of another package
+  is refused. The package server has the resources `snark://package/manifest`, `snark://package/fragment/<name>`,
+  `snark://package/labels`, `snark://report/check` (manuscript resources with `_meta.untrusted`) and the prompts
+  `prepare-for-submission` and `fix-diagnostic`; `snark mcp` and `snarkPackageMcp` serve them.
 - `snark-jats`: the module README has the mapping tables of the front matter, body and back matter and the list of
   `jats.*` diagnostics.
 - `snark-pdf`: `ChromiumPdfExporter` prints the reader PDF with Chromium headless (Chrome, Chromium or Edge from

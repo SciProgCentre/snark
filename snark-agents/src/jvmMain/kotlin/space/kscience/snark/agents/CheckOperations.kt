@@ -55,7 +55,7 @@ private fun checkOperationsOf(renderContext: Context): List<Operation<*, *>> = l
         override suspend fun invoke(context: OperationContext, input: CheckInput): CheckReportData {
             val options = CheckOptions(offline = input.offline, groups = input.groups?.toSet())
             return SnarkCommands.check(renderContext, context.pkg, context.profile, options, context.progress)
-                .toData()
+                .toData().also(context::recordCheck)
         }
     },
     object : Operation<CodeInput, DiagnosticExplanation> {
