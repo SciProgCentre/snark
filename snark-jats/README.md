@@ -79,7 +79,8 @@ the fragment, and its text is kept (in a `p` for a block).
 
 The `id` of an object is its label key and its `label` is the number of the `LabelIndex`; the visible caption prefix
 (`**Figure 1.**`) is left out of the `caption`. A paragraph that opens a `div` makes the whole `div` its statement,
-and a title in parentheses after the label (`**Definition 1** (Tree).`) becomes the `title`. A figure with a
+and a title in parentheses after the label (`**Definition 1** (Tree).`) becomes the `title`; a block of a statement other than a paragraph (a display formula) stands in its own `p`, as
+JATS requires. A figure with a
 `.figure-static` view is written with that view only. Graphic links are the image paths with
 `JatsOptions.graphicBase` before them.
 

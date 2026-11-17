@@ -72,6 +72,11 @@
         <title>Tree</title>
         <p>A tree is a set.</p>
         <p>More text.</p>
+        <p>
+          <disp-formula>
+            <tex-math>t = 1</tex-math>
+          </disp-formula>
+        </p>
       </statement>
       <statement id="prop-a" content-type="proposition">
         <label>1</label>

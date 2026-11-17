@@ -2176,3 +2176,31 @@ one online build on each machine until the JS target question is decided.
   - Affiliation names, the publisher and declarations stay in the main language (not named by the task).
 - Findings outside the task scope: none
 - Questions: none
+
+## R0-09 T8 — 2026-11-17
+
+- Status: done
+- Changed: `examples/document` `ArticleJatsTest.kt` (new), `build.gradle.kts` (`snark-jats` as a test dependency);
+  `snark-jats` `Objects.kt` (a block of a statement other than `p`/`statement` is wrapped in `p`),
+  `JatsWriterTest.kt` and `objects.xml` (a display formula in a definition); README template and README of
+  `snark-jats`; `CHANGELOG.md`
+- Tests: `theJatsOfTheArticleAgreesWithItsLabels` (tag `external`, skipped without Pandoc) renders the example
+  article as the PDF test does and writes its JATS: no `jats.schema` and no `jats.unmapped` diagnostics; the only
+  diagnostics are 5 `jats.xref.unresolved`, as many as the article's `ref.unknown` (the known dangling section
+  references `sec-architecture`, `sec-dataforge`, `sec-mapping`, `sec-failures`, `sec-topologies`, R0-01); every
+  `xref/@rid` has a target; the set of `id`s except `aff-*` and `artifact-*` equals the keys of `LabelIndex`; the
+  `label` of each object is its number; each `mixed-citation` equals the text of `.snark-bib-entry` of its entry
+  (12 entries); 387 `mml:math`; two writes are byte-equal. With Pandoc on this machine the test ran and passed.
+  `./gradlew check --offline`: passed.
+- Found and fixed: three definitions of the article have display formulas, which JATS does not allow directly in
+  `statement` (only `p` and `statement`); such blocks now stand in their own `p`.
+- Deviations from the spec:
+  - `aff-N` and `artifact-N` ids are not labels; the id set is compared without them.
+  - The diagram figures are written from the committed SVGs (`renderDiagrams = false`), as in the PDF test.
+- Acceptance of R0-09: valid by the schema 1.4 — yes; no `jats.unmapped` on the article — yes (the page controls
+  noted in T3 are in `hidden` or skipped elements); byte-equal builds — yes; ids are the logical names — yes.
+- Findings outside the task scope:
+  - `ArticlePdfTest` (R0-08 T6) failed once in a full `check` run: the two Chromium prints differed in more than
+    the structure ids. It passed in two runs alone and in the next full `check`; the byte comparison of Chromium
+    output may be flaky under load.
+- Questions: none

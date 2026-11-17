@@ -120,6 +120,9 @@
   and code availability with the artifacts of the package, and the AI declaration.
 - `snark-jats`: bilingual metadata: translated titles (`trans-title-group`), abstracts and plain-language summaries
   (`trans-abstract`), a `kwd-group` per language and `name-alternatives` for contributor names.
+- `examples/document`: JATS conformance test of the article (`external`, needs Pandoc): valid by the schema, no
+  `jats.unmapped`, every `xref` resolves, object ids and labels equal the label index, citation texts equal the
+  HTML, byte-equal builds. `snark-jats`: a display formula of a statement stands in a `p`.
 - `snark-pdf`: `ChromiumPdfExporter` prints the reader PDF with Chromium headless (Chrome, Chromium or Edge from
   `SNARK_CHROMIUM`, the `PATH` or the usual places); a missing browser is the diagnostic `pdf.engine.missing`.
 - `snark-agents`: operations `package.check` (MCP tool `check`, right `package.check`) and `diagnostic.explain`

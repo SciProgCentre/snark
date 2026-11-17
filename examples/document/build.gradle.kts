@@ -34,6 +34,8 @@ kscience {
         // the PDF agreement test prints the article and reads the PDF
         implementation(projects.snarkPdf)
         implementation(libs.pdfbox)
+        // the JATS conformance test writes the article as JATS XML
+        implementation(projects.snarkJats)
     }
 }
 

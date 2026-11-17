@@ -141,7 +141,7 @@ class JatsWriterTest {
                 println("&lt;hi&gt;")
             }
             </code></pre></figure>
-            <div class="theorem def"><p><strong>Definition ${label("def-a")}</strong> (Tree). A tree is a set.</p><p>More text.</p></div>
+            <div class="theorem def"><p><strong>Definition ${label("def-a")}</strong> (Tree). A tree is a set.</p><p>More text.</p><div class="math math-block">t = 1</div></div>
             <p><strong>Proposition ${label("prop-a")}.</strong> Trees grow.</p>
         """.trimIndent()
         val labels = listOf(

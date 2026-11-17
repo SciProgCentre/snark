@@ -83,8 +83,14 @@ internal fun JatsContext.statement(label: Label, paragraph: Element, rest: List<
             paragraph(copy.childNodes(), this)
         }
         blocks(rest, this)
+        // a statement holds only paragraphs: other blocks (a display formula of a definition) stand in their own `p`
+        children.replaceAll { child ->
+            if (child is XmlElement && child.name !in STATEMENT_CONTENT) XmlElement("p").apply { children += child } else child
+        }
     }
 }
+
+private val STATEMENT_CONTENT = setOf("label", "title", "p", "statement")
 
 internal fun JatsContext.graphicHref(image: Element): String = options.graphicBase + image.attr("src")
 
