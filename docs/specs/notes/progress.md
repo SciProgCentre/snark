@@ -2215,3 +2215,31 @@ one online build on each machine until the JS target question is decided.
 - Deviations from the spec: none
 - Findings outside the task scope: none
 - Questions: none
+
+## R0-10 T1 — 2026-11-17
+
+- Status: done
+- Changed: `snark-cli` (new module: `build.gradle.kts` with the `application` plugin, `SnarkContext.kt`
+  (`snarkContext`, `snarkHome`), `Main.kt` (`snark` command, `ExitCode`, `runSnark`), `SnarkCliTest.kt`, README
+  template and README); `settings.gradle.kts`; `gradle/libs.versions.toml` (Clikt 5.0.3, named by the spec);
+  root `docs/README-TEMPLATE.md` (link to the module); `CHANGELOG.md`
+- Tests: `versionHelpAndWrongArguments` — `--version` prints `snark version <version>` with code 0, `--help` code 0,
+  an unknown option code 2 with the error on stderr; `theContextHasThePluginsOfAPackageBuild` — `snarkContext()`
+  has `SnarkHtml`, `SnarkCite`, `SnarkMath`, `SnarkCheck`. By hand: `./gradlew :snark-cli:installDist`, then
+  `bin/snark --version` (Git Bash) and `bin\snark.bat --version`, `--bad`, no arguments (PowerShell): versions,
+  codes 0 and 2, help. `./gradlew check --offline`: passed (the first build was online to fetch Clikt).
+- Deviations from the spec:
+  - `snarkContext()` has no PDF plugin: `snark-pdf` and `snark-jats` are functions over the rendered document and
+    have no DataForge plugin; the CLI depends on both modules, and `build` (T3) calls them.
+  - Pandoc for the CLI is taken from the `PATH`, else from `SNARK_HOME/tools/pandoc` (`~/.snark/tools/pandoc`),
+    where `snark-pandoc` downloads it; the default of `PandocMathRenderer` (`./pandoc` of the working directory)
+    would download Pandoc into the article directory.
+  - `--version` reads the version file that `snark-check` already generates for its reports (`CheckReport.TOOL`),
+    so there is one source of the version.
+  - The module uses the JVM plugin (`space.kscience.gradle.jvm`), not the multiplatform one, so that the
+    `application` plugin gives `installDist` as the spec names it.
+  - The Windows start script uses the class path wildcard `%APP_HOME%\lib\*`: the generated list of all jars is
+    longer than a `cmd.exe` line ("The input line is too long").
+  - The project targets Java 23, so the distribution needs a Java 23 runtime (the spec says only "JRE").
+- Findings outside the task scope: none
+- Questions: none

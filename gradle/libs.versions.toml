@@ -29,3 +29,6 @@ citeproc = "de.undercouch:citeproc-java:3.5.2"
 
 # PDF metadata after printing (R0-08 T5), Apache 2.0
 pdfbox = "org.apache.pdfbox:pdfbox:3.0.5"
+
+# argument parsing of the snark command line (R0-10), Apache 2.0
+clikt = "com.github.ajalt.clikt:clikt:5.0.3"

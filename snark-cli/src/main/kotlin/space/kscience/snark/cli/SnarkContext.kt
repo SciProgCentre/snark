@@ -1,0 +1,38 @@
+package space.kscience.snark.cli
+
+import space.kscience.dataforge.context.Context
+import space.kscience.dataforge.meta.Meta
+import space.kscience.dataforge.meta.put
+import space.kscience.snark.check.SnarkCheck
+import space.kscience.snark.cite.SnarkCite
+import space.kscience.snark.html.SnarkHtml
+import space.kscience.snark.math.SnarkMath
+import java.nio.file.Path
+import kotlin.io.path.Path
+
+// LLM generated code: the DataForge context of the snark command line (R0-10 T1)
+
+/**
+ * The directory of SNARK files of the user: `SNARK_HOME`, or `.snark` in the home directory. External tools that
+ * SNARK installs itself (Pandoc) are kept in its `tools` directory, not in the package.
+ */
+public fun snarkHome(): Path =
+    System.getenv("SNARK_HOME")?.takeIf { it.isNotBlank() }?.let { Path(it) }
+        ?: Path(System.getProperty("user.home"), ".snark")
+
+/**
+ * Creates a DataForge context with the SNARK plugins a package build needs: pages ([SnarkHtml]), citations
+ * ([SnarkCite]), formulas and diagrams ([SnarkMath]) and the check catalog ([SnarkCheck]). PDF and JATS are written
+ * by functions of their modules from the rendered document and need no plugin.
+ *
+ * Pandoc is taken from the `PATH`, or from `tools/pandoc` of [home], where it is downloaded when it is missing;
+ * `mmdc` is taken from the `PATH`.
+ */
+public fun snarkContext(home: Path = snarkHome()): Context = Context("snark") {
+    plugin(SnarkHtml)
+    plugin(SnarkCite)
+    plugin(SnarkMath, Meta {
+        "pandoc" put home.resolve("tools/pandoc").toAbsolutePath().toString()
+    })
+    plugin(SnarkCheck)
+}

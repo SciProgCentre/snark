@@ -123,6 +123,9 @@
 - `examples/document`: JATS conformance test of the article (`external`, needs Pandoc): valid by the schema, no
   `jats.unmapped`, every `xref` resolves, object ids and labels equal the label index, citation texts equal the
   HTML, byte-equal builds. `snark-jats`: a display formula of a statement stands in a `p`.
+- `snark-cli`: new module, the `snark` command (Clikt 5.0.3): `--version`, `--help`, `--verbose`, `--quiet`,
+  exit codes 0–3; `snarkContext()` with the HTML, citation, math and check plugins, Pandoc in
+  `SNARK_HOME/tools/pandoc`; `./gradlew :snark-cli:installDist` gives `snark` and `snark.bat`.
 - `snark-jats`: the module README has the mapping tables of the front matter, body and back matter and the list of
   `jats.*` diagnostics.
 - `snark-pdf`: `ChromiumPdfExporter` prints the reader PDF with Chromium headless (Chrome, Chromium or Edge from
