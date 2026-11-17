@@ -14,6 +14,14 @@ internal val NAMESPACES: Map<String, String> = linkedMapOf(
     "xlink" to "http://www.w3.org/1999/xlink",
 )
 
+/** JATS elements that stand inside a line of text: an element with one of them as a child is not indented. */
+private val INLINE_ELEMENTS = setOf(
+    "bold", "ext-link", "inline-formula", "inline-graphic", "italic", "monospace", "sc", "sub", "sup", "underline", "xref",
+)
+
+/** Elements without text of their own: always indented, even with an inline child such as the `xref` of a contributor. */
+private val ELEMENT_ONLY = setOf("contrib")
+
 internal sealed interface XmlNode
 
 internal class XmlText(val text: String) : XmlNode
@@ -59,7 +67,7 @@ private fun XMLStreamWriter.attribute(name: String, value: String) {
 }
 
 /**
- * Writes [element]. An element whose children are all elements has them on their own lines, indented by two spaces
+ * Writes [element]. An element whose children are all elements, none of them inline, has them on their own lines, indented by two spaces
  * per level; an element with text keeps its content on one line, so no space is added to mixed content.
  */
 private fun XMLStreamWriter.write(element: XmlElement, depth: Int, inline: Boolean, root: Boolean = false) {
@@ -67,7 +75,7 @@ private fun XMLStreamWriter.write(element: XmlElement, depth: Int, inline: Boole
     if (root) NAMESPACES.forEach { (prefix, uri) -> writeNamespace(prefix, uri) }
     element.attributes.forEach { (name, value) -> attribute(name, value) }
     if (element.children.isEmpty()) return
-    val block = !inline && element.children.all { it is XmlElement }
+    val block = !inline && element.children.all { it is XmlElement && (element.name in ELEMENT_ONLY || it.name !in INLINE_ELEMENTS) }
     element.children.forEach { child ->
         if (block) writeCharacters("\n" + "  ".repeat(depth + 1))
         when (child) {

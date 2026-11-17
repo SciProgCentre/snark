@@ -22,6 +22,9 @@ private val TRANSPARENT_BLOCKS = setOf("div", "section", "article", "main")
 /** Behaviour and presentation, not text of the article. */
 private val SKIPPED = setOf("script", "style", "template", "noscript")
 
+/** The source of a diagram is in the package; the figure shows its picture. */
+private const val DIAGRAM_SOURCE_CLASS = "snark-diagram-source"
+
 /** HTML elements that stand inside a line of text. */
 private val INLINE = setOf(
     "a", "abbr", "b", "br", "button", "cite", "code", "data", "dfn", "em", "i", "img", "input", "kbd", "label", "mark",
@@ -36,7 +39,7 @@ private val INLINE_FORMATS = mapOf(
 
 private val EXTERNAL_LINK = Regex("""^(https?:|ftp:|mailto:|//)""", RegexOption.IGNORE_CASE)
 
-private val WHITESPACE = Regex("""\s+""")
+internal val WHITESPACE = Regex("""\s+""")
 
 /** The fragment of each element: the fragment of the nearest labelled element at or before it. */
 internal fun JatsContext.fragmentsOfElements(): Map<Element, String> {
@@ -49,37 +52,37 @@ internal fun JatsContext.fragmentsOfElements(): Map<Element, String> {
     return result
 }
 
-private fun JatsContext.unmapped(element: Element) {
+internal fun JatsContext.unmapped(element: Element) {
     val snippet = element.outerHtml().replace(WHITESPACE, " ").let { if (it.length > 80) it.take(80) + "…" else it }
     diagnostics += Diagnostic(
         JATS_UNMAPPED_CODE, Severity.WARNING,
         "HTML element <${element.normalName()}> has no JATS rule; its text is kept: $snippet",
-        fragments[element]?.let { Location(it) },
+        (fragments[element] ?: fallbackFragment)?.let { Location(it) },
         hint = "Write the content with Markdown or the SNARK functions, or report the element to be mapped.",
     )
 }
 
-private fun Node.isSkipped(): Boolean =
-    this is Comment || this is Element && (normalName() in SKIPPED || hasAttr("hidden"))
+internal fun Node.isSkipped(): Boolean =
+    this is Comment || this is Element && (normalName() in SKIPPED || hasAttr("hidden") || hasClass(DIAGRAM_SOURCE_CLASS))
 
 private fun Node.isInline(): Boolean = this is TextNode || this is Element && normalName() in INLINE
 
 /** Removes the space at the start and the end of the content of [element]. */
-private fun XmlElement.trimEdges() {
+internal fun XmlElement.trimEdges() {
     (children.firstOrNull() as? XmlText)?.let { children[0] = XmlText(it.text.trimStart()) }
     (children.lastOrNull() as? XmlText)?.let { children[children.lastIndex] = XmlText(it.text.trimEnd()) }
     children.removeAll { it is XmlText && it.text.isEmpty() }
 }
 
 /** Appends a `p` with the inline [nodes], unless they have no text. */
-private fun JatsContext.paragraph(nodes: List<Node>, into: XmlElement, name: String = "p") {
+internal fun JatsContext.paragraph(nodes: List<Node>, into: XmlElement, name: String = "p") {
     val paragraph = XmlElement(name).apply { inline(nodes, this) }
     paragraph.trimEdges()
     if (paragraph.children.isNotEmpty()) into.children += paragraph
 }
 
 /** Converts inline [nodes] into the content of [into]. */
-private fun JatsContext.inline(nodes: List<Node>, into: XmlElement) {
+internal fun JatsContext.inline(nodes: List<Node>, into: XmlElement) {
     nodes.filterNot { it.isSkipped() }.forEach { node ->
         when (node) {
             is TextNode -> into.text(node.wholeText.replace(WHITESPACE, " "))
@@ -93,6 +96,11 @@ private fun JatsContext.inline(nodes: List<Node>, into: XmlElement) {
                     name == "a" && EXTERNAL_LINK.containsMatchIn(node.attr("href")) -> into.element(
                         "ext-link", "ext-link-type" to "uri", "xlink:href" to node.attr("href"),
                     ) { inline(node.childNodes(), this) }
+
+                    name == "a" && (node.hasClass(REF_CLASS) || node.hasClass(CITE_REF_CLASS)) -> xref(node, into)
+                    // the anchor of a label stands for the number; the object itself has the id
+                    name == "a" && node.hasClass(LABEL_CLASS) -> into.text(node.text())
+                    name == "img" -> into.element("inline-graphic", "xlink:href" to graphicHref(node))
 
                     else -> {
                         unmapped(node)
@@ -108,7 +116,7 @@ private fun JatsContext.inline(nodes: List<Node>, into: XmlElement) {
  * Converts [nodes] into blocks of [into]: block elements by their rules, and each run of inline content between
  * them into a `p`.
  */
-private fun JatsContext.blocks(nodes: List<Node>, into: XmlElement) {
+internal fun JatsContext.blocks(nodes: List<Node>, into: XmlElement) {
     val run = mutableListOf<Node>()
     fun flush() {
         paragraph(run, into)
@@ -123,9 +131,14 @@ private fun JatsContext.blocks(nodes: List<Node>, into: XmlElement) {
     flush()
 }
 
-private fun JatsContext.block(element: Element, into: XmlElement) {
+internal fun JatsContext.block(element: Element, into: XmlElement) {
     when (val name = element.normalName()) {
-        "p" -> paragraph(element.childNodes(), into)
+        "p" -> statementLabel(element)?.let { statement(it, element, emptyList(), into) }
+            ?: paragraph(element.childNodes(), into)
+
+        "figure" -> figure(element, into)
+        "table" -> into.element("table-wrap") { children += table(element) }
+        "pre" -> pre(element, into)
         "ul", "ol" -> into.element("list", "list-type" to if (name == "ul") "bullet" else "order") {
             element.children().forEach { item ->
                 if (item.normalName() == "li") element("list-item") { blocks(item.childNodes(), this) }
@@ -134,7 +147,13 @@ private fun JatsContext.block(element: Element, into: XmlElement) {
         }
 
         "blockquote" -> into.element("disp-quote") { blocks(element.childNodes(), this) }
-        in TRANSPARENT_BLOCKS -> blocks(element.childNodes(), into)
+        in TRANSPARENT_BLOCKS -> {
+            // a container that opens with a labelled paragraph is the statement of that label
+            val first = element.children().firstOrNull()
+            val label = first?.takeIf { it.normalName() == "p" }?.let { statementLabel(it) }
+            if (label != null) statement(label, first, element.childNodes().dropWhile { it !== first }.drop(1), into)
+            else blocks(element.childNodes(), into)
+        }
         else -> {
             unmapped(element)
             element.text().takeIf { it.isNotBlank() }?.let { into.text("p", it) }

@@ -2052,3 +2052,38 @@ one online build on each machine until the JS target question is decided.
     `input`/`label` of the lamination widget (figure 2) and the `article-note` placeholder "test" (see R0-08 T4).
     They will show as `jats.unmapped` in T8 unless the article marks them as page-only.
 - Questions: none
+
+## R0-09 T4 — 2026-11-17
+
+- Status: done
+- Changed: `snark-jats` `Objects.kt` (new: figures, tables, listings, statements, `xref`, unresolved references),
+  `Body.kt` (dispatch to the objects; inline `img`, label anchors, references; the diagram source is left out),
+  `Xml.kt` (no indent in an element with an inline child, so no space is added to a table cell),
+  `JatsWriter.kt` (fallback fragment for copies; references resolved after the body), `JatsWriterTest.kt`,
+  `src/jvmTest/resources/objects.xml` (new); README template and README of `snark-jats`; `CHANGELOG.md`
+- Tests: `labelledObjectsAndReferences` — a figure with a Markdown caption (`figcaption > p`), an interactive and a
+  static view and a diagram source; a labelled table with a bold header cell, a cell paragraph, `colspan` and a
+  footer; an unlabelled table; a listing with `language-kotlin` and escaped text; a definition in a `div` with a
+  title and a second paragraph; a proposition paragraph; references of each kind give the reference XML
+  `objects.xml`, valid by the schema; a reference to an unknown label and one to the reference list (T6) are text
+  with `jats.xref.unresolved`. `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - `ownerOf` gives the caption paragraph, not the figure, for a label in `figcaption > p` (every figure and the
+    table of the article: captions are Markdown); its rule is "the nearest of figure, table, pre, …, p". The writer
+    takes the figure in that case (`objectOf`). See the question below.
+  - A container (`div`) that opens with a labelled paragraph is the whole statement, so the formulas and paragraphs
+    of a definition stay in it (the spec names the paragraph only). A title in parentheses right after the label
+    becomes the `title`.
+  - `ref-type` is chosen by the JATS element of the target object, so a listing is `other` and labels of other
+    counters on paragraphs (`assumption`, `corollary`) are `statement`; `content-type` of a statement is its counter.
+  - The caption prefix (`**Figure 1.**`, the bold element that holds the label anchor) is left out of `caption`;
+    `label` holds the number of the `LabelIndex`, as T8 requires.
+  - A figure with `.figure-static` is written with its static view only (as in print, R0-08 T4).
+  - An `xref` whose target is not written (unknown label `??`, entries of the reference list until T6, formulas
+    until T5) is replaced by its text with `jats.xref.unresolved`: the schema checks `rid` as IDREF.
+- Findings outside the task scope:
+  - `ResolvedDocument.ownerOf` for a label in a Markdown caption (`figcaption > p`): the R0-04 rule picks the `p`.
+    `snark-check` and the agent read operations use `ownerOf` too.
+- Questions:
+  - Should `ownerOf` itself prefer the `figure` over a paragraph inside its `figcaption` (a change in
+    `snark-documents` and its `LabelOwnerTest`)? Then `objectOf` in `snark-jats` can go.

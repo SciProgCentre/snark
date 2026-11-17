@@ -61,7 +61,21 @@ Content before the first heading stands in the body itself.
 | `ul`, `ol`, `li` | `list list-type="bullet"`/`"order"`, `list-item` |
 | `blockquote` | `disp-quote` |
 | `div`, `section`, `span` | their content only |
+| `figure` with a label | `fig` (`table-wrap` for a table, `boxed-text` for a listing) with `id`, `label` and `caption` |
+| `img` in a figure, elsewhere | `graphic` with `alt-text`, `inline-graphic` |
+| `table` | `table-wrap` with the XHTML table model of JATS |
+| `pre > code`, `pre` | `code` with `language`, `preformat`; boxed if labelled |
+| a labelled paragraph (definition, proposition, …) | `statement` with `id`, `label` and `title` |
+| `a.snark-ref`, `a.snark-cite-ref` | `xref` with `ref-type` by the object: `fig`, `table`, `sec`, `statement`, `disp-formula`, `bibr`, `other` |
 | `script`, `style`, elements with `hidden` | left out |
+| `details.snark-diagram-source` | left out (the source is in the package) |
 
 Nothing is lost silently: an element without a rule gives the warning `jats.unmapped` with its tag, an excerpt and
 the fragment, and its text is kept (in a `p` for a block).
+
+The `id` of an object is its label key and its `label` is the number of the `LabelIndex`; the visible caption prefix
+(`**Figure 1.**`) is left out of the `caption`. A paragraph that opens a `div` makes the whole `div` its statement,
+and a title in parentheses after the label (`**Definition 1** (Tree).`) becomes the `title`. A figure with a
+`.figure-static` view is written with that view only. Graphic links are the image paths with
+`JatsOptions.graphicBase` before them. A reference whose target is not in the article (an unknown label) is kept as
+text with the warning `jats.xref.unresolved`.

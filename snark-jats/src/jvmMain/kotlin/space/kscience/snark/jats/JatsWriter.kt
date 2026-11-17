@@ -37,6 +37,9 @@ internal class JatsContext(
 
     /** The fragment of each element of the body, for the location of diagnostics. */
     val fragments: Map<org.jsoup.nodes.Element, String> by lazy { fragmentsOfElements() }
+
+    /** The fragment for elements of a copy, which are not in [fragments]: the fragment of the copied object. */
+    var fallbackFragment: String? = null
 }
 
 /** The article element and the diagnostics of writing it. */
@@ -57,6 +60,7 @@ internal fun jatsArticle(
     )
     article.children += context.front()
     context.body()?.let { article.children += it }
+    context.resolveReferences(article)
     return article to context.diagnostics.toList()
 }
 

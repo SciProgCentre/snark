@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<article xmlns:ali="http://www.niso.org/schemas/ali/1.0/" xmlns:mml="http://www.w3.org/1998/Math/MathML" xmlns:xlink="http://www.w3.org/1999/xlink" dtd-version="1.4" xml:lang="en">
+  <front>
+    <journal-meta>
+      <journal-id journal-id-type="publisher-id">body-journal</journal-id>
+      <issn>0000-0000</issn>
+    </journal-meta>
+    <article-meta>
+      <article-id pub-id-type="publisher-id">body-2026</article-id>
+      <title-group>
+        <article-title>Body</article-title>
+      </title-group>
+      <pub-date-not-available/>
+    </article-meta>
+  </front>
+  <body>
+    <sec id="sec-a">
+      <label>1</label>
+      <title>Objects</title>
+      <p>See <xref ref-type="fig" rid="fig-a">1</xref>, <xref ref-type="table" rid="tab-a">1</xref>, <xref ref-type="other" rid="lst-a">1</xref>, <xref ref-type="statement" rid="def-a">1</xref>, <xref ref-type="statement" rid="prop-a">1</xref>, <xref ref-type="sec" rid="sec-a">1</xref>, ?? and [1].</p>
+      <fig id="fig-a">
+        <label>1</label>
+        <caption>
+          <p>A <italic>tree</italic>.</p>
+        </caption>
+        <graphic xlink:href="figures/tree.png">
+          <alt-text>A tree</alt-text>
+        </graphic>
+      </fig>
+      <table-wrap id="tab-a">
+        <label>1</label>
+        <caption>
+          <p>Classes.</p>
+        </caption>
+        <table>
+          <thead>
+            <tr>
+              <th><bold>Class</bold></th>
+              <th>Example</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="2">one</td>
+            </tr>
+          </tbody>
+        </table>
+        <table-wrap-foot>
+          <p>A note.</p>
+        </table-wrap-foot>
+      </table-wrap>
+      <table-wrap>
+        <table>
+          <tbody>
+            <tr>
+              <td>plain</td>
+            </tr>
+          </tbody>
+        </table>
+      </table-wrap>
+      <boxed-text id="lst-a">
+        <label>1</label>
+        <caption>
+          <p>Hello.</p>
+        </caption>
+        <code language="kotlin">fun main() {
+    println("&lt;hi&gt;")
+}</code>
+      </boxed-text>
+      <statement id="def-a" content-type="definition">
+        <label>1</label>
+        <title>Tree</title>
+        <p>A tree is a set.</p>
+        <p>More text.</p>
+      </statement>
+      <statement id="prop-a" content-type="proposition">
+        <label>1</label>
+        <p>Trees grow.</p>
+      </statement>
+    </sec>
+  </body>
+</article>

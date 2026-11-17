@@ -125,6 +125,41 @@ class JatsWriterTest {
     }
 
     @Test
+    fun labelledObjectsAndReferences(@TempDir root: Path) {
+        fun label(key: String) = """<a class="snark-label" id="$key" href="#$key">1</a>"""
+        fun ref(key: String, text: String = "1") = """<a class="snark-ref" href="#$key">$text</a>"""
+        val body = """
+            <h2><a class="snark-section snark-label" id="sec-a" href="#sec-a">1</a> Objects</h2>
+            <p>See ${ref("fig-a")}, ${ref("tab-a")}, ${ref("lst-a")}, ${ref("def-a")}, ${ref("prop-a")}, ${ref("sec-a")}, ${ref("missing", "??")} and <span class="snark-cite"><a class="snark-cite-ref" href="#ref-knuth1984">[1]</a></span>.</p>
+            <figure class="figure"><div class="figure-interactive"><figure class="snark-diagram"><img src="figures/generated/a.svg" alt="Diagram"><details class="snark-diagram-source"><summary>Source</summary><pre><code>graph TD</code></pre></details></figure></div><div class="figure-static"><img src="figures/tree.png" alt="A tree"></div><figcaption><p><strong>Figure ${label("fig-a")}.</strong> A <em>tree</em>.</p></figcaption></figure>
+            <figure class="table"><figcaption><p><strong>Table ${label("tab-a")}.</strong> Classes.</p></figcaption><table><thead><tr><th><strong>Class</strong></th><th>Example</th></tr></thead><tbody><tr><td colspan="2"><p>one</p></td></tr></tbody></table><div class="table-footer">A note.</div></figure>
+            <table><tr><td>plain</td></tr></table>
+            <figure><figcaption><p><strong>Listing ${label("lst-a")}.</strong> Hello.</p></figcaption><pre><code class="language-kotlin">fun main() {
+                println("&lt;hi&gt;")
+            }
+            </code></pre></figure>
+            <div class="theorem def"><p><strong>Definition ${label("def-a")}</strong> (Tree). A tree is a set.</p><p>More text.</p></div>
+            <p><strong>Proposition ${label("prop-a")}.</strong> Trees grow.</p>
+        """.trimIndent()
+        val labels = listOf(
+            Label("sec-a", "section[1]", "1", "intro"), Label("fig-a", "figure", "1", "intro"),
+            Label("tab-a", "table", "1", "intro"), Label("lst-a", "listing", "1", "intro"),
+            Label("def-a", "definition", "1", "intro"), Label("prop-a", "proposition", "1", "intro"),
+        )
+        val target = root.resolve("article.xml")
+        val diagnostics = write(
+            root, "id: body-2026\nlanguage: en\ntitle: Body", "id: body-journal\nversion: 1\njournal: { issn: \"0000-0000\" }\n",
+            target, document(body, labels),
+        )
+        assertEquals(reference("objects.xml"), target.readText())
+        // a reference to an unknown label and one to the reference list, which is written in T6, are text
+        assertEquals(
+            listOf("missing", "ref-knuth1984"),
+            diagnostics.map { assertEquals(JATS_XREF_CODE, it.code); it.message.substringAfter('\'').substringBefore('\'') },
+        )
+    }
+
+    @Test
     fun whatIsMissingIsReported(@TempDir root: Path) {
         val target = root.resolve("article.xml")
         val diagnostics = write(root, "id: bare-2026\ndate: 17.11.2026", "id: bare-journal\nversion: 1\njournal: { issn: null }\n", target)
