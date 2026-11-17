@@ -131,6 +131,11 @@
   stylesheets of the profile, `MANIFEST.sha256` (the canonical file list of the version) and `build-manifest.json`
   (package, profile, tool versions, outputs with SHA-256, diagnostic counts; no build time). `snark-math`:
   `SnarkMath.usedTools` names the versions of the tools the passes used.
+- `snark-agents`: the build also writes `article.pdf` (`BuildOptions.pdf`, Chromium by default) and `article.xml`
+  (JATS, graphics linked to `html/`); formats are independent, a failed one gives `build.failed` and loses its old
+  output. `package.build` takes `strict` and builds into `OperationContext.buildDirectory`.
+- `snark-cli`: `snark build [DIR] --format html,pdf,jats --out --profile --strict/--no-strict` over the operation
+  `package.build`: diagnostics with place and hint, a summary, exit code 1 on errors and 3 without a PDF browser.
 - `snark-jats`: the module README has the mapping tables of the front matter, body and back matter and the list of
   `jats.*` diagnostics.
 - `snark-pdf`: `ChromiumPdfExporter` prints the reader PDF with Chromium headless (Chrome, Chromium or Edge from

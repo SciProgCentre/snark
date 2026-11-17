@@ -2277,3 +2277,33 @@ one online build on each machine until the JS target question is decided.
   - DataForge parses every file of the directory before the content is filtered; a package whose root has `.git`
     would parse all git objects.
 - Questions: none
+
+## R0-10 T3 — 2026-11-17
+
+- Status: done
+- Changed: `snark-agents` `Build.kt` (formats `pdf` → `article.pdf` and `jats` → `article.xml`, `BuildOptions.pdf`,
+  independent formats with `build.failed`, `tools.pdf`, `schemaVersion` always written, `BuildInput.strict`),
+  `Operation.kt` (`OperationContext.buildDirectory`, `withBuildDirectory`), `build.gradle.kts` (`snark-pdf`,
+  `snark-jats`), `BuildTest.kt`; `snark-cli` `BuildCommand.kt` (new: `snark build`), `Main.kt` (`Terminal`: output,
+  error and context of the commands; subcommands), `SnarkContext.kt` (`SnarkAgents`), `build.gradle.kts` (PDF and
+  JATS through `snark-agents`), `SnarkCliTest.kt`; README templates and READMEs of both modules; `CHANGELOG.md`
+- Tests: `BuildTest` builds HTML and JATS through the operation (every JATS `graphic` links a file of `html/`),
+  then all formats with a PDF engine that throws: one more diagnostic, `build.failed`, the stale `article.pdf` is
+  removed, `tools.pdf` is `null`, HTML and JATS are byte-equal to the first build. `SnarkCliTest`: `--format docx`
+  gives 2; a strict `html,jats` build of the article gives 1 with the 5 `ref.unknown` errors printed and the
+  files and manifests written; `--no-strict` gives 0 and `--quiet` prints no warnings. By hand: the installed
+  `snark build examples/document/data/article` with Pandoc 3.14 and Edge builds all formats in about 9 s
+  (`pandoc: 3.14`, `pdf: chromium-157`), exit code 1; two runs give the same `build-manifest.json`, the PDF hash
+  included. `./gradlew check --offline`: passed.
+- Found and fixed: `schemaVersion` was missing from `build-manifest.json` (a default value is not encoded); it is
+  now always written.
+- Deviations from the spec:
+  - The CLI `build` command is here (not named by a task); `check` and its console output stay in T4.
+  - Exit code 3 for a build is given by `pdf.engine.missing` (no browser for the PDF); other errors give 1.
+  - The CLI writes events to a `MemoryEventLog`; the file log `.snark/events.jsonl` is R0-11 T8.
+  - General options go before the command (`snark --quiet build`), as Clikt parses options of a parent command.
+  - JATS graphics are linked as `html/<path>`, the files of the static article next to `article.xml`.
+- Findings outside the task scope:
+  - The distribution has no SLF4J binding: every run prints three `SLF4J(W)` lines to stderr. A binding would be
+    a new dependency.
+- Questions: none

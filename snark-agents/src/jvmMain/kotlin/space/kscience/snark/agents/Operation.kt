@@ -12,6 +12,7 @@ import space.kscience.snark.pkg.renderOptions
 import space.kscience.dataforge.misc.DfType
 import space.kscience.snark.pkg.JournalProfile
 import space.kscience.snark.pkg.ResearchPackage
+import java.nio.file.Path
 
 /**
  * What an operation does to the research object.
@@ -85,16 +86,23 @@ public class OperationContext private constructor(
     private val cache: DocumentCache,
     /** Where a long operation reports how far it is; MCP sends it as progress notifications. */
     public val progress: ProgressReporter = ProgressReporter.NONE,
+    /** Where `package.build` writes; `build/snark` of the package unless the caller (`snark build --out`) sets it. */
+    public val buildDirectory: Path = pkg.root.resolve("build/snark"),
 ) {
     public constructor(pkg: ResearchPackage, profile: JournalProfile, actor: Actor, events: EventLog) :
             this(pkg, profile, actor, events, DocumentCache())
 
     /** The same package, profile, log and rendered document for another [actor]. */
-    public fun withActor(actor: Actor): OperationContext = OperationContext(pkg, profile, actor, events, cache, progress)
+    public fun withActor(actor: Actor): OperationContext =
+        OperationContext(pkg, profile, actor, events, cache, progress, buildDirectory)
 
     /** The same context that reports progress to [progress]. */
     public fun withProgress(progress: ProgressReporter): OperationContext =
-        OperationContext(pkg, profile, actor, events, cache, progress)
+        OperationContext(pkg, profile, actor, events, cache, progress, buildDirectory)
+
+    /** The same context that builds into [directory]. */
+    public fun withBuildDirectory(directory: Path): OperationContext =
+        OperationContext(pkg, profile, actor, events, cache, progress, directory)
 
     /**
      * Address of the package version or, with a [key], of its node:

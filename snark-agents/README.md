@@ -84,7 +84,7 @@ The plugin loads `SnarkCheck`, the check catalog.
 | `profile.requirements` | `profile_requirements` | required fields, caption rules, citation style, checks |
 | `package.check` | `check` | the check report of `snark-check` (`offline`, default `true`; `groups`, default all) |
 | `diagnostic.explain` | `explain_diagnostic` | what a diagnostic `code` means, its typical cause and fix |
-| `package.build` | `build` | files built into `build/snark/` with their hashes, the build manifest and diagnostics (`formats`, default all) |
+| `package.build` | `build` | files built into `build/snark/` with their hashes, the build manifest and diagnostics (`formats`, default all; `strict`, default `true`) |
 
 `OperationRunner.mcpServer` builds an MCP server from the catalog: one tool per operation, with input and output
 schemas derived from the serializers. The server has no tool list of its own, so an operation added to the catalog
@@ -112,11 +112,14 @@ val report = SnarkCommands.check(context, pkg, profile, CheckOptions(offline = t
 The package is rendered for export in strict mode with the plugins of the context (citations, math); with the
 network, responses are cached in `.snark/cache/http` of the package.
 
-`SnarkCommands.build` builds the package into `build/snark/` (or `BuildOptions.out`), in strict mode by default:
+`SnarkCommands.build` builds the package into `build/snark/` (or `BuildOptions.out`) in HTML, PDF and JATS, in
+strict mode by default:
 
 ```text
 build/snark/
   html/index.html, figures/…, theme/…   # the static article with its files and the profile stylesheets
+  article.pdf                           # the reader PDF (BuildOptions.pdf, by default Chromium headless)
+  article.xml                           # JATS 1.4; graphics link the files in html/
   MANIFEST.sha256                       # canonical file list of the package version
   build-manifest.json                   # package, profile, tool versions, outputs with hashes, diagnostic counts
 ```
@@ -127,8 +130,10 @@ result.manifest.outputs  // [BuildOutput("html/index.html", "…"), …]
 result.errors            // true if the document has errors; the files are built anyway
 ```
 
-The build manifest has no build time; a tool the build did not use (Pandoc for a document without formulas) is
-`null`. The same package with the same tools gives the same files. PDF and JATS are added by the next tasks.
+Formats are independent: a format that fails gives a `build.failed` error (a PDF engine reports its own `pdf.*`
+diagnostics), its old output is removed and the other formats are built. The build manifest has no build time; a
+tool the build did not use (Pandoc for a document without formulas) is `null`. The same package with the same tools
+gives the same files. The operation `package.build` builds into `OperationContext.buildDirectory`.
 
 ## Research object
 

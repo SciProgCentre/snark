@@ -30,9 +30,31 @@ Messages are in English. Exit codes:
 | 2 | Wrong arguments |
 | 3 | An internal error or a required external tool is not available |
 
+General options go before the command: `snark --quiet build`.
+
+## Build
+
+```text
+snark build [DIR] [--format html,pdf,jats] [--out <dir>] [--profile <path>] [--strict/--no-strict]
+```
+
+Builds the package in `DIR` (the current directory by default) into `build/snark/`: `html/index.html` with its
+files, `article.pdf`, `article.xml` (JATS), `MANIFEST.sha256` and `build-manifest.json`. All formats are built by
+default, in strict mode. Errors and warnings are printed with their place and a hint, then a summary:
+
+```text
+error ref.unknown (model.intro): Reference to an unknown label 'sec-architecture'.
+  hint: …
+Built 14 files into build/snark: 5 errors, 5 warnings.
+```
+
+A failing format does not stop the others. The exit code is the worst result: 1 if there are errors, 3 if the PDF
+needs a browser and none is found (set `SNARK_CHROMIUM` to Chrome, Chromium or Edge). The command calls the
+operation `package.build`, as the MCP tool `build` does.
+
 ## External tools
 
 `snarkContext()` creates the DataForge context of a package build: pages, citations, formulas and diagrams, and
-the check catalog. Pandoc (formulas) is taken from the `PATH`, or from `tools/pandoc` in the SNARK home directory,
+the check and operation catalogs. Pandoc (formulas) is taken from the `PATH`, or from `tools/pandoc` in the SNARK home directory,
 where it is downloaded when missing; `mmdc` (diagrams) is taken from the `PATH`. The SNARK home directory is
 `SNARK_HOME`, or `.snark` in the user's home directory.

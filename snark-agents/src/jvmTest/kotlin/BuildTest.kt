@@ -11,6 +11,10 @@ import space.kscience.dataforge.context.Context
 import space.kscience.dataforge.context.request
 import space.kscience.snark.cite.SnarkCite
 import space.kscience.snark.html.SnarkHtml
+import space.kscience.snark.html.document.Diagnostic
+import space.kscience.snark.pdf.PdfExporter
+import space.kscience.snark.pdf.PdfRequest
+import space.kscience.snark.pdf.PdfVariant
 import space.kscience.snark.pkg.canonicalFileList
 import space.kscience.snark.pkg.findProfile
 import space.kscience.snark.pkg.readPackage
@@ -21,12 +25,13 @@ import kotlin.io.path.isDirectory
 import kotlin.io.path.isRegularFile
 import kotlin.io.path.readBytes
 import kotlin.io.path.readText
+import kotlin.io.path.writeText
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-// LLM generated code: the double build test of R0-10 T2
+// LLM generated code: the double build test of R0-10 T2 and the independent formats of T3
 
 class BuildTest {
 
@@ -42,7 +47,7 @@ class BuildTest {
     }.associate { directory.relativize(it).joinToString("/") to it.readBytes() }.toSortedMap()
 
     @Test
-    fun aSecondBuildGivesTheSameFiles(@TempDir directory: Path) = runBlocking {
+    fun aSecondBuildGivesTheSameFilesAndFormatsAreIndependent(@TempDir directory: Path) = runBlocking {
         // formulas stay TeX without the math plugin, so the build needs no Pandoc
         val context = Context {
             plugin(SnarkHtml)
@@ -58,7 +63,7 @@ class BuildTest {
 
         // the operation of the catalog
         val session = OperationContext(pkg, profile, Actor(ActorKind.AGENT, "agent", scopes = setOf(BUILD_SCOPE)), MemoryEventLog())
-        val input = buildJsonObject { put("formats", JsonArray(listOf(JsonPrimitive("html")))) }
+        val input = buildJsonObject { put("formats", JsonArray(listOf(JsonPrimitive("html"), JsonPrimitive("jats")))) }
         val result = Json.decodeFromJsonElement(
             BuildResult.serializer(), context.request(SnarkAgents).runner().run("package.build", session, input)
         )
@@ -69,6 +74,7 @@ class BuildTest {
         assertEquals(canonicalFileList(pkg.files), out.resolve(PACKAGE_FILE_LIST).readText())
         val manifest = result.manifest
         assertEquals(manifest, Json.decodeFromString(BuildManifest.serializer(), out.resolve(BUILD_MANIFEST).readText()))
+        assertTrue(out.resolve(BUILD_MANIFEST).readText().startsWith("{\n    \"schemaVersion\": 1,"))
         assertEquals(BuildPackageInfo("snark-2026-0001", 1, pkg.versionHash), manifest.pkg)
         assertEquals(BuildTools(snarkVersion, null, null, null), manifest.tools)
         assertEquals(first.keys - setOf(PACKAGE_FILE_LIST, BUILD_MANIFEST), manifest.outputs.map { it.path }.toSet())
@@ -83,12 +89,28 @@ class BuildTest {
         assertTrue("theme/article.css" in links && "assets/script.js" in links)
         links.forEach { assertTrue("html/$it" in first, "missing $it") }
 
-        // a second build of the package read again, with its build output in it, gives the same bytes
+        // JATS graphics are the files of the static article
+        val xml = Jsoup.parse(out.resolve("article.xml").readText(), "", org.jsoup.parser.Parser.xmlParser())
+        val graphics = xml.select("graphic").map { it.attr("xlink:href") }
+        assertTrue(graphics.isNotEmpty())
+        graphics.forEach { assertTrue(it in first, "missing $it") }
+
+        // a second build of the package read again, with its build output in it, gives the same bytes; a PDF engine
+        // that fails does not stop the other formats, and the old PDF is removed
+        out.resolve("article.pdf").writeText("old")
         val again = context.request(SnarkHtml).readPackage(root)
         assertEquals(pkg.versionHash, again.versionHash)
-        SnarkCommands.build(context, again, profile, BuildOptions(setOf(BuildFormat.HTML)))
+        val failing = object : PdfExporter {
+            override val id = "failing"
+            override fun supports(variant: PdfVariant) = true
+            override suspend fun export(request: PdfRequest, target: Path): List<Diagnostic> = error("no printer")
+        }
+        val all = SnarkCommands.build(context, again, profile, BuildOptions(pdf = failing))
+        assertEquals(listOf(BUILD_FAILED_CODE), all.diagnostics.map { it.code } - result.diagnostics.map { it.code }.toSet())
+        assertEquals(manifest.outputs, all.manifest.outputs)
+        assertEquals(null, all.manifest.tools.pdf)
         val second = files(out)
         assertEquals(first.keys, second.keys)
-        first.forEach { (path, bytes) -> assertContentEquals(bytes, second.getValue(path), path) }
+        (first - BUILD_MANIFEST).forEach { (path, bytes) -> assertContentEquals(bytes, second.getValue(path), path) }
     }
 }

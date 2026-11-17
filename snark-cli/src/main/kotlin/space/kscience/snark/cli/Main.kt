@@ -5,6 +5,7 @@ import com.github.ajalt.clikt.core.CliktError
 import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.UsageError
 import com.github.ajalt.clikt.core.parse
+import com.github.ajalt.clikt.core.subcommands
 import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.options.versionOption
@@ -31,13 +32,27 @@ public object ExitCode {
 /** The version of SNARK, as the check reports name it: `0.3.0`. */
 public val SNARK_VERSION: String get() = CheckReport.TOOL.removePrefix("snark-").removePrefix("snark")
 
+/**
+ * Where the commands write and what they work with: [out] and [err] get the messages, [context] creates the
+ * DataForge context of a package. Tests replace them.
+ */
+internal class Terminal(
+    val out: (String) -> Unit,
+    val err: (String) -> Unit,
+    val context: () -> space.kscience.dataforge.context.Context,
+) {
+    var verbose: Boolean = false
+    var quiet: Boolean = false
+}
+
 /** The `snark` command; the subcommands are added by the tasks of R0-10 and R0-11. */
-internal class SnarkCommand : CliktCommand(name = "snark") {
+internal class SnarkCommand(private val terminal: Terminal) : CliktCommand(name = "snark") {
     val verbose by option("--verbose", help = "Print more details").flag()
     val quiet by option("--quiet", help = "Print only errors").flag()
 
     init {
         versionOption(SNARK_VERSION.ifEmpty { "unknown" }, names = setOf("--version"))
+        subcommands(BuildCommand(terminal))
     }
 
     override fun help(context: Context): String = "Create, check, build and preview an article package."
@@ -45,20 +60,24 @@ internal class SnarkCommand : CliktCommand(name = "snark") {
     override val invokeWithoutSubcommand: Boolean = true
 
     override fun run() {
-        if (currentContext.invokedSubcommand == null) echo(getFormattedHelp())
+        terminal.verbose = verbose
+        terminal.quiet = quiet
+        if (currentContext.invokedSubcommand == null) terminal.out(getFormattedHelp() + "\n")
     }
 }
 
 /**
- * Runs `snark` with [args] and returns its exit code; messages go to [out] and [err]. Help and `--version` are a
+ * Runs `snark` with [args] and returns its exit code; messages go to [out] and [err], packages are read in the
+ * [context]. Help and `--version` are a
  * success, wrong arguments give [ExitCode.USAGE], an unexpected failure [ExitCode.INTERNAL].
  */
 internal fun runSnark(
     args: List<String>,
     out: (String) -> Unit = { print(it) },
     err: (String) -> Unit = { System.err.print(it) },
+    context: () -> space.kscience.dataforge.context.Context = { snarkContext() },
 ): Int {
-    val command = SnarkCommand()
+    val command = SnarkCommand(Terminal(out, err, context))
     return try {
         command.parse(args)
         ExitCode.OK

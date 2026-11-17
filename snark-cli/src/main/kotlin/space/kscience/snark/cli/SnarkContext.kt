@@ -3,6 +3,7 @@ package space.kscience.snark.cli
 import space.kscience.dataforge.context.Context
 import space.kscience.dataforge.meta.Meta
 import space.kscience.dataforge.meta.put
+import space.kscience.snark.agents.SnarkAgents
 import space.kscience.snark.check.SnarkCheck
 import space.kscience.snark.cite.SnarkCite
 import space.kscience.snark.html.SnarkHtml
@@ -22,8 +23,8 @@ public fun snarkHome(): Path =
 
 /**
  * Creates a DataForge context with the SNARK plugins a package build needs: pages ([SnarkHtml]), citations
- * ([SnarkCite]), formulas and diagrams ([SnarkMath]) and the check catalog ([SnarkCheck]). PDF and JATS are written
- * by functions of their modules from the rendered document and need no plugin.
+ * ([SnarkCite]), formulas and diagrams ([SnarkMath]) the check catalog ([SnarkCheck]) and the operation catalog
+ * ([SnarkAgents]). PDF and JATS are written by `package.build` from the rendered document and need no plugin.
  *
  * Pandoc is taken from the `PATH`, or from `tools/pandoc` of [home], where it is downloaded when it is missing;
  * `mmdc` is taken from the `PATH`.
@@ -35,4 +36,6 @@ public fun snarkContext(home: Path = snarkHome()): Context = Context("snark") {
         "pandoc" put home.resolve("tools/pandoc").toAbsolutePath().toString()
     })
     plugin(SnarkCheck)
+    // the operation catalog that the commands call
+    plugin(SnarkAgents)
 }

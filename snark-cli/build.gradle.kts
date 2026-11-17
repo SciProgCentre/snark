@@ -8,11 +8,9 @@ description = "The snark command line: create, check, build and preview an artic
 dependencies {
     // the command logic and the operation catalog
     implementation(projects.snarkAgents)
-    // the plugins of a package build: citations, formulas and diagrams, PDF and JATS
+    // the plugins of a package build: citations, formulas and diagrams; PDF and JATS come with snark-agents
     implementation(projects.snarkCite)
     implementation(projects.snarkMath)
-    implementation(projects.snarkPdf)
-    implementation(projects.snarkJats)
     implementation(libs.clikt)
     testImplementation(kotlin("test"))
 }
