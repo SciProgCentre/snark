@@ -28,3 +28,10 @@ by its SPDX page.
 The same package gives the same bytes: attributes in a fixed order, an indent of two spaces, UTF-8 and `\n` line
 ends. What is missing for a valid article is reported: `jats.issn.missing` (the profile has no ISSN) and
 `jats.metadata` (the manifest `date` is not `YYYY-MM-DD`).
+
+## Validation
+
+`writeJats` validates the file it writes and returns the problems as `jats.schema` diagnostics with line and
+column; pass `JatsOptions(validate = false)` to skip it. `validateJats(file)` validates any file. The schema is
+the JATS 1.4 Journal Publishing XSD with MathML 3, bundled with the module (public domain; MathML under the W3C
+license), so validation needs no network.

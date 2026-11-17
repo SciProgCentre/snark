@@ -1996,6 +1996,31 @@ one online build on each machine until the JS target question is decided.
   - JATS Journal Publishing requires `issn` in `journal-meta` (to be confirmed by the schema in T2); the example
     profile has `issn: null`, so the example article will not validate until the journal has an ISSN or the
     owner accepts a placeholder.
-- Questions:
-  - DOI from the manifest `doi` instead of `documentMeta.doi` — accept?
-  - ISSN of the example profile for T2 validation: placeholder value or a known invalid result?
+- Questions (answered by the owner 2026-11-17):
+  - DOI from the manifest `doi` instead of `documentMeta.doi` — accepted, the manifest `doi` stays.
+  - ISSN of the example profile — a placeholder: `examples/profiles/snark-journal-se/profile.yaml` has
+    `issn: { electronic: "0000-0000" }` until the journal is registered (committed with T2).
+
+## R0-09 T2 — 2026-11-17
+
+- Status: done
+- Changed: `snark-jats/src/jvmMain/resources/space/kscience/snark/jats/schema/` (the JATS 1.4 Journal Publishing
+  XSD with MathML 3, unchanged, and `NOTICE.md` with the source, the archive checksum and the terms),
+  `JatsValidation.kt` (new: `validateJats`, `JATS_SCHEMA_CODE`), `JatsWriter.kt` (`JatsOptions.validate`, on by
+  default), `JatsFrontTest.kt`; `examples/profiles/snark-journal-se/profile.yaml` (placeholder ISSN
+  `{ electronic: "0000-0000" }`, owner decision on T1); README template and README of `snark-jats`; `CHANGELOG.md`
+- Tests: `theFrontComesFromTheManifestAndTheProfile` now also validates the reference XML (no diagnostics);
+  `whatIsMissingIsReported` — an article without ISSN is rejected by the schema (`jats.schema`, the message names
+  `issn`), which confirms the T1 finding; a file that is not well-formed gives one error.
+  `./gradlew check --offline`: passed.
+- Terms: the JATS FAQ (`https://jats.nlm.nih.gov/faq.html`) says the schemas are in the public domain and may be
+  used without permission from NLM or NISO; the MathML 3 modules are W3C files under the W3C Software and Document
+  License. Bundling is allowed, so there is no download into `~/.snark/schemas/`.
+- Deviations from the spec:
+  - The schema is in the main resources, not only the test ones: `validateJats` is public API and validates
+    against the bundled schema (and `writeJats` validates by default), so it must ship with the module (about 1.2 MB
+    unpacked).
+  - XSD (the W3C XML Schema form NLM generates from the DTD), because `javax.xml.validation` has no RELAX NG; the
+    validator may read schema files only from `jar:` and `file:` URLs and no DTDs, so it never uses the network.
+- Findings outside the task scope: none
+- Questions: none

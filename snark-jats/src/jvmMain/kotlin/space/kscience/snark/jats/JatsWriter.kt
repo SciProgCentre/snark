@@ -13,9 +13,11 @@ import kotlin.io.path.writeText
 
 /**
  * @param graphicBase prefix of the `xlink:href` of graphics: where the files of the package are published
+ * @param validate validate the written file with [validateJats] and return its diagnostics as well
  */
 public class JatsOptions(
     public val graphicBase: String = "",
+    public val validate: Boolean = true,
 )
 
 /** The JATS version written, the `dtd-version` of the article. */
@@ -71,7 +73,8 @@ internal fun jatsXml(
  * manifest and the journal profile. The output is deterministic: attributes in a fixed order, an indent of two
  * spaces, UTF-8 and `\n` line ends.
  *
- * @return `jats.*` diagnostics: what could not be written or is missing for a valid article
+ * @return `jats.*` diagnostics: what could not be written or is missing for a valid article, and, with
+ * [JatsOptions.validate], the problems found by [validateJats]
  */
 public fun writeJats(
     document: ResolvedDocument,
@@ -83,5 +86,5 @@ public fun writeJats(
     val (text, diagnostics) = jatsXml(document, pkg, profile, options)
     target.toAbsolutePath().parent?.createDirectories()
     target.writeText(text, Charsets.UTF_8)
-    return diagnostics
+    return if (options.validate) diagnostics + validateJats(target) else diagnostics
 }

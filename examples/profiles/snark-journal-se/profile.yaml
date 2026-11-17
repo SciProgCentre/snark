@@ -6,7 +6,8 @@ version: 1
 journal:
   # working titles: to be replaced by the registered ones
   title: { ru: "Журнал SNARK", en: "SNARK Journal" }
-  issn: null
+  # placeholder until the journal is registered: JATS Journal Publishing requires an ISSN
+  issn: { electronic: "0000-0000" }
   publisher: { ru: "SciProgCentre", en: "SciProgCentre" }
   languages: [ru, en]
   defaultLicense: CC-BY-4.0

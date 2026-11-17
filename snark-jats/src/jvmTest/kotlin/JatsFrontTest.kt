@@ -9,6 +9,7 @@ import space.kscience.snark.html.document.Diagnostic
 import space.kscience.snark.html.document.DocumentDescriptor
 import space.kscience.snark.html.document.LabelIndex
 import space.kscience.snark.html.document.ResolvedDocument
+import space.kscience.snark.html.document.Severity
 import space.kscience.snark.pkg.JournalProfile
 import space.kscience.snark.pkg.readPackage
 import java.nio.file.Path
@@ -87,8 +88,13 @@ class JatsFrontTest {
     fun whatIsMissingIsReported(@TempDir root: Path) {
         val target = root.resolve("article.xml")
         val diagnostics = write(root, "id: bare-2026\ndate: 17.11.2026", "id: bare-journal\nversion: 1\njournal: { issn: null }\n", target)
-        assertEquals(listOf("jats.issn.missing", "jats.metadata"), diagnostics.map { it.code })
         val xml = target.readText()
         assertTrue("<pub-date-not-available/>" in xml && "<issn" !in xml, xml)
+        // the schema requires an ISSN, so the article is not valid
+        assertEquals(listOf("jats.issn.missing", "jats.metadata", JATS_SCHEMA_CODE), diagnostics.map { it.code })
+        assertTrue("issn" in diagnostics.last().message, diagnostics.last().message)
+        // a file that is not XML is one error
+        val broken = root.resolve("broken.xml").apply { writeText("<article>") }
+        assertEquals(listOf(Severity.ERROR), validateJats(broken).map { it.severity })
     }
 }
