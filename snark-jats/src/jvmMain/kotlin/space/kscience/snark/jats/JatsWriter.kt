@@ -34,6 +34,9 @@ internal class JatsContext(
 
     /** The main language of the package; texts in other languages are translations. */
     val language: String? = pkg.descriptor.language
+
+    /** The fragment of each element of the body, for the location of diagnostics. */
+    val fragments: Map<org.jsoup.nodes.Element, String> by lazy { fragmentsOfElements() }
 }
 
 /** The article element and the diagnostics of writing it. */
@@ -53,6 +56,7 @@ internal fun jatsArticle(
         ),
     )
     article.children += context.front()
+    context.body()?.let { article.children += it }
     return article to context.diagnostics.toList()
 }
 

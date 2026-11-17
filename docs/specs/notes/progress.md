@@ -2024,3 +2024,31 @@ one online build on each machine until the JS target question is decided.
     validator may read schema files only from `jar:` and `file:` URLs and no DTDs, so it never uses the network.
 - Findings outside the task scope: none
 - Questions: none
+
+## R0-09 T3 — 2026-11-17
+
+- Status: done
+- Changed: `snark-jats` `Body.kt` (new: sections, paragraphs, inline formatting, external links, lists, quotes,
+  `jats.unmapped`), `JatsWriter.kt` (the body after the front; fragments of elements for diagnostics),
+  `JatsFrontTest.kt` renamed to `JatsWriterTest.kt` (one class for the writer), `src/jvmTest/resources/body.xml`
+  (new); README template and README of `snark-jats`; `CHANGELOG.md`
+- Tests: `blocksOfTheBodyAreSectionsParagraphsListsAndQuotes` — a body with content before the first heading,
+  labelled and unlabelled headings, a skipped level (h5 under h3), inline formatting, an external link, a line
+  break, a span and a div as containers, nested lists, a quote with loose text, a comment, a script and a hidden
+  element gives the reference XML `body.xml`, which is valid by the schema; an internal link and an `aside` are
+  `jats.unmapped` with the fragment of the nearest preceding label. `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - Only headings at the top level of the body open sections; a heading inside a container (`div`) is
+    `jats.unmapped` (the article has them only in the hidden page header).
+  - `div`, `section`, `article`, `main` and `span` are containers without a JATS element: their content is
+    converted. Rules for classes of them (theorems, formulas, the bibliography section) come with T4–T6.
+  - `script`, `style`, `template`, `noscript` and elements with `hidden` are left out without a diagnostic: they
+    are behaviour or page parts, not text of the article (the article's `hero-parts` header is `hidden` and repeats
+    the manifest). Comments are left out.
+  - Whitespace runs are collapsed to one space as HTML shows them; `br` becomes a line end in the text.
+  - Internal links (`a.snark-ref`, `a.snark-cite-ref`, `#…`) and images are `jats.unmapped` until T4.
+- Findings outside the task scope:
+  - The body of the example article has page controls that JATS can't hold: `button`s of the hidden header,
+    `input`/`label` of the lamination widget (figure 2) and the `article-note` placeholder "test" (see R0-08 T4).
+    They will show as `jats.unmapped` in T8 unless the article marks them as page-only.
+- Questions: none

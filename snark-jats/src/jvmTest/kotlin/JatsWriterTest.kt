@@ -7,6 +7,7 @@ import space.kscience.dataforge.meta.Meta
 import space.kscience.snark.html.SnarkHtml
 import space.kscience.snark.html.document.Diagnostic
 import space.kscience.snark.html.document.DocumentDescriptor
+import space.kscience.snark.html.document.Label
 import space.kscience.snark.html.document.LabelIndex
 import space.kscience.snark.html.document.ResolvedDocument
 import space.kscience.snark.html.document.Severity
@@ -22,15 +23,23 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-// LLM generated code: tests of the JATS front matter (R0-09 T1)
-class JatsFrontTest {
+// LLM generated code: tests of the JATS writer (R0-09 T1-T3)
+class JatsWriterTest {
 
-    private val document = ResolvedDocument(
-        DocumentDescriptor.empty(), Meta.EMPTY, "<p>Text.</p>", LabelIndex(emptyMap()), emptyList(), emptyMap(), emptyList(),
+    private fun document(body: String, labels: List<Label> = emptyList()) = ResolvedDocument(
+        DocumentDescriptor.empty(), Meta.EMPTY, body, LabelIndex(labels.associateBy { it.key }), emptyList(), emptyMap(), emptyList(),
     )
 
-    /** Writes the JATS of a package with the [manifest] for a profile with the [profile] text into [root]. */
-    private fun write(root: Path, manifest: String, profile: String, target: Path): List<Diagnostic> {
+    /** A reference file of the tests; a checkout with `core.autocrlf` may give it CRLF, the writer writes `\n`. */
+    private fun reference(name: String) = javaClass.getResource("/$name")!!.readText().replace("\r\n", "\n")
+
+    /**
+     * Writes the JATS of the [document] of a package with the [manifest] for a profile with the [profile] text into
+     * [root].
+     */
+    private fun write(
+        root: Path, manifest: String, profile: String, target: Path, document: ResolvedDocument = document(""),
+    ): List<Diagnostic> {
         val packageRoot = root.resolve("package").createDirectories()
         packageRoot.resolve("document.yaml").writeText(manifest + "\nfragments:\n  - { type: data, name: body }\n")
         packageRoot.resolve("body.md").writeText("Text.\n")
@@ -74,14 +83,45 @@ class JatsFrontTest {
         """.trimIndent()
         val target = root.resolve("out/article.xml")
         assertEquals(emptyList(), write(root, manifest, profile, target))
-        // a checkout with `core.autocrlf` may give the reference file CRLF line ends; the writer always writes `\n`
-        val expected = javaClass.getResource("/front.xml")!!.readText().replace("\r\n", "\n")
-        assertEquals(expected, target.readText())
+        assertEquals(reference("front.xml"), target.readText())
 
         // the same package gives the same bytes
         val again = root.resolve("again.xml")
         write(root, manifest, profile, again)
         assertContentEquals(target.readBytes(), again.readBytes())
+    }
+
+    @Test
+    fun blocksOfTheBodyAreSectionsParagraphsListsAndQuotes(@TempDir root: Path) {
+        val body = """
+            <!-- a comment --><div hidden><h5>Page header</h5></div><script>run()</script>
+            <p>Before   the first
+              heading.</p>
+            <h2><a class="snark-section snark-label" id="sec-model" href="#sec-model">1</a> The <em>model</em></h2>
+            <p>Text with <em>em</em>, <strong>strong</strong>, <code>code</code>, x<sub>i</sub><sup>2</sup>,
+              <span>a span</span>, a <a href="https://example.org/">link</a>,<br>a line break and <a href="#sec-names">a reference</a>.</p>
+            <div class="note">Loose text <em>in a div</em><p>and a paragraph.</p></div>
+            <h3><a class="snark-section snark-label" id="sec-names" href="#sec-names">1</a> Names</h3>
+            <ul><li>Item</li><li><p>First</p><ol><li>nested</li></ol></li></ul>
+            <blockquote>Quoted <p>text.</p></blockquote>
+            <h5>Deep</h5>
+            <aside>Unknown block.</aside>
+            <h2>Without a label</h2>
+            <p>Last.</p>
+        """.trimIndent()
+        val labels = listOf(Label("sec-model", "section[1]", "1", "intro"), Label("sec-names", "section[2]", "1.1", "names"))
+        val target = root.resolve("article.xml")
+        val diagnostics = write(
+            root, "id: body-2026\nlanguage: en\ntitle: Body", "id: body-journal\nversion: 1\njournal: { issn: \"0000-0000\" }\n",
+            target, document(body, labels),
+        )
+        assertEquals(reference("body.xml"), target.readText())
+        // the internal link (a reference, mapped in T4) and the unknown block are reported with their fragments
+        assertEquals(
+            listOf("a" to "intro", "aside" to "names"),
+            diagnostics.map { it.message.substringAfter('<').substringBefore('>') to it.location?.fragment },
+        )
+        assertEquals(setOf(JATS_UNMAPPED_CODE), diagnostics.map { it.code }.toSet())
     }
 
     @Test

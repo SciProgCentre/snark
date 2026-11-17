@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<article xmlns:ali="http://www.niso.org/schemas/ali/1.0/" xmlns:mml="http://www.w3.org/1998/Math/MathML" xmlns:xlink="http://www.w3.org/1999/xlink" dtd-version="1.4" xml:lang="en">
+  <front>
+    <journal-meta>
+      <journal-id journal-id-type="publisher-id">body-journal</journal-id>
+      <issn>0000-0000</issn>
+    </journal-meta>
+    <article-meta>
+      <article-id pub-id-type="publisher-id">body-2026</article-id>
+      <title-group>
+        <article-title>Body</article-title>
+      </title-group>
+      <pub-date-not-available/>
+    </article-meta>
+  </front>
+  <body>
+    <p>Before the first heading.</p>
+    <sec id="sec-model">
+      <label>1</label>
+      <title>The <italic>model</italic></title>
+      <p>Text with <italic>em</italic>, <bold>strong</bold>, <monospace>code</monospace>, x<sub>i</sub><sup>2</sup>, a span, a <ext-link ext-link-type="uri" xlink:href="https://example.org/">link</ext-link>,
+a line break and a reference.</p>
+      <p>Loose text <italic>in a div</italic></p>
+      <p>and a paragraph.</p>
+      <sec id="sec-names">
+        <label>1.1</label>
+        <title>Names</title>
+        <list list-type="bullet">
+          <list-item>
+            <p>Item</p>
+          </list-item>
+          <list-item>
+            <p>First</p>
+            <list list-type="order">
+              <list-item>
+                <p>nested</p>
+              </list-item>
+            </list>
+          </list-item>
+        </list>
+        <disp-quote>
+          <p>Quoted</p>
+          <p>text.</p>
+        </disp-quote>
+        <sec>
+          <title>Deep</title>
+          <p>Unknown block.</p>
+        </sec>
+      </sec>
+    </sec>
+    <sec>
+      <title>Without a label</title>
+      <p>Last.</p>
+    </sec>
+  </body>
+</article>

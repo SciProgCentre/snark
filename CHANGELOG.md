@@ -107,6 +107,9 @@
 - `snark-jats`: `validateJats` validates against the bundled JATS 1.4 Journal Publishing schema with MathML 3
   (diagnostic `jats.schema`, no network); `writeJats` validates its output unless `JatsOptions(validate = false)`.
 - `examples/profiles/snark-journal-se`: a placeholder ISSN, required by JATS, until the journal is registered.
+- `snark-jats`: the body: nested sections with the label keys as ids and the numbers as labels, paragraphs,
+  inline formatting, external links, lists and quotes; an element without a rule is the warning `jats.unmapped`
+  and its text is kept.
 - `snark-pdf`: `ChromiumPdfExporter` prints the reader PDF with Chromium headless (Chrome, Chromium or Edge from
   `SNARK_CHROMIUM`, the `PATH` or the usual places); a missing browser is the diagnostic `pdf.engine.missing`.
 - `snark-agents`: operations `package.check` (MCP tool `check`, right `package.check`) and `diagnostic.explain`

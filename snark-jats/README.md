@@ -46,3 +46,22 @@ ends. What is missing for a valid article is reported: `jats.issn.missing` (the 
 column; pass `JatsOptions(validate = false)` to skip it. `validateJats(file)` validates any file. The schema is
 the JATS 1.4 Journal Publishing XSD with MathML 3, bundled with the module (public domain; MathML under the W3C
 license), so validation needs no network.
+
+## Body
+
+The body is converted from the rendered HTML. Headings of the top level open sections (`sec`), nested by their
+level; a section heading of SNARK gives the section its `id` (the label key) and its `label` (the number).
+Content before the first heading stands in the body itself.
+
+| HTML | JATS |
+|------|------|
+| `p` | `p` |
+| `em`/`i`, `strong`/`b`, `code`, `sub`, `sup` | `italic`, `bold`, `monospace`, `sub`, `sup` |
+| external `a` | `ext-link ext-link-type="uri"` |
+| `ul`, `ol`, `li` | `list list-type="bullet"`/`"order"`, `list-item` |
+| `blockquote` | `disp-quote` |
+| `div`, `section`, `span` | their content only |
+| `script`, `style`, elements with `hidden` | left out |
+
+Nothing is lost silently: an element without a rule gives the warning `jats.unmapped` with its tag, an excerpt and
+the fragment, and its text is kept (in a `p` for a block).
