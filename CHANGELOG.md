@@ -186,6 +186,9 @@
 - Example profile `snark-journal-se`: the package template has a CI workflow `.github/workflows/snark.yml` that
   builds `snark` from the SNARK repository, runs `snark check --offline` and `snark build` and keeps `build/snark/`
   as an artifact; `.github/` is left out of the package version (also in the default `.snarkignore` of `init`).
+- `docs/getting-started.md` (Russian): how to install `snark` and work with the platform as an author, an editor
+  (journal profiles), an agent developer, with Gradle and CI, the journal site, and as a developer of the platform;
+  frequent problems and their fixes.
 - `scripts/g0.sh`: the run of gate G0 on three articles (build in all formats, agreement of numbers, HTML without
   JS and network, JATS validity, byte-equal rebuilds, check reports and exit codes, topologies, an MCP session); the
   result is in `docs/specs/notes/g0.md`. New example packages `examples/packages/cache-note` (ru) and

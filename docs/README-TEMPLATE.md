@@ -69,6 +69,8 @@ readers and processors: load a plugin with `plugin(SnarkHtml)` and get it with `
 * [JATS](snark-jats) — the article as JATS 1.4 XML for archives and aggregators
 * [Command line](snark-cli) — the `snark` command for authors and CI
 * [Operations](snark-agents) — the operation catalog behind CLI commands and MCP tools
+* [Getting started](docs/getting-started.md) (по-русски) — how to install and work with the platform: authors,
+  editors, agents, Gradle, CI, the journal site and development
 * [AI agents](docs/agents.md) — connecting an agent to a package, fixing diagnostics, agent manifests and traces
 * [Writing an article](docs/authoring.md) ([по-русски](docs/authoring.ru.md)) — the author guide: installation,
   the four commands, the package, labels and references, formulas, citations, typical problems
