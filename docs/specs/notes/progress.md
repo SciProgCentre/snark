@@ -2395,3 +2395,30 @@ one online build on each machine until the JS target question is decided.
     existing `snarkMcpStd` does. It was not run end to end (no project here applies the plugin).
 - Findings outside the task scope: none
 - Questions: none
+
+## R0-11 T6 — 2026-11-17
+
+- Status: done
+- Changed: `snark-cli` `InitCommand.kt` (`--json`, `InitResult`), `CheckCommand.kt` and `BuildCommand.kt`
+  (`--json`), `PackageSession.kt` (`cliJson`), `build.gradle.kts` (serialization plugin, `snark.updateSchemas`),
+  `JsonSchemaTest.kt` (new), `SnarkCliTest.kt`; `snark-agents` `Build.kt` (`BuildResult.schemaVersion`,
+  `BUILD_SCHEMA_VERSION`; `schemaVersion` of the build manifest is now passed explicitly);
+  `docs/schemas/snark-init.schema.json`, `snark-check.schema.json`, `snark-build.schema.json` (new, generated);
+  README template and README of `snark-cli`; `CHANGELOG.md`
+- Tests: `JsonSchemaTest` generates the three schemas from the serializers (`jsonSchema()` of the MCP tools) and
+  compares them with `docs/schemas`; `-Dsnark.updateSchemas=true` rewrites them. `initCreatesAPackageThatChecksAndBuilds`
+  now runs `init`, `check` and `build` with `--json`: each stdout parses as its document with `schemaVersion` 1,
+  the `check` document equals `check-report.json`, the version hash of `init` equals that of `check`, and the
+  human messages are on stderr. `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - The `check` document is the check report itself (`CheckReportData`, already with `schemaVersion`), so
+    `--json`, `check-report.json` and the MCP tool `check` give the same JSON.
+  - `schemaVersion` is a field without a default in `BuildResult`, `BuildManifest` and `InitResult`, so the
+    generated schema lists it as required (`@EncodeDefault` is not visible to the schema generator).
+  - Usage errors (exit code 2) are not JSON: they are printed to stderr as without `--json`.
+  - `snark mcp` has no `--json` (its output is the protocol).
+- Findings outside the task scope:
+  - `snark-check/docs/report.schema.json` (hand-written, R0-07) and the generated `docs/schemas/snark-check.schema.json`
+    describe the same document; the hand-written one is stricter (patterns, enums of severities). One of them
+    should go, or the generator should take such constraints from annotations.
+- Questions: none

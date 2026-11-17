@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sciprog.center/snark/snark-init-1.schema.json",
+  "title": "snark init --json",
+  "description": "The package created from the template of a journal profile.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer"
+    },
+    "directory": {
+      "type": "string"
+    },
+    "packageId": {
+      "type": "string"
+    },
+    "profile": {
+      "type": "string"
+    },
+    "versionHash": {
+      "type": "string"
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "directory",
+    "packageId",
+    "profile",
+    "versionHash",
+    "files"
+  ]
+}

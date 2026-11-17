@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sciprog.center/snark/snark-build-1.schema.json",
+  "title": "snark build --json",
+  "description": "The files built from a package, the build manifest and the diagnostics, as the MCP tool build returns them.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer"
+    },
+    "directory": {
+      "type": "string"
+    },
+    "manifest": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "type": "integer"
+        },
+        "package": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "version": {
+              "type": "integer"
+            },
+            "versionHash": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "version",
+            "versionHash"
+          ]
+        },
+        "profile": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "version": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "version"
+          ]
+        },
+        "tools": {
+          "type": "object",
+          "properties": {
+            "snark": {
+              "type": "string"
+            },
+            "pandoc": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "pdf": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "mmdc": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "snark",
+            "pandoc",
+            "pdf",
+            "mmdc"
+          ]
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "sha256": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "sha256"
+            ]
+          }
+        },
+        "diagnostics": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "package",
+        "profile",
+        "tools",
+        "outputs",
+        "diagnostics"
+      ]
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fragment": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "line": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "hint": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "severity",
+          "message"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "directory",
+    "manifest",
+    "diagnostics"
+  ]
+}

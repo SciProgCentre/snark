@@ -5,6 +5,13 @@ plugins {
 
 description = "The snark command line: create, check, build and preview an article package"
 
+kscience {
+    // the --json documents of the commands
+    useSerialization {
+        json()
+    }
+}
+
 dependencies {
     // the command logic and the operation catalog
     implementation(projects.snarkAgents)
@@ -33,4 +40,9 @@ tasks.startScripts {
 
 readme {
     maturity = space.kscience.gradle.Maturity.EXPERIMENTAL
+}
+
+tasks.test {
+    // -Dsnark.updateSchemas=true rewrites the schemas of the --json documents in docs/schemas
+    systemProperty("snark.updateSchemas", providers.systemProperty("snark.updateSchemas").getOrElse("false"))
 }

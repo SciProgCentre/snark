@@ -36,6 +36,11 @@ internal class BuildCommand(private val terminal: Terminal) : CliktCommand(name 
     override fun help(context: Context): String =
         "Build the package: the static HTML article, the PDF and the JATS XML, with MANIFEST.sha256 and build-manifest.json."
 
+    val json: Boolean by option("--json", help = "Print one JSON document to stdout; messages go to stderr").flag()
+
+    // with --json the standard output carries the document only
+    private fun say(text: String) = if (json) terminal.err(text) else terminal.out(text)
+
     override fun run() {
         val session = PackageSession(terminal, directory, profile, setOf(BUILD_SCOPE))
         out?.let { session.operationContext = session.operationContext.withBuildDirectory(it.toAbsolutePath().normalize()) }
@@ -44,13 +49,14 @@ internal class BuildCommand(private val terminal: Terminal) : CliktCommand(name 
 
         result.diagnostics.forEach { session.report(it.severity, it.code, it.message, it.fragment, it.line, it.hint) }
         if (!terminal.quiet) {
-            if (terminal.verbose) result.manifest.outputs.forEach { terminal.out("  ${it.path}\n") }
+            if (terminal.verbose) result.manifest.outputs.forEach { say("  ${it.path}\n") }
             val counts = result.manifest.diagnostics
-            terminal.out(
+            say(
                 "Built ${result.manifest.outputs.size} files into ${result.directory}: " +
                         "${counts["ERROR"] ?: 0} errors, ${counts["WARNING"] ?: 0} warnings.\n"
             )
         }
+        if (json) terminal.out(cliJson.encodeToString(BuildResult.serializer(), result) + "\n")
         val code = when {
             result.diagnostics.any { it.code in TOOL_MISSING_CODES } -> ExitCode.INTERNAL
             result.errors -> ExitCode.ERRORS

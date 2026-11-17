@@ -40,6 +40,11 @@ internal class CheckCommand(private val terminal: Terminal) : CliktCommand(name 
     override fun help(context: Context): String =
         "Check the package for the journal: manifest, structure, references, artifacts and declarations."
 
+    val json: Boolean by option("--json", help = "Print one JSON document to stdout; messages go to stderr").flag()
+
+    // with --json the standard output carries the document only
+    private fun say(text: String) = if (json) terminal.err(text) else terminal.out(text)
+
     override fun run() {
         val session = PackageSession(terminal, directory, profile, setOf(CHECK_SCOPE))
         val data = session.run("package.check", CheckInput(offline = offline), CheckInput.serializer(), CheckReportData.serializer())
@@ -57,12 +62,14 @@ internal class CheckCommand(private val terminal: Terminal) : CliktCommand(name 
         data.results.forEach { session.report(it.severity, it.code, it.message, it.location?.fragment, it.location?.line, it.hint) }
         if (!terminal.quiet) {
             val summary = data.summary
-            terminal.out(
+            say(
                 "Checked ${data.packageId}: ${summary["error"] ?: 0} errors, ${summary["warning"] ?: 0} warnings, " +
                         "${summary["not_run"] ?: 0} not run; level ${data.level}.\n"
             )
-            files.forEach { terminal.out("Report: $it\n") }
+            files.forEach { say("Report: $it\n") }
         }
+        // the document is the report, as `check-report.json` has it
+        if (json) terminal.out(report.toJson())
         if ((data.summary["error"] ?: 0) > 0) throw ProgramResult(ExitCode.ERRORS)
     }
 }

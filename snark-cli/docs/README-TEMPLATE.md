@@ -32,6 +32,20 @@ Messages are in English. Exit codes:
 
 General options go before the command: `snark --quiet build`.
 
+`init`, `check` and `build` take `--json`: the standard output is then one JSON document and the messages go to
+the error stream, so a script or an agent without MCP reads the result directly. The documents have a
+`schemaVersion` and are described by the schemas in [docs/schemas](../docs/schemas):
+
+| Command | Document | Schema |
+|---------|----------|--------|
+| `snark init --json` | directory, package id, profile, version hash, files | `snark-init.schema.json` |
+| `snark check --json` | the check report, as `check-report.json` | `snark-check.schema.json` |
+| `snark build --json` | output directory, build manifest, diagnostics, as the MCP tool `build` | `snark-build.schema.json` |
+
+```shell
+snark check article --offline --json > report.json
+```
+
 ## Init
 
 ```text

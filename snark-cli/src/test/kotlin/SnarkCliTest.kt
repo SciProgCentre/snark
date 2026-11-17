@@ -10,6 +10,7 @@ import java.nio.file.Path
 import kotlin.io.path.Path
 import org.junit.jupiter.api.io.TempDir
 import space.kscience.dataforge.context.Context
+import space.kscience.snark.agents.BuildResult
 import space.kscience.snark.agents.SnarkAgents
 import kotlin.io.path.isDirectory
 import kotlin.io.path.isRegularFile
@@ -130,17 +131,29 @@ class SnarkCliTest {
         }
         // a directory that is not empty is refused without --force
         assertEquals(ExitCode.USAGE, snark("init", root.toString(), "--profile", profile).first)
-        assertEquals(ExitCode.OK, snark("init", root.toString(), "--profile", profile, "--force", "--id", "other").first)
+
+        // with --json the standard output is one document of the schema, and the messages go to the error stream
+        val (forced, initJson, initMessages) = snark("init", root.toString(), "--profile", profile, "--force", "--id", "other", "--json")
+        assertEquals(ExitCode.OK, forced)
+        val initResult = Json.decodeFromString(InitResult.serializer(), initJson)
+        assertEquals(1 to "other", initResult.schemaVersion to initResult.packageId)
+        assertTrue("document.yaml" in initResult.files && "Next steps:" in initMessages)
 
         // the template fills every required field with a placeholder, so no error is expected: the list is empty
         val expectedErrors = emptyList<String>()
-        assertEquals(ExitCode.OK, snark("check", root.toString(), "--offline", "--profile", profile).first)
-        val report = Json.decodeFromString(CheckReportData.serializer(), root.resolve("build/snark/$JSON_REPORT").readText())
+        val (checked, checkJson) = snark("check", root.toString(), "--offline", "--profile", profile, "--json")
+        assertEquals(ExitCode.OK, checked)
+        val report = Json.decodeFromString(CheckReportData.serializer(), checkJson)
         assertEquals(expectedErrors, report.results.filter { it.severity == "error" }.map { it.code })
-        assertEquals("other", report.packageId)
-        val (built, _, buildErrors) = snark("build", root.toString(), "--format", "html,jats", "--profile", profile)
+        assertEquals(initResult.versionHash, report.versionHash)
+        assertEquals(checkJson, root.resolve("build/snark/$JSON_REPORT").readText())
+
+        val (built, buildJson, buildErrors) = snark("build", root.toString(), "--format", "html,jats", "--profile", profile, "--json")
         assertEquals(ExitCode.OK, built, buildErrors)
-        assertTrue(root.resolve("build/snark/html/index.html").isRegularFile() && root.resolve("build/snark/article.xml").isRegularFile())
+        val result = Json.decodeFromString(BuildResult.serializer(), buildJson)
+        assertEquals(1, result.schemaVersion)
+        assertEquals(listOf("article.xml", "html/index.html"), result.manifest.outputs.map { it.path }.filter { "/" !in it || it.endsWith("index.html") })
+        assertTrue("Built " in buildErrors, buildErrors)
     }
 
     @Test

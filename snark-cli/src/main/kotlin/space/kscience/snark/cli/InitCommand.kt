@@ -15,10 +15,14 @@ import space.kscience.snark.agents.SnarkCommands
 import space.kscience.snark.pkg.JournalProfile
 import space.kscience.snark.pkg.ProfileReadException
 import java.nio.file.Path
+import kotlinx.serialization.Serializable
+import space.kscience.dataforge.context.request
+import space.kscience.snark.html.SnarkHtml
+import space.kscience.snark.pkg.readPackage
 import kotlin.io.path.Path
 import kotlin.io.path.isDirectory
 
-// LLM generated code: the `snark init` command (R0-10 T5)
+// LLM generated code: the `snark init` command (R0-10 T5; --json of R0-11 T6)
 
 /** `snark init [DIR] --profile <id|path> [--id <package-id>] [--lang ru] [--force]`. */
 internal class InitCommand(private val terminal: Terminal) : CliktCommand(name = "init") {
@@ -31,6 +35,11 @@ internal class InitCommand(private val terminal: Terminal) : CliktCommand(name =
     val force: Boolean by option("--force", help = "Create the package in a directory that is not empty").flag()
 
     override fun help(context: Context): String = "Create an article package from the template of a journal profile."
+
+    val json: Boolean by option("--json", help = "Print one JSON document to stdout; messages go to stderr").flag()
+
+    // with --json the standard output carries the document only
+    private fun say(text: String) = if (json) terminal.err(text) else terminal.out(text)
 
     override fun run() {
         val target = directory.toAbsolutePath().normalize()
@@ -50,7 +59,7 @@ internal class InitCommand(private val terminal: Terminal) : CliktCommand(name =
         }
         if (!terminal.quiet) {
             val shown = directory.toString()
-            terminal.out(
+            say(
                 """
                 Created a package for the journal '${journal.id}' in $root.
                 Next steps:
@@ -62,5 +71,30 @@ internal class InitCommand(private val terminal: Terminal) : CliktCommand(name =
                 """.trimIndent()
             )
         }
+        if (json) {
+            val pkg = terminal.context().request(SnarkHtml).readPackage(root)
+            val result = InitResult(
+                schemaVersion = 1,
+                directory = root.toString(), packageId = pkg.descriptor.id, profile = journal.id,
+                versionHash = pkg.versionHash, files = pkg.files.map { it.path },
+            )
+            terminal.out(cliJson.encodeToString(InitResult.serializer(), result) + "\n")
+        }
     }
 }
+
+/**
+ * The result of `snark init --json`, `docs/schemas/snark-init.schema.json`.
+ *
+ * @param directory the package directory
+ * @param files the files of the new package version, by path
+ */
+@Serializable
+internal data class InitResult(
+    val schemaVersion: Int,
+    val directory: String,
+    val packageId: String,
+    val profile: String,
+    val versionHash: String,
+    val files: List<String>,
+)

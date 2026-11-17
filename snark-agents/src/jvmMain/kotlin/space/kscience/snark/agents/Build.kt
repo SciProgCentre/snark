@@ -13,8 +13,6 @@ import kotlinx.html.stream.createHTML
 import kotlinx.html.title
 import kotlinx.html.unsafe
 import kotlinx.coroutines.CancellationException
-import kotlinx.serialization.EncodeDefault
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -109,10 +107,9 @@ public data class BuildTools(val snark: String, val pandoc: String?, val pdf: St
  * @param outputs files of the formats, sorted by path; the manifests themselves are not listed
  * @param diagnostics the number of diagnostics of the build by severity
  */
-@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 public data class BuildManifest(
-    @EncodeDefault val schemaVersion: Int = 1,
+    val schemaVersion: Int,
     @SerialName("package") val pkg: BuildPackageInfo,
     val profile: BuildProfileInfo,
     val tools: BuildTools,
@@ -132,19 +129,24 @@ public data class BuildDiagnostic(
 )
 
 /**
- * The result of `snark build` and of the operation `package.build`.
+ * The result of `snark build` (`--json`) and of the operation `package.build`.
  *
+ * @param schemaVersion the version of this form, `docs/schemas/snark-build.schema.json`
  * @param directory the output directory
  * @param errors the build found diagnostics of severity `error`
  */
 @Serializable
 public data class BuildResult(
+    val schemaVersion: Int,
     val directory: String,
     val manifest: BuildManifest,
     val diagnostics: List<BuildDiagnostic>,
 ) {
     val errors: Boolean get() = diagnostics.any { it.severity == "error" }
 }
+
+/** The version of the JSON forms of a build: `build-manifest.json` and [BuildResult]. */
+public const val BUILD_SCHEMA_VERSION: Int = 1
 
 /** Names of the manifests in the output directory. */
 public const val PACKAGE_FILE_LIST: String = "MANIFEST.sha256"
@@ -292,6 +294,7 @@ internal suspend fun buildPackage(
 
     val tools = context.plugins.find(inherit = true) { it is SnarkMath }?.let { (it as SnarkMath).usedTools }.orEmpty()
     val manifest = BuildManifest(
+        schemaVersion = BUILD_SCHEMA_VERSION,
         pkg = BuildPackageInfo(pkg.descriptor.id, pkg.descriptor.version, pkg.versionHash),
         profile = BuildProfileInfo(profile.id, profile.version),
         tools = BuildTools(snarkVersion, tools["pandoc"], pdfTool, tools["mmdc"]),
@@ -304,7 +307,7 @@ internal suspend fun buildPackage(
     out.resolve(PACKAGE_FILE_LIST).writeText(canonicalFileList(pkg.files))
     out.resolve(BUILD_MANIFEST).writeText(manifestJson.encodeToString(BuildManifest.serializer(), manifest) + "\n")
     progress.report(total, total, "Done")
-    return BuildResult(out.toString(), manifest, diagnostics.map { it.toData() })
+    return BuildResult(BUILD_SCHEMA_VERSION, out.toString(), manifest, diagnostics.map { it.toData() })
 }
 
 /** The name of a format in options and file names: `html`. */

@@ -147,6 +147,10 @@
   package is read again when its files change), `serveStdio`, `Application.packageMcp`; `snarkContext()` and
   `snarkHome()` moved here from `snark-cli`. `snark-gradle-plugin`: task `snarkPackageMcp` with the extension
   properties `packageDirectory`, `profileDirectory` and `packageMcpPort`.
+- `snark-cli`: `--json` for `init`, `check` and `build`: one JSON document on stdout, messages on stderr. The
+  schemas are generated from the serializers into `docs/schemas/` (`snark-init`, `snark-check`, `snark-build`);
+  a test fails when a document class changes without its schema. `snark-agents`: `BuildResult` has
+  `schemaVersion`; `BUILD_SCHEMA_VERSION`.
 - `snark-jats`: the module README has the mapping tables of the front matter, body and back matter and the list of
   `jats.*` diagnostics.
 - `snark-pdf`: `ChromiumPdfExporter` prints the reader PDF with Chromium headless (Chrome, Chromium or Edge from

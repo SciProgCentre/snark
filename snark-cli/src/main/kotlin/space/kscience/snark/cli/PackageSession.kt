@@ -71,3 +71,6 @@ internal fun formatDiagnostic(severity: String, code: String, message: String, f
     val place = fragment?.let { " ($it${line?.let { l -> ":$l" } ?: ""})" } ?: ""
     return "$severity $code$place: $message" + (hint?.let { "\n  hint: $it" } ?: "")
 }
+
+/** The JSON of `--json` documents: indented, `null` values written, so that every field of the schema is present. */
+internal val cliJson: Json = Json { prettyPrint = true }
