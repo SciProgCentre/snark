@@ -198,7 +198,7 @@ public class SnarkGradlePlugin : Plugin<Project> {
  */
 internal fun servePackageMcp(root: java.nio.file.Path, profile: java.nio.file.Path?, port: Int?, log: (String) -> Unit) {
     val context = space.kscience.snark.agents.snarkContext()
-    val live = space.kscience.snark.agents.packageServer(context, root.toAbsolutePath().normalize(), profile, log)
+    val live = space.kscience.snark.agents.packageServer(context, root.toAbsolutePath().normalize(), profile, warn = log)
     val runner = context.request(space.kscience.snark.agents.SnarkAgents).runner()
     try {
         if (port == null) runBlocking {

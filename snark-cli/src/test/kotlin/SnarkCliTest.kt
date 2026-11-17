@@ -11,6 +11,7 @@ import kotlin.io.path.Path
 import org.junit.jupiter.api.io.TempDir
 import space.kscience.dataforge.context.Context
 import space.kscience.snark.agents.BuildResult
+import space.kscience.snark.agents.FileEventLog
 import space.kscience.snark.agents.SnarkAgents
 import kotlin.io.path.isDirectory
 import kotlin.io.path.isRegularFile
@@ -56,7 +57,7 @@ class SnarkCliTest {
         fun build(vararg args: String, options: List<String> = emptyList()): Triple<Int, String, String> {
             val stdout = StringBuilder()
             val stderr = StringBuilder()
-            val code = runSnark(options + listOf("build", "../examples/document/data/article", "--out", out.toString()) + args, { stdout.append(it) }, { stderr.append(it) }, context)
+            val code = runSnark(options + listOf("build", "../examples/document/data/article", "--out", out.toString(), "--events", out.resolve("events.jsonl").toString()) + args, { stdout.append(it) }, { stderr.append(it) }, context)
             return Triple(code, stdout.toString(), stderr.toString())
         }
 
@@ -87,7 +88,7 @@ class SnarkCliTest {
             val stdout = StringBuilder()
             val stderr = StringBuilder()
             val code = runSnark(
-                listOf("check", directory.toString(), "--offline", "--profile", root.resolve("profile").toString(), "--report", report.toString()),
+                listOf("check", directory.toString(), "--offline", "--profile", root.resolve("profile").toString(), "--report", report.toString(), "--events", report.resolve("events.jsonl").toString()),
                 { stdout.append(it) }, { stderr.append(it) }, context,
             )
             // the JSON report has the results the check catalog gives for the package
@@ -155,6 +156,11 @@ class SnarkCliTest {
         assertEquals(1, result.schemaVersion)
         assertEquals(listOf("article.xml", "html/index.html"), result.manifest.outputs.map { it.path }.filter { "/" !in it || it.endsWith("index.html") })
         assertTrue("Built " in buildErrors, buildErrors)
+
+        // the commands write their calls to the event log of the package, numbered across commands
+        val events = FileEventLog.read(root.resolve(FileEventLog.DEFAULT_PATH))
+        assertEquals(listOf(1L to "package.check", 2L to "package.build"), events.map { it.seq to it.operation })
+        assertTrue(events.all { it.actorKind == "human" && it.outcome == "ok" && it.target.endsWith("@${initResult.versionHash}") })
     }
 
     @Test

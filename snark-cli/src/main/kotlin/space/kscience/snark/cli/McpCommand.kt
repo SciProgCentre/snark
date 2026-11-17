@@ -16,6 +16,7 @@ import kotlinx.io.asSink
 import kotlinx.io.asSource
 import kotlinx.io.buffered
 import space.kscience.dataforge.context.request
+import space.kscience.snark.agents.FileEventLog
 import space.kscience.snark.agents.SnarkAgents
 import space.kscience.snark.agents.packageMcp
 import space.kscience.snark.agents.packageServer
@@ -31,15 +32,16 @@ import kotlin.io.path.isDirectory
 internal const val MCP_HOST: String = "127.0.0.1"
 
 /**
- * `snark mcp [DIR] [--http <port>] [--profile <path>]`: the package server. Its tools are the operations of the
- * catalog; the package is read again when its files change. Messages go to the error stream: in stdio mode the
- * standard output carries the protocol only.
+ * `snark mcp [DIR] [--http <port>] [--profile <path>] [--events <file>]`: the package server. Its tools are the
+ * operations of the catalog; the package is read again when its files change, and every call is written to the
+ * event log. Messages go to the error stream: in stdio mode the standard output carries the protocol only.
  */
 internal class McpCommand(private val terminal: Terminal) : CliktCommand(name = "mcp") {
     val directory: Path by argument("DIR", help = "The package directory").path().default(Path("."))
     val http: Int? by option("--http", help = "Serve over HTTP at http://$MCP_HOST:<port>/mcp instead of stdio")
         .int().restrictTo(1..65535)
     val profile: Path? by option("--profile", help = "The journal profile directory").path()
+    val events: Path? by option("--events", help = "The event log, .snark/events.jsonl of the package by default").path()
 
     override fun help(context: Context): String =
         "Serve the package to AI agents over MCP: its tools read, check and build the package."
@@ -53,7 +55,9 @@ internal class McpCommand(private val terminal: Terminal) : CliktCommand(name = 
         val context = terminal.context()
         // the package is read at the start, so a directory that is not a package is reported before a client comes
         val live = try {
-            packageServer(context, root, profile) { terminal.err(it + "\n") }
+            packageServer(context, root, profile, FileEventLog(events?.toAbsolutePath() ?: root.resolve(FileEventLog.DEFAULT_PATH))) {
+                terminal.err(it + "\n")
+            }
         } catch (e: PackageReadException) {
             throw UsageError(e.message ?: "Not a package: $directory")
         }

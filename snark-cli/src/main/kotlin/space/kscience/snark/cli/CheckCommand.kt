@@ -32,6 +32,7 @@ internal const val HTML_REPORT: String = "check-report.html"
 internal class CheckCommand(private val terminal: Terminal) : CliktCommand(name = "check") {
     val directory: Path by argument("DIR", help = "The package directory").path().default(Path("."))
     val profile: Path? by option("--profile", help = "The journal profile directory").path()
+    val events: Path? by option("--events", help = "The event log, .snark/events.jsonl of the package by default").path()
     val offline: Boolean by option("--offline", help = "Do not run the checks that need the network").flag()
     val report: Path? by option("--report", help = "The report directory, build/snark of the package by default").path()
     val formats: List<String> by option("--format", help = "Report formats, comma-separated: json, html (both by default)")
@@ -46,7 +47,7 @@ internal class CheckCommand(private val terminal: Terminal) : CliktCommand(name 
     private fun say(text: String) = if (json) terminal.err(text) else terminal.out(text)
 
     override fun run() {
-        val session = PackageSession(terminal, directory, profile, setOf(CHECK_SCOPE))
+        val session = PackageSession(terminal, directory, profile, setOf(CHECK_SCOPE), events)
         val data = session.run("package.check", CheckInput(offline = offline), CheckInput.serializer(), CheckReportData.serializer())
 
         // the reports are written from the result of the operation, so they are those an agent gets

@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sciprog.center/snark/event-0.schema.json",
+  "title": "SNARK event v0",
+  "description": "One line of the event log (.snark/events.jsonl, JSON Lines). The log is only appended to; a trace of an agent run is a slice of it.",
+  "type": "object",
+  "required": ["eventVersion", "seq", "type", "time", "actor", "actorKind", "target"],
+  "additionalProperties": false,
+  "properties": {
+    "eventVersion": { "const": 0 },
+    "seq": { "type": "integer", "minimum": 1, "description": "Number of the event in its log" },
+    "type": { "enum": ["run", "model_call", "tool_call", "claim", "human_action", "output", "error"] },
+    "time": { "type": "string", "description": "ISO-8601 in UTC" },
+    "actor": { "type": "string" },
+    "actorKind": { "enum": ["human", "agent", "service"] },
+    "target": { "type": "string", "pattern": "^snark://", "description": "Address of the package version: snark://<journal>/<package-id>@<versionHash>" },
+    "operation": { "type": "string", "description": "tool_call: the operation of the catalog" },
+    "arguments": { "description": "tool_call: the input of the operation" },
+    "resultHash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "description": "tool_call: SHA-256 of the output JSON" },
+    "durationMs": { "type": "integer", "minimum": 0 },
+    "outcome": { "enum": ["ok", "denied", "error"] },
+    "message": { "type": "string" },
+    "text": { "type": "string", "description": "claim: the statement" },
+    "anchors": { "type": "array", "items": { "type": "string", "pattern": "^snark://" }, "description": "claim: the nodes it is about" },
+    "evidence": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^(snark://|event:[1-9][0-9]*$)" },
+      "description": "claim: node addresses or earlier events as event:<seq>"
+    },
+    "outputType": { "enum": ["review-report", "diagnostics", "summary", "reviewer-suggestions", "answer"] },
+    "ref": { "type": "string", "description": "output: an address, a path in build/ or a URL" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "type": { "const": "tool_call" } } },
+      "then": { "required": ["operation", "durationMs", "outcome"] }
+    },
+    {
+      "if": { "properties": { "type": { "const": "claim" } } },
+      "then": { "required": ["text", "anchors"], "properties": { "anchors": { "minItems": 1 } } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "output" } } },
+      "then": { "required": ["outputType", "ref"] }
+    }
+  ]
+}

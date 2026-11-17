@@ -65,7 +65,7 @@ class McpToolsTest {
         val tools = client.listTools().tools
         assertEquals(
             listOf(
-                "build", "check", "explain_diagnostic", "find_references", "get_bibliography", "get_object", "list_objects",
+                "build", "check", "event_append", "explain_diagnostic", "find_references", "get_bibliography", "get_object", "list_objects",
                 "package_info", "profile_requirements",
             ),
             tools.map { it.name }.sorted()

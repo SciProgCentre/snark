@@ -64,14 +64,25 @@ required right fails with `OperationDeniedException` and is written to the log a
 
 ## Events
 
-An event records the actor, the address of the package version
-(`snark://<journal>/<package-id>@<versionHash>`), the operation, its arguments, the SHA-256 of the result, the
-duration and the outcome (`ok`, `denied`, `error`). `MemoryEventLog` keeps events in memory.
+The event log v0 ([event.schema.json](../docs/schemas/event.schema.json)) is append-only JSON Lines, one event
+per line. Every event has `eventVersion`, its number `seq`, `type`, `time`, the actor and the address of the
+package version (`snark://<journal>/<package-id>@<versionHash>`). An operation call (`tool_call`) adds the
+operation, its arguments, the SHA-256 of the result, the duration and the outcome (`ok`, `denied`, `error`); a
+`claim` adds its statement, the node addresses it is about and its evidence; an `output` adds its type and where
+it is. The types `run`, `model_call`, `human_action` and `error` are reserved for agents that write them.
+
+`FileEventLog` writes `.snark/events.jsonl` of the package; appends are locked, so the commands and the package
+server of one package share one log with continuous numbers. `MemoryEventLog` keeps events in memory. The log is
+not an output of a build: it has times, and `.snark/` is not a part of the package version.
+
+An agent records its own claims and outputs with `event.append`: a claim must name nodes of the current version
+and earlier events (`event:<seq>`) that exist.
 
 ## Operations and MCP tools
 
 The `SnarkAgents` plugin provides the operations of a package. They need the right `package.read`, except
-`package.check`, which needs `package.check`, and `package.build`, which needs `package.build`.
+`package.check`, which needs `package.check`, and `package.build`, which needs `package.build`. They are
+READ or DERIVE, except `event.append` (PROPOSE).
 The plugin loads `SnarkCheck`, the check catalog.
 
 | Operation | MCP tool | Result |
@@ -85,6 +96,7 @@ The plugin loads `SnarkCheck`, the check catalog.
 | `package.check` | `check` | the check report of `snark-check` (`offline`, default `true`; `groups`, default all) |
 | `diagnostic.explain` | `explain_diagnostic` | what a diagnostic `code` means, its typical cause and fix |
 | `package.build` | `build` | files built into `build/snark/` with their hashes, the build manifest and diagnostics (`formats`, default all; `strict`, default `true`) |
+| `event.append` | `event_append` | the number of a `claim` or `output` event added to the log (effect PROPOSE) |
 
 `OperationRunner.mcpServer` builds an MCP server from the catalog: one tool per operation, with input and output
 schemas derived from the serializers. The server has no tool list of its own, so an operation added to the catalog

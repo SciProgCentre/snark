@@ -55,15 +55,22 @@ public class LivePackage(
 /**
  * The package in [root] as the package server serves it: the client is an agent with [MCP_SCOPES] whose owner is
  * the user who started the server, and the profile is [profile] or the one the manifest names (a lookup warning is
- * given to [warn] once). The package is read at once, so a directory that is not a package fails here.
+ * given to [warn] once). Calls are written to [events], by default `.snark/events.jsonl` of the package. The
+ * package is read at once, so a directory that is not a package fails here.
  *
  * @throws space.kscience.snark.pkg.PackageReadException if [root] is not a readable package
  */
-public fun packageServer(context: Context, root: Path, profile: Path?, warn: (String) -> Unit = {}): LivePackage {
+public fun packageServer(
+    context: Context,
+    root: Path,
+    profile: Path?,
+    events: EventLog = FileEventLog(root.resolve(FileEventLog.DEFAULT_PATH)),
+    warn: (String) -> Unit = {},
+): LivePackage {
     val explicit = profile?.let(JournalProfile::read)
     val actor = Actor(ActorKind.AGENT, "mcp-client", owner = System.getProperty("user.name"), scopes = MCP_SCOPES)
     var warned = false
-    return LivePackage(context, root, actor, MemoryEventLog()) { pkg ->
+    return LivePackage(context, root, actor, events) { pkg ->
         explicit ?: pkg.findProfile().let { lookup ->
             lookup.warning?.takeIf { !warned }?.let { warned = true; warn("warning ${it.code}: ${it.message}") }
             lookup.profile

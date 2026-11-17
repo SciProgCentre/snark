@@ -57,6 +57,25 @@ checks:
 # polite pool for DOI checks
 crossref: { mailto: editor@example.org }
 
+# editorial processes: described and validated in R0, run from R2
+process:
+  review:
+    states: [submitted, screening, in-review, decision, revision, accepted, rejected]
+    transitions:
+      - { from: submitted, to: screening, by: system }
+      - { from: screening, to: in-review, by: editor, effect: DECIDE }
+      - { from: in-review, to: decision, when: "reports >= policy.minReports" }
+      - { from: decision, to: revision, by: editor, effect: DECIDE }
+      - { from: decision, to: accepted, by: editor, effect: DECIDE }
+      - { from: decision, to: rejected, by: editor, effect: DECIDE }
+      - { from: revision, to: screening, by: system }
+    roles:
+      screener: { may: [package.check, screening.flags.add], fill: [agent, human] }
+      # at least one human reviewer: agent review does not replace human review
+      reviewer: { may: [object.get, review.comment.add, review.report.submit], fill: [human, agent, team], min: { human: 1 } }
+      editor: { may: [decision.make], fill: [human] }
+    deadlines: { review: P21D, revision: P60D }
+
 # placeholders for later releases: parsed, not used yet
 review: { policy: closed }
 fees:

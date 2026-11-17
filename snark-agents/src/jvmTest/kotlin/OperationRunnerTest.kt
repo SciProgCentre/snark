@@ -94,6 +94,7 @@ class OperationRunnerTest {
                 operation = "test.echo",
                 arguments = JsonPrimitive("a"),
                 resultHash = done.resultHash,
+                durationMs = 0,
                 outcome = Event.OK,
             ),
             done

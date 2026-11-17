@@ -155,6 +155,12 @@
   required fields, kinds, roles, rights, network, connection, model, outputs, team members and workflow; rights not
   granted yet are reported as reserved. `snark-cli`: `snark agent validate <file>`. Examples in `examples/agents/`:
   `reference-checker`, `reproducibility-reviewer` and the team `review-board`.
+- `snark-agents`: event log v0 (`docs/schemas/event.schema.json`): `Event` has `eventVersion` and the fields of
+  `claim` and `output` events; `FileEventLog` appends JSON Lines with a lock, so commands and the package server
+  share `.snark/events.jsonl`; the operation `event.append` (MCP tool `event_append`, effect PROPOSE, right
+  `package.read`) records claims about existing nodes and outputs. `snark-cli`: `check`, `build` and `mcp` write
+  the log, `--events <file>` moves it. `snark-package`: the `process` section of a profile
+  (`docs/schemas/process.schema.json`) and `ProcessDefinition.validate`; the example profile has the review process.
 - `snark-jats`: the module README has the mapping tables of the front matter, body and back matter and the list of
   `jats.*` diagnostics.
 - `snark-pdf`: `ChromiumPdfExporter` prints the reader PDF with Chromium headless (Chrome, Chromium or Edge from

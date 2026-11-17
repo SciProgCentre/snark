@@ -31,6 +31,10 @@ Messages are in English. Exit codes:
 
 General options go before the command: `snark --quiet build`.
 
+`check`, `build` and `mcp` write every operation call to the event log of the package, `.snark/events.jsonl`
+(one JSON line per event, see [event.schema.json](../docs/schemas/event.schema.json)); `--events <file>` writes
+it elsewhere.
+
 `init`, `check` and `build` take `--json`: the standard output is then one JSON document and the messages go to
 the error stream, so a script or an agent without MCP reads the result directly. The documents have a
 `schemaVersion` and are described by the schemas in [docs/schemas](../docs/schemas):
@@ -64,7 +68,7 @@ snark init my-article --profile examples/profiles/snark-journal-se --lang en
 ## Check
 
 ```text
-snark check [DIR] [--profile <path>] [--offline] [--report <dir>] [--format json,html]
+snark check [DIR] [--profile <path>] [--offline] [--report <dir>] [--format json,html] [--events <file>]
 ```
 
 Renders the package in strict mode and runs the check catalog of `snark-check`. The reports `check-report.json`
@@ -84,7 +88,7 @@ they are reported as not run. The exit code is 1 if there are errors. The comman
 ## Build
 
 ```text
-snark build [DIR] [--format html,pdf,jats] [--out <dir>] [--profile <path>] [--strict/--no-strict]
+snark build [DIR] [--format html,pdf,jats] [--out <dir>] [--profile <path>] [--strict/--no-strict] [--events <file>]
 ```
 
 Builds the package in `DIR` (the current directory by default) into `build/snark/`: `html/index.html` with its
@@ -104,7 +108,7 @@ operation `package.build`, as the MCP tool `build` does.
 ## MCP server
 
 ```text
-snark mcp [DIR] [--http <port>] [--profile <path>]
+snark mcp [DIR] [--http <port>] [--profile <path>] [--events <file>]
 ```
 
 Serves the package to AI agents over MCP (Model Context Protocol): the tools are the operations of the catalog

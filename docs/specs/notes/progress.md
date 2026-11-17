@@ -2451,3 +2451,42 @@ one online build on each machine until the JS target question is decided.
 - Findings outside the task scope: none
 - Questions: the names of rights and tools become a public contract (open question of R0-11); the examples use
   `editor@example.org` as the responsible person.
+
+## R0-11 T8 — 2026-11-17
+
+- Status: done
+- Owner decisions 2026-11-17: `event.append` has the effect PROPOSE (the spec defines PROPOSE as adding a record
+  without a new version; R0 otherwise has only READ and DERIVE) and needs `package.read` (v0 has no right for the
+  log).
+- Changed: `snark-agents` `EventLog.kt` (`Event` v0 with `eventVersion`, the fields of `claim` and `output`, the
+  types; `EventLog.lastSeq`; `FileEventLog`), `EventOperations.kt` (new: `event.append`), `OperationRunner.kt`
+  (the operation in the catalog), `McpServe.kt` (`packageServer` writes a file log), `EventLogTest.kt` (new),
+  `McpToolsTest.kt`, `OperationRunnerTest.kt`; `snark-cli` `PackageSession.kt`, `CheckCommand.kt`,
+  `BuildCommand.kt`, `McpCommand.kt` (`--events`, file log by default), `SnarkCliTest.kt`; `snark-gradle-plugin`
+  (call of `packageServer`); `snark-package` `ProcessDefinition.kt` (new), `ProcessDefinitionTest.kt` (new);
+  `docs/schemas/event.schema.json`, `process.schema.json` (new); the example profile has the review process of
+  concept 5.4; README templates and READMEs of three modules; `CHANGELOG.md`
+- Tests: `EventLogTest`: 40 appends from 8 threads through two `FileEventLog`s on one file give the numbers 1..40
+  in file order, a new instance continues with 41, absent fields are not written; `event.append` records two
+  claims (the second with `event:1` as evidence) and an output and refuses a node address of another version, an
+  event that does not exist and a `tool_call`; the log interleaves the appended events and the `tool_call` events of
+  the calls; the fields and enumerations of `event.schema.json` equal those of `Event`. `ProcessDefinitionTest`:
+  the example process is valid, a broken one gives eight exact diagnostics, the schema enumerations equal the
+  validator's. `SnarkCliTest`: after `init`, `check` and `build` the log of the package has `package.check` and
+  `package.build` with numbers 1 and 2, the human actor and the version address. `./gradlew check --offline`:
+  passed.
+- Found and fixed: two `FileChannel` locks on one file in one JVM throw `OverlappingFileLockException`, and on
+  Windows a locked file can't be read through another handle; the log now takes a per-file monitor inside the
+  process and reads the last line through the locked channel.
+- Deviations from the spec:
+  - `process` of a profile maps process names to definitions (`process: { review: { states, … } }`), so a journal
+    can have several processes; the concept example shows one process with `process: review` as its name.
+  - `ProcessDefinition.validate` is a library function with tests; no command shows it yet (the profile has no
+    command of its own in R0).
+  - The event schema is hand-written (it states the fields each type needs); a test keeps its fields and
+    enumerations equal to `Event`. The log is not validated against the schema at run time.
+  - `event.append` takes its time from the system clock, not from the clock of `OperationRunner`.
+  - Tests that check or build packages of the source tree pass `--events` to a temporary file, so they do not
+    write `.snark/` there.
+- Findings outside the task scope: none
+- Questions: none

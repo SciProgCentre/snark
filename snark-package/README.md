@@ -230,6 +230,18 @@ A value is taken from the first layer that has it: data item (front matter), bra
 manifest, profile, SNARK defaults. `JournalProfile.read` fails with `ProfileReadException` naming the file and the
 field if `profile.yaml` is missing or has no `id` or integer `version`.
 
+### Editorial processes
+
+The `process` section describes the editorial processes of the journal by name
+([process.schema.json](../docs/schemas/process.schema.json)): states, transitions (`from`, `to`, `by` a role or
+`system`, an `effect`, a `when` condition), roles (operations they `may` call, who may `fill` them — `human`,
+`agent`, `team` — and a `min` of a kind) and deadlines as ISO-8601 durations. A role with `min: { human: 1 }` keeps
+a person in it whatever agents take part. In R0 processes are described and validated; they are run from R2.
+
+```kotlin
+ProcessDefinition.validate(profile)  // process.invalid diagnostics: unknown states and roles, bad durations, …
+```
+
 ## Version hash
 
 A package version is identified by the hash of its files:

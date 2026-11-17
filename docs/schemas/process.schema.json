@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sciprog.center/snark/process-0.schema.json",
+  "title": "SNARK editorial processes v0",
+  "description": "The `process` section of a journal profile: processes by name. Described and validated in R0, run from R2. A transition's states must be states of its process and its `by` a role of the process or `system`.",
+  "type": "object",
+  "additionalProperties": { "$ref": "#/$defs/process" },
+  "$defs": {
+    "process": {
+      "type": "object",
+      "required": ["states"],
+      "properties": {
+        "states": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } },
+        "transitions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["from", "to"],
+            "properties": {
+              "from": { "type": "string" },
+              "to": { "type": "string" },
+              "by": { "type": "string", "description": "A role of the process or `system`" },
+              "effect": { "enum": ["READ", "DERIVE", "PROPOSE", "DECIDE"] },
+              "when": { "type": "string", "description": "A condition, kept as text in R0" }
+            }
+          }
+        },
+        "roles": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["fill"],
+            "properties": {
+              "may": { "type": "array", "items": { "type": "string" }, "description": "Operations the role may call" },
+              "fill": { "type": "array", "minItems": 1, "items": { "enum": ["human", "agent", "team"] } },
+              "min": {
+                "type": "object",
+                "description": "The least number of participants of a kind, such as { human: 1 }",
+                "propertyNames": { "enum": ["human", "agent", "team"] },
+                "additionalProperties": { "type": "integer", "minimum": 1 }
+              }
+            }
+          }
+        },
+        "deadlines": {
+          "type": "object",
+          "additionalProperties": { "type": "string", "description": "An ISO-8601 duration, such as P21D" }
+        }
+      }
+    }
+  }
+}

@@ -30,6 +30,7 @@ internal class BuildCommand(private val terminal: Terminal) : CliktCommand(name 
         .choice(*BuildFormat.entries.map { it.serialName }.toTypedArray()).split(",")
     val out: Path? by option("--out", help = "The output directory, build/snark of the package by default").path()
     val profile: Path? by option("--profile", help = "The journal profile directory").path()
+    val events: Path? by option("--events", help = "The event log, .snark/events.jsonl of the package by default").path()
     val strict: Boolean by option("--strict", help = "A reference to an unknown label is an error (the default)")
         .flag("--no-strict", default = true)
 
@@ -42,7 +43,7 @@ internal class BuildCommand(private val terminal: Terminal) : CliktCommand(name 
     private fun say(text: String) = if (json) terminal.err(text) else terminal.out(text)
 
     override fun run() {
-        val session = PackageSession(terminal, directory, profile, setOf(BUILD_SCOPE))
+        val session = PackageSession(terminal, directory, profile, setOf(BUILD_SCOPE), events)
         out?.let { session.operationContext = session.operationContext.withBuildDirectory(it.toAbsolutePath().normalize()) }
         val input = BuildInput(formats?.map { name -> BuildFormat.entries.first { it.serialName == name } }?.distinct(), strict)
         val result = session.run("package.build", input, BuildInput.serializer(), BuildResult.serializer())
