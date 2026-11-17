@@ -1,5 +1,7 @@
 package space.kscience.snark.agents
 
+import kotlinx.html.BODY
+import kotlinx.html.HEAD
 import kotlinx.html.body
 import kotlinx.html.div
 import kotlinx.html.h1
@@ -202,7 +204,21 @@ private suspend fun writeHtml(document: ResolvedDocument, pkg: ResearchPackage, 
             ?: throw ProfileReadException("Profile '${profile.id}' has no stylesheet '$path' in '${profile.root}'.")
         write(path, file.readBytes())
     }
+    directory.resolve("index.html").writeText(articlePage(document, pkg, profile))
+}
 
+/**
+ * The page of the article as the site shows it: title, authors, body, the stylesheets of the profile and the
+ * stylesheets and scripts of the package, linked by their paths relative to the page. [extraHead] and [extraBody]
+ * add content at the end of the head and of the body; a build adds nothing, the preview adds its panel and script.
+ */
+internal fun articlePage(
+    document: ResolvedDocument,
+    pkg: ResearchPackage,
+    profile: JournalProfile,
+    extraHead: HEAD.() -> Unit = {},
+    extraBody: BODY.() -> Unit = {},
+): String {
     val descriptor = document.descriptor
     val title = descriptor.title
     val page = createHTML(prettyPrint = false).html {
@@ -210,8 +226,9 @@ private suspend fun writeHtml(document: ResolvedDocument, pkg: ResearchPackage, 
         head {
             meta(charset = "utf-8")
             title(title ?: "Snark document")
-            (profileStylesheets + descriptor.stylesheets.orEmpty()).forEach { link(rel = "stylesheet", href = it) }
+            (profile.stylesheets + descriptor.stylesheets.orEmpty()).forEach { link(rel = "stylesheet", href = it) }
             descriptor.scripts?.forEach { script(src = it) { defer = true } }
+            extraHead()
         }
         body {
             h1("title") { +(title ?: pkg.descriptor.id) }
@@ -222,9 +239,10 @@ private suspend fun writeHtml(document: ResolvedDocument, pkg: ResearchPackage, 
                 }
             }
             unsafe { +document.bodyHtml }
+            extraBody()
         }
     }
-    directory.resolve("index.html").writeText("<!DOCTYPE html>\n$page\n")
+    return "<!DOCTYPE html>\n$page\n"
 }
 
 /**

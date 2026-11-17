@@ -3,9 +3,7 @@ package space.kscience.snark.pkg
 import kotlinx.coroutines.runBlocking
 import space.kscience.dataforge.data.DataTree
 import space.kscience.dataforge.data.await
-import space.kscience.dataforge.data.filterData
 import space.kscience.dataforge.data.get
-import space.kscience.dataforge.names.firstOrNull
 import space.kscience.dataforge.meta.Meta
 import space.kscience.dataforge.meta.get
 import space.kscience.snark.html.SnarkHtml
@@ -65,10 +63,10 @@ private val NON_CONTENT_DIRECTORIES = setOf(".git", ".snark", "build")
  * file) or the manifest has no `id`
  */
 public fun SnarkHtml.readPackage(root: Path): ResearchPackage {
-    // the directories that are not a part of the version (build output, caches) are not a part of the content either
-    val content = parseDirectory(root).filterData { name, _, _ ->
-        name.firstOrNull()?.body !in NON_CONTENT_DIRECTORIES
-    }
+    // the directories that are not a part of the version (build output, caches) are not a part of the content
+    // either; they are not read at all: a formula cache has hundreds of files, and a filtered view of them made
+    // every walk of the content many times slower
+    val content: DataTree<Any> = parseDirectory(root, skip = NON_CONTENT_DIRECTORIES)
     val manifest = content[MANIFEST_NAME]?.takeIf { it.type == typeOf<Meta>() } ?: throw PackageReadException(
         "No package manifest in '$root': a metadata file named `document` (for example `document.yaml`) is expected."
     )

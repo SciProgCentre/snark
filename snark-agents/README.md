@@ -193,6 +193,14 @@ diagnostics), its old output is removed and the other formats are built. The bui
 tool the build did not use (Pandoc for a document without formulas) is `null`. The same package with the same tools
 gives the same files. The operation `package.build` builds into `OperationContext.buildDirectory`.
 
+## Preview
+
+`Application.packagePreview(live, renderContext, PackageWatcher(root).changes())` serves the article of a
+`LivePackage` for its author (`snark preview`): `/` is the page of `build`'s HTML with a diagnostics panel and a
+reload script, `/snark/events` sends `data: reload` after a change, and the files of the package are served by
+their paths. `PackageWatcher` watches the package directory and its subdirectories (not `build/`, `.snark/`,
+`.git/`) and gives one signal per burst of saves. Like `init`, the preview is not an operation of the catalog.
+
 ## Agent manifest
 
 An agent or a team of agents is described by `agent.yaml` in the format `snark.agent/v0`

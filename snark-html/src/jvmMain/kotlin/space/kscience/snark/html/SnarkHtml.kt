@@ -241,12 +241,26 @@ public fun SnarkHtml.parseDataTree(
 
 /**
  * Parse a raw data directory tree into html primitives
+ *
+ * @param skip names of top-level directories that are not read at all, such as caches and build outputs
  */
 public fun SnarkHtml.parseDirectory(
     path: Path,
-    observe: Boolean = false
+    observe: Boolean = false,
+    skip: Set<String> = emptySet(),
 ): DataTree<Any>{
-    val rawDataTree = io.readDirectory(path, monitor = observe, includeExtensions = true)
+    val directoryTree = io.readDirectory(path, monitor = observe, includeExtensions = true)
+    // a skipped directory is dropped from the file tree before parsing, so none of its files is parsed
+    val rawDataTree: DataTree<Binary> = if (skip.isEmpty()) directoryTree else {
+        val kept = buildMap<Name, Data<Binary>> {
+            directoryTree.data?.let { put(Name.EMPTY, it) }
+            directoryTree.items.filterKeys { it.body !in skip }.forEach { (token, tree) ->
+                tree.asSequence(token.asName()).forEach { put(it.name, it.unwrap()) }
+            }
+        }
+        @OptIn(UnsafeKType::class)
+        DataTree(directoryTree.dataType, kept)
+    }
 
     return try {
         parseDataTree(rawDataTree)
@@ -255,7 +269,7 @@ public fun SnarkHtml.parseDirectory(
     } catch (e: Exception) {
         // DataForge reads front matter while the tree is built and does not tell which file is broken: find it
         val (file, cause) = Files.walk(path).use { files ->
-            files.filter { it.isRegularFile() }.sorted().toList()
+            files.filter { it.isRegularFile() && path.relativize(it).getName(0).toString() !in skip }.sorted().toList()
         }.firstNotNullOfOrNull { file ->
             runCatching { io.readEnvelopeFile(file, true) }.exceptionOrNull()?.let { file to it }
         } ?: throw e

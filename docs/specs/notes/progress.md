@@ -2605,3 +2605,44 @@ one online build on each machine until the JS target question is decided.
   - The CLI commands of the read operations (`snark info`, `objects`, `get`, `explain`) named in the operation
     table of R0-11 are not assigned to any task and do not exist.
 - Questions: should the read operations get CLI commands in R0?
+
+## R0-10 T6 — 2026-11-17
+
+- Status: done
+- Owner decision 2026-11-17: preview does not watch with `SnarkHtml.parseDirectory(path, observe = true)` as the
+  spec says. The monitor of DataForge 0.12 (`FileDataTree.updates`) registers only the top directory (an edit in
+  `model/intro.md` is not seen), polls in a busy loop, resolves new directories against the working directory and
+  registers created files as directories; preview has its own recursive watcher.
+- Changed: `snark-agents` `PackageWatcher.kt` (new), `Preview.kt` (new: `packagePreview`, `PreviewPaths`),
+  `Build.kt` (`articlePage` extracted from the HTML build, shared by build and preview); `snark-cli`
+  `PreviewCommand.kt` (new), `Main.kt`, `PreviewTest.kt` (new); `snark-html` `SnarkHtml.kt` (`parseDirectory(skip)`);
+  `snark-package` `ResearchPackage.kt`; README templates and READMEs of `snark-cli` and `snark-agents`;
+  `CHANGELOG.md`
+- Tests: `PreviewTest` runs `packagePreview` on CIO with a package whose text is in a subdirectory: the page has the
+  title, the diagnostics panel (`warning ref.unknown`) and the reload script; an edit of `text/body.md` gives
+  `data: reload` (254 ms in the test) and the new text on the next `GET /`; `/text/body.md` is served,
+  `/.snark/…` and two `..` paths give 404. `BuildTest` passes unchanged (the build HTML is byte-equal).
+- Measurement (installed `snark preview` on a copy of the example article, Pandoc 3.14, warm formula cache, four
+  edits of `model/intro.md`): save → reload event 609–749 ms, save → new page served 842–1024 ms; first page after
+  start 3.2 s. Target (under 2 s) met.
+- Found and fixed: before the fix the same measurement gave save → page 9.4 s and 17.7 s to the first page. A
+  profile (JFR) showed 96% of the render in DataForge walking the package tree: `readPackage` (R0-10 T2) parsed the
+  209 files of `.snark/cache` and hid them behind a `filterData` view, whose `items` calls `isEmpty()` on every
+  child, walking the hidden cache on every access. `parseDirectory` got a `skip` set of top-level directories that
+  are not read at all; `readPackage` skips `build`, `.snark`, `.git`. A render of the article now takes ~0.4 s
+  instead of ~7 s and reading the package ~0.2 s instead of ~1 s; `check`, `build` and MCP calls gain the same.
+- Deviations from the spec:
+  - The watcher (see the owner decision); signals are debounced by 150 ms, and a reload is sent only when the
+    version hash changed, after the new version is rendered.
+  - SSE is written by hand (`text/event-stream`, `data: reload`), without the Ktor SSE plugin, so no dependency is
+    added. The events path is `/snark/events`, so it can't collide with a file of the package.
+  - The preview page is the page of `build` (`articlePage`) plus the panel and the script; `--events` is accepted
+    as in the other commands. The server listens on `127.0.0.1` only.
+- Findings outside the task scope:
+  - DataForge 0.12 `FileDataTree.updates` (monitor): only the top directory is registered, the loop polls without
+    blocking, `ENTRY_CREATE` paths are relative to the watched directory but used as if absolute, and a created file
+    is registered as a directory. Proposed upstream fix: register every directory with `walkFileTree`, block on
+    `take()`, resolve event paths against the key's directory, register only new directories.
+  - DataForge `FlatDataTree.items` filters all keys on every access and `FilteredDataTree.items` checks `isEmpty()`
+    of every child; walking a large tree is quadratic or worse. Upstream fix: cache the children of a level.
+- Questions: none

@@ -174,6 +174,10 @@
   `prepare-for-submission` and `fix-diagnostic`; `snark mcp` and `snarkPackageMcp` serve them.
 - `docs/agents.md`: the agent guide: connecting an MCP client to `snark mcp <dir>`, the tools, resources and
   prompts, the scenario "fix a diagnostic", agent manifests and the event log with trace metrics.
+- `snark-cli`: `snark preview [DIR] --port --profile --events` serves the article locally with a diagnostics panel
+  and reloads the page (Server-Sent Events) when a file of the package is saved. `snark-agents`: `packagePreview`,
+  `PackageWatcher` (recursive, skips `build/`, `.snark/`, `.git/`); the page builder of `build` is shared.
+- `snark-html`: `parseDirectory(path, skip = …)` does not read the named top-level directories.
 - `snark-jats`: the module README has the mapping tables of the front matter, body and back matter and the list of
   `jats.*` diagnostics.
 - `snark-pdf`: `ChromiumPdfExporter` prints the reader PDF with Chromium headless (Chrome, Chromium or Edge from
@@ -261,6 +265,9 @@
 
 - `snark-package`: `readPackage` read the `build`, `.snark` and `.git` directories of a package into its content, so a
   build output became part of the next build; they are left out, as in the version hash.
+- `snark-package`: `readPackage` parsed the formula cache in `.snark/` and kept it under a filtered view that was
+  walked again on every access; on the example article (209 cache files) a render took about 7 s. These
+  directories are no longer read: a render takes about 0.4 s and reading the package about 0.2 s.
 - `snark-documents`: the README template had template expressions outside its `noparse` block, so the module README
   could not be generated.
 - `snark-html`: a static site failed with `NoSuchFileException` on a binary without a source file in a directory

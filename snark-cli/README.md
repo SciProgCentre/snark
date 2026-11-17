@@ -105,6 +105,19 @@ A failing format does not stop the others. The exit code is the worst result: 1 
 needs a browser and none is found (set `SNARK_CHROMIUM` to Chrome, Chromium or Edge). The command calls the
 operation `package.build`, as the MCP tool `build` does.
 
+## Preview
+
+```text
+snark preview [DIR] [--port 8080] [--profile <path>] [--events <file>]
+```
+
+Serves the article at `http://127.0.0.1:<port>/` while it is written: the page as the site shows it, rendered
+leniently, with a panel of the diagnostics in the corner. When a file of the package is saved, the new version is
+rendered and the page reloads itself (Server-Sent Events at `/snark/events` and a small inline script; both exist
+only in the preview). The files of the package and the stylesheets of the profile are served by their paths;
+`build/`, `.snark/`, `.git/` and anything outside the package are not. On the example article a save shows the new
+page in about one second.
+
 ## MCP server
 
 ```text
