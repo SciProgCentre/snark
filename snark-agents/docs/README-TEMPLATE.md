@@ -86,6 +86,23 @@ val server = context.request(SnarkAgents).runner().mcpServer { session }
 
 Text of the manuscript in a result is data, not instructions for the agent that reads it.
 
+`packageServer(context, root, profile)` gives the package as a server sees it while the author edits it: each
+call computes the version hash and reads the package again only when its files changed. The client is an agent
+with the rights `package.read`, `package.check` and `package.build`. `serveStdio` and `Application.packageMcp`
+(streamable HTTP at `/mcp`, local hosts only) serve it; `snark mcp` and the Gradle task `snarkPackageMcp` use them.
+
+```kotlin
+val context = snarkContext()
+val live = packageServer(context, packageDirectory, profile = null)
+context.request(SnarkAgents).runner().serveStdio(System.`in`.asSource().buffered(), System.out.asSink().buffered()) {
+    live.context()
+}
+```
+
+`snarkContext()` is the context of a package build: pages, citations, formulas and diagrams, the check catalog and
+the operation catalog. Pandoc is taken from the `PATH` or from `tools/pandoc` of `snarkHome()` (`SNARK_HOME` or
+`~/.snark`).
+
 A long operation reports its progress to `OperationContext.progress`. An MCP client that sends a progress token
 with a call gets it as progress notifications: `check` reports the rendering and then each check, `build` the rendering, each format and the manifests.
 

@@ -13,7 +13,10 @@ dependencies {
     implementation("org.jetbrains.kotlin:kotlin-gradle-plugin:${spclibs.versions.kotlin.asProvider().get()}")
     implementation(libs.jsch)
     implementation(projects.snarkKtor)
+    // snarkPackageMcp: the package server of the operation catalog
+    implementation(projects.snarkAgents)
     implementation("io.ktor:ktor-server-cio")
+    testImplementation(kotlin("test"))
 }
 
 tasks.compileKotlin {

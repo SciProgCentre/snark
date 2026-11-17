@@ -1,5 +1,6 @@
 package space.kscience.snark.cli
 
+import space.kscience.snark.agents.snarkContext
 import space.kscience.snark.cite.SnarkCite
 import space.kscience.snark.html.SnarkHtml
 import space.kscience.snark.math.SnarkMath

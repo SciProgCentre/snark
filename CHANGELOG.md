@@ -142,6 +142,11 @@
 - `snark-cli`: `snark init [DIR] --profile <id|path> --id --lang --force` creates a package from the profile
   template (`SnarkCommands.init` in `snark-agents`): sets `id`, `profile` and `language`, keeps the comments of
   `document.yaml`, adds `.gitignore`, `.gitattributes` and `.snarkignore`, and prints the next steps.
+- `snark-cli`: `snark mcp [DIR] --http <port> --profile` serves the package to AI agents over stdio or streamable
+  HTTP (`127.0.0.1` only); the tools are the operations of the catalog. `snark-agents`: `packageServer` (the
+  package is read again when its files change), `serveStdio`, `Application.packageMcp`; `snarkContext()` and
+  `snarkHome()` moved here from `snark-cli`. `snark-gradle-plugin`: task `snarkPackageMcp` with the extension
+  properties `packageDirectory`, `profileDirectory` and `packageMcpPort`.
 - `snark-jats`: the module README has the mapping tables of the front matter, body and back matter and the list of
   `jats.*` diagnostics.
 - `snark-pdf`: `ChromiumPdfExporter` prints the reader PDF with Chromium headless (Chrome, Chromium or Edge from

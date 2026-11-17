@@ -2362,3 +2362,36 @@ one online build on each machine until the JS target question is decided.
   - The template's source `example2026` is never cited, and the check reports nothing for it offline.
 - Questions: should the template leave required fields empty (so `check` lists them), or should a check detect
   template placeholders?
+
+## R0-11 T5 — 2026-11-17
+
+- Status: done (`--events` is left to T8, which defines the event log file)
+- Changed: `snark-agents` `McpServe.kt` (new: `LivePackage`, `packageServer`, `serveStdio`,
+  `Application.packageMcp`, `MCP_SCOPES`, `PACKAGE_SERVER_INFO`), `SnarkContext.kt` (moved from `snark-cli`),
+  `build.gradle.kts` (`snark-cite` and `snark-math` as `api`); `snark-cli` `McpCommand.kt` (new: `snark mcp`),
+  `Main.kt` (`Terminal.stdin`/`stdout`, subcommand `mcp`), `build.gradle.kts` (Ktor CIO from the Ktor BOM of the
+  project, MCP client for tests), `McpCommandTest.kt` (new); `snark-gradle-plugin` `SnarkGradlePlugin.kt` (task
+  `snarkPackageMcp`, extension `packageDirectory`, `profileDirectory`, `packageMcpPort`), `build.gradle.kts`,
+  `SnarkGradlePluginTest.kt` (new, the first test of the plugin); README templates and READMEs of the three
+  modules; `CHANGELOG.md`
+- Tests: `McpCommandTest` runs `snark mcp` over piped stdio with the SDK client: the tools include
+  `package_info`, `check`, `build`; an edit of a fragment while the server runs gives a new `versionHash` on the
+  next call; closing the client ends the command with code 0. `SnarkGradlePluginTest`: the task is registered and
+  serves `dataDirectory` over stdio by default. By hand with the installed `snark`: `--http 18765` answers
+  `initialize` (server `snark-package 0.3.0-dev-4`) and refuses a foreign `Host` with 403; stdio with three
+  requests piped in gives exactly two JSON lines on stdout. `./gradlew check --offline`: passed.
+- Found and fixed: kotlin-logging prints `kotlin-logging: initializing...` to stdout when it starts, which breaks
+  the stdio protocol; in stdio mode `snark mcp` sends `System.out` to the error stream and keeps the original
+  stream for the protocol. The piped test could not see it; the manual run did.
+- Deviations from the spec:
+  - `snarkContext()` and `snarkHome()` moved from `snark-cli` to `snark-agents`, so the Gradle plugin (published;
+    `snark-cli` is not) shares the context; T7 needs it for `snarkCheck`/`snarkBuild` as well.
+  - The package is read again on a call when its version hash changed (the file list is hashed on every call),
+    so the server never answers from an old version; one version is rendered once.
+  - The HTTP server listens on `127.0.0.1` only and keeps the DNS rebinding protection of the SDK.
+  - The client of the server is an agent `mcp-client` owned by the user who started it, with `package.read`,
+    `package.check` and `package.build`; events go to a `MemoryEventLog` until T8.
+  - The Gradle task serves over stdio through the output Gradle forwards; it needs `-q --console=plain`, as the
+    existing `snarkMcpStd` does. It was not run end to end (no project here applies the plugin).
+- Findings outside the task scope: none
+- Questions: none

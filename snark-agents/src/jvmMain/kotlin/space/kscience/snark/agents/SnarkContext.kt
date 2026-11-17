@@ -1,9 +1,8 @@
-package space.kscience.snark.cli
+package space.kscience.snark.agents
 
 import space.kscience.dataforge.context.Context
 import space.kscience.dataforge.meta.Meta
 import space.kscience.dataforge.meta.put
-import space.kscience.snark.agents.SnarkAgents
 import space.kscience.snark.check.SnarkCheck
 import space.kscience.snark.cite.SnarkCite
 import space.kscience.snark.html.SnarkHtml
@@ -11,7 +10,7 @@ import space.kscience.snark.math.SnarkMath
 import java.nio.file.Path
 import kotlin.io.path.Path
 
-// LLM generated code: the DataForge context of the snark command line (R0-10 T1)
+// LLM generated code: the DataForge context of the snark command line (R0-10 T1; in snark-agents since R0-11 T5, so that the Gradle plugin shares it)
 
 /**
  * The directory of SNARK files of the user: `SNARK_HOME`, or `.snark` in the home directory. External tools that

@@ -8,11 +8,13 @@ description = "The snark command line: create, check, build and preview an artic
 dependencies {
     // the command logic and the operation catalog
     implementation(projects.snarkAgents)
-    // the plugins of a package build: citations, formulas and diagrams; PDF and JATS come with snark-agents
-    implementation(projects.snarkCite)
-    implementation(projects.snarkMath)
     implementation(libs.clikt)
+    // snark mcp --http: the HTTP server of the package server
+    implementation(platform(spclibs.ktor.bom))
+    implementation("io.ktor:ktor-server-cio")
     testImplementation(kotlin("test"))
+    // the MCP client that talks to `snark mcp` in tests
+    testImplementation(libs.mcp.client)
 }
 
 application {

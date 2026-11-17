@@ -1,6 +1,6 @@
 # Module snark-gradle-plugin
 
-Gradle plugin for SNARK-based sites
+
 
 ## Usage
 
@@ -15,12 +15,16 @@ pluginManagement {
 
 // build.gradle.kts
 plugins {
-    id("space.kscience.snark") version "0.3.0-dev-3"
+    id("space.kscience.snark") version "0.3.0-dev-4"
 }
 
 snark {
     dataDirectory = file("data") // default: `data` in the root project directory
     mcpPort = 3000               // default
+    // snarkPackageMcp
+    packageDirectory = file("data/article") // default: dataDirectory
+    profileDirectory = file("profiles/my-journal") // default: the profile the manifest names
+    packageMcpPort = 3001        // default: null, serve over stdio
 }
 ```
 
@@ -30,6 +34,7 @@ snark {
 |--------------------------|-------------------------------------------------------------------------------------------|
 | Kotlin JVM plugin        | `snarkMcpServer` task serves the data directory as an [MCP server](../snark-ktor/docs/mcp.md) over HTTP |
 | Kotlin JVM plugin        | `snarkMcpStd` task runs the same MCP server over standard input and output                |
+| Kotlin JVM plugin        | `snarkPackageMcp` task serves the article package as `snark mcp` does: the tools are the operations of [snark-agents](../snark-agents), over stdio or, with `packageMcpPort`, over HTTP at `http://127.0.0.1:<port>/mcp`. For stdio run Gradle with `-q --console=plain` |
 | Kotlin JVM plugin        | `writeBuildDate` runs before `processResources` and writes the build time to the `buildDate` resource |
 | `application` plugin     | The data directory is added to the `data` folder of the main distribution                 |
 

@@ -88,6 +88,24 @@ A failing format does not stop the others. The exit code is the worst result: 1 
 needs a browser and none is found (set `SNARK_CHROMIUM` to Chrome, Chromium or Edge). The command calls the
 operation `package.build`, as the MCP tool `build` does.
 
+## MCP server
+
+```text
+snark mcp [DIR] [--http <port>] [--profile <path>]
+```
+
+Serves the package to AI agents over MCP (Model Context Protocol): the tools are the operations of the catalog
+(`package_info`, `list_objects`, `get_object`, `check`, `build`, …), so an agent reads, checks and builds the
+package the way the commands do. It uses stdio by default; with `--http` it serves `http://127.0.0.1:<port>/mcp`
+to local clients only. The package is read again when its files change, so an agent always sees the current
+version. In stdio mode the standard output carries the protocol only; messages go to the error stream.
+
+A client configuration has the general form:
+
+```json
+{ "mcpServers": { "article": { "command": "snark", "args": ["mcp", "/path/to/article"] } } }
+```
+
 ## External tools
 
 `snarkContext()` creates the DataForge context of a package build: pages, citations, formulas and diagrams, and

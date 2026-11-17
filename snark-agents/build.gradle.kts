@@ -14,8 +14,9 @@ kscience {
         api(projects.snarkPackage)
         // package.check and diagnostic.explain run the check catalog
         api(projects.snarkCheck)
-        // package.build names the versions of the formula and diagram tools in its manifest
-        implementation(projects.snarkMath)
+        // snarkContext() has the citation and math plugins; package.build names the versions of their tools
+        api(projects.snarkCite)
+        api(projects.snarkMath)
         // package.build writes the PDF and the JATS XML; a build may be given its own PDF engine
         api(projects.snarkPdf)
         implementation(projects.snarkJats)
@@ -26,8 +27,6 @@ kscience {
         implementation(kotlin("test"))
         // the MCP client that calls the generated tools in tests
         implementation(libs.mcp.client)
-        // the article example cites its sources
-        implementation(projects.snarkCite)
     }
 }
 

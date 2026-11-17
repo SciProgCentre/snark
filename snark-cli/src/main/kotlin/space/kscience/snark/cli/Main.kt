@@ -1,5 +1,6 @@
 package space.kscience.snark.cli
 
+import space.kscience.snark.agents.snarkContext
 import com.github.ajalt.clikt.core.CliktCommand
 import com.github.ajalt.clikt.core.CliktError
 import com.github.ajalt.clikt.core.Context
@@ -34,12 +35,14 @@ public val SNARK_VERSION: String get() = CheckReport.TOOL.removePrefix("snark-")
 
 /**
  * Where the commands write and what they work with: [out] and [err] get the messages, [context] creates the
- * DataForge context of a package. Tests replace them.
+ * DataForge context of a package, [stdin] and [stdout] carry the protocol of `snark mcp`. Tests replace them.
  */
 internal class Terminal(
     val out: (String) -> Unit,
     val err: (String) -> Unit,
     val context: () -> space.kscience.dataforge.context.Context,
+    val stdin: java.io.InputStream = System.`in`,
+    val stdout: java.io.OutputStream = System.out,
 ) {
     var verbose: Boolean = false
     var quiet: Boolean = false
@@ -52,7 +55,7 @@ internal class SnarkCommand(private val terminal: Terminal) : CliktCommand(name 
 
     init {
         versionOption(SNARK_VERSION.ifEmpty { "unknown" }, names = setOf("--version"))
-        subcommands(InitCommand(terminal), CheckCommand(terminal), BuildCommand(terminal))
+        subcommands(InitCommand(terminal), CheckCommand(terminal), BuildCommand(terminal), McpCommand(terminal))
     }
 
     override fun help(context: Context): String = "Create, check, build and preview an article package."
@@ -76,8 +79,10 @@ internal fun runSnark(
     out: (String) -> Unit = { print(it) },
     err: (String) -> Unit = { System.err.print(it) },
     context: () -> space.kscience.dataforge.context.Context = { snarkContext() },
+    stdin: java.io.InputStream = System.`in`,
+    stdout: java.io.OutputStream = System.out,
 ): Int {
-    val command = SnarkCommand(Terminal(out, err, context))
+    val command = SnarkCommand(Terminal(out, err, context, stdin, stdout))
     return try {
         command.parse(args)
         ExitCode.OK

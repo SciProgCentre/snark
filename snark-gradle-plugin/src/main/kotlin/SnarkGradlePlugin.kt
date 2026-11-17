@@ -4,6 +4,9 @@ import io.ktor.server.cio.CIO
 import io.ktor.server.engine.embeddedServer
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.io.asSink
+import kotlinx.io.asSource
+import kotlinx.io.buffered
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.distribution.DistributionContainer
@@ -13,6 +16,8 @@ import space.kscience.dataforge.context.Context
 import space.kscience.dataforge.context.request
 import space.kscience.dataforge.workspace.readDirectory
 import space.kscience.snark.html.SnarkHtml
+import space.kscience.snark.agents.packageMcp
+import space.kscience.snark.agents.serveStdio
 import space.kscience.snark.mcp.mcpStdIo
 import space.kscience.snark.mcp.snarkMcp
 import java.io.File
@@ -28,6 +33,21 @@ public class SnarkExtension(private val project: Project) {
         }
 
     public var mcpPort: Int = DEFAULT_MCP_PORT
+
+    private var _packageDirectory: File? = null
+
+    /** The article package that `snarkPackageMcp` serves; [dataDirectory] by default. */
+    public var packageDirectory: File
+        get() = _packageDirectory ?: dataDirectory
+        set(value) {
+            _packageDirectory = value
+        }
+
+    /** The journal profile directory of the package; by default the one its manifest names is looked up. */
+    public var profileDirectory: File? = null
+
+    /** The port of `snarkPackageMcp` over HTTP; null (the default) serves over stdio. */
+    public var packageMcpPort: Int? = null
 
     public companion object {
         public const val DEFAULT_DATA_PATH: String = "data"
@@ -49,6 +69,8 @@ public class SnarkExtension(private val project: Project) {
  *    - Configures the `processResources` task to depend on the `writeBuildDate` task, ensuring the build date is written
  *      during the build process.
  *    - Registers task `snarkMcpServer` to run the MCP server.
+ *    - Registers task `snarkPackageMcp` to serve the article package (`snark.packageDirectory`) to AI agents: the
+ *      tools are the operations of the package catalog, as in `snark mcp`.
  *
  * 3. If the `org.gradle.application` plugin is applied:
  *    - Configures the main application distribution to include the contents of the `dataDirectory` from the `snark` extension
@@ -119,6 +141,17 @@ public class SnarkGradlePlugin : Plugin<Project> {
                 }
             }
 
+            tasks.register("snarkPackageMcp") {
+                group = "snark"
+                description = "Serves the article package to AI agents over MCP: stdio, or HTTP with snark.packageMcpPort"
+                doLast {
+                    servePackageMcp(
+                        snarkExtension.packageDirectory.toPath(), snarkExtension.profileDirectory?.toPath(),
+                        snarkExtension.packageMcpPort,
+                    ) { logger.lifecycle(it) }
+                }
+            }
+
             tasks.register("snarkMcpStd") {
                 group = "snark"
                 description = "Runs the Snark MCP with std io"
@@ -154,5 +187,30 @@ public class SnarkGradlePlugin : Plugin<Project> {
             }
         }
 
+    }
+}
+// LLM generated code: the package server of `snarkPackageMcp` (R0-11 T5)
+
+/**
+ * Serves the package in [root] as `snark mcp` does: over stdio, or over HTTP at `http://127.0.0.1:<port>/mcp` with
+ * a [port]. Messages go to [log]; in stdio mode the standard output that Gradle forwards carries the protocol,
+ * so run Gradle with `-q --console=plain`.
+ */
+internal fun servePackageMcp(root: java.nio.file.Path, profile: java.nio.file.Path?, port: Int?, log: (String) -> Unit) {
+    val context = space.kscience.snark.agents.snarkContext()
+    val live = space.kscience.snark.agents.packageServer(context, root.toAbsolutePath().normalize(), profile, log)
+    val runner = context.request(space.kscience.snark.agents.SnarkAgents).runner()
+    try {
+        if (port == null) runBlocking {
+            log("Serving package ${live.context().pkg.descriptor.id} over stdio.")
+            runner.serveStdio(
+                System.`in`.asSource().buffered(), System.out.asSink().buffered(),
+            ) { live.context() }
+        } else {
+            log("Serving package ${live.context().pkg.descriptor.id} at http://127.0.0.1:$port/mcp; stop with Ctrl+C.")
+            embeddedServer(CIO, host = "127.0.0.1", port = port) { packageMcp(runner) { live.context() } }.start(wait = true)
+        }
+    } finally {
+        context.close()
     }
 }
