@@ -2705,3 +2705,27 @@ one online build on each machine until the JS target question is decided.
   - The workflow clones `https://git.sciprog.center/SPC/snark.git`: it must be readable without credentials from
     the CI runner, or the clone step needs a token.
 - Questions: is the SNARK repository readable anonymously from CI runners?
+
+## R0-10 T9 — 2026-11-17
+
+- Status: done
+- Changed: `docs/authoring.md` (English) and `docs/authoring.ru.md` (Russian), new: installation (build from the
+  SNARK repository, Java 23; Pandoc, a browser and mermaid-cli as optional tools), the four commands and their exit
+  codes, the package and its version, sections, labels, captions and references, figures, formulas, diagrams,
+  citations, a table of the typical problems of the check report (codes, meaning, fix, from the diagnostic
+  catalog); `docs/README-TEMPLATE.md` (links); `CHANGELOG.md`
+- Tests: no code change. The syntax of the guide was compared with the module docs and the example article; a
+  scratch package written only with the snippets of the guide (sections, a definition, a figure with `caption`, an
+  equation with `\tag`, a Mermaid diagram, `cite`, `citeAt`, `bibliography()`) was checked and built with the
+  installed `snark` and the benchmark profile: formulas rendered (1 display, 2 inline), 3 bibliography entries,
+  no error of the text. `./gradlew check --offline`: passed.
+- Deviations from the spec: two files (one per language) instead of one bilingual file; the agent guide stays in
+  English.
+- Findings outside the task scope:
+  - `structure.images` reports a diagram drawn during the same check as "not a file of the package": the file list
+    of the package is taken before the render draws `figures/generated/<key>.svg`. A second check passes. The check
+    should take the files after rendering, or know the files the passes wrote.
+  - JATS of a package whose profile has no ISSN fails the schema (`jats.schema` error next to the
+    `jats.issn.missing` warning): the benchmark profile has no ISSN.
+- Questions: should the `structure.images` false error on newly drawn diagrams be fixed before G0 (it affects the
+  first check after a diagram is added)?

@@ -186,6 +186,9 @@
 - Example profile `snark-journal-se`: the package template has a CI workflow `.github/workflows/snark.yml` that
   builds `snark` from the SNARK repository, runs `snark check --offline` and `snark build` and keeps `build/snark/`
   as an artifact; `.github/` is left out of the package version (also in the default `.snarkignore` of `init`).
+- `docs/authoring.md` and `docs/authoring.ru.md`: the author guide in English and Russian: installation, `init`,
+  `preview`, `check`, `build`, the package, sections, labels and references, figures, formulas, diagrams,
+  citations, and the typical problems of the check report.
 - `snark-jats`: the module README has the mapping tables of the front matter, body and back matter and the list of
   `jats.*` diagnostics.
 - `snark-pdf`: `ChromiumPdfExporter` prints the reader PDF with Chromium headless (Chrome, Chromium or Edge from
