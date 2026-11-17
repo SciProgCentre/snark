@@ -79,6 +79,37 @@ public object SnarkCommands {
         return report
     }
 
+    /**
+     * Builds the package [pkg] for the journal of [profile] into `build/snark/` of the package or
+     * [BuildOptions.out]: the formats of [options] and the manifests `MANIFEST.sha256` and `build-manifest.json`.
+     *
+     * ```text
+     * build/snark/
+     *   html/index.html, figures/…   # the static article
+     *   MANIFEST.sha256              # canonical file list of the package version
+     *   build-manifest.json
+     * ```
+     *
+     * The package is rendered for export, in strict mode by default, with the plugins of [context]. Errors of the
+     * document do not stop the build: they are in the result. The same package with the same tools gives the same
+     * files.
+     *
+     * @param progress gets one step for the rendering, one for each format and one for the manifests
+     */
+    public suspend fun build(
+        context: Context,
+        pkg: ResearchPackage,
+        profile: JournalProfile,
+        options: BuildOptions = BuildOptions(),
+        progress: ProgressReporter = ProgressReporter.NONE,
+    ): BuildResult = buildPackage(context, pkg, profile, options, progress)
+
+    /** Reads the package in [root], finds its journal profile as `snark` does, and builds it, see [build]. */
+    public suspend fun build(root: Path, context: Context, options: BuildOptions = BuildOptions()): BuildResult {
+        val pkg = context.request(SnarkHtml).readPackage(root)
+        return build(context, pkg, pkg.findProfile().profile, options)
+    }
+
     /** Reads the package in [root], finds its journal profile as `snark` does, and checks it, see [check]. */
     public suspend fun check(root: Path, context: Context, options: CheckOptions = CheckOptions()): CheckReport {
         val pkg = context.request(SnarkHtml).readPackage(root)

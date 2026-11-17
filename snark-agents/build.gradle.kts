@@ -14,6 +14,8 @@ kscience {
         api(projects.snarkPackage)
         // package.check and diagnostic.explain run the check catalog
         api(projects.snarkCheck)
+        // package.build names the versions of the formula and diagram tools in its manifest
+        implementation(projects.snarkMath)
         // the same version as in snark-ktor; MCP tools are generated from the catalog
         implementation(libs.mcp.server)
     }

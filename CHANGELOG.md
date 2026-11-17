@@ -126,6 +126,11 @@
 - `snark-cli`: new module, the `snark` command (Clikt 5.0.3): `--version`, `--help`, `--verbose`, `--quiet`,
   exit codes 0–3; `snarkContext()` with the HTML, citation, math and check plugins, Pandoc in
   `SNARK_HOME/tools/pandoc`; `./gradlew :snark-cli:installDist` gives `snark` and `snark.bat`.
+- `snark-agents`: `SnarkCommands.build` and the operation `package.build` (MCP tool `build`, right `package.build`)
+  build a package into `build/snark/`: the static article `html/index.html` with the files of the package and the
+  stylesheets of the profile, `MANIFEST.sha256` (the canonical file list of the version) and `build-manifest.json`
+  (package, profile, tool versions, outputs with SHA-256, diagnostic counts; no build time). `snark-math`:
+  `SnarkMath.usedTools` names the versions of the tools the passes used.
 - `snark-jats`: the module README has the mapping tables of the front matter, body and back matter and the list of
   `jats.*` diagnostics.
 - `snark-pdf`: `ChromiumPdfExporter` prints the reader PDF with Chromium headless (Chrome, Chromium or Edge from
@@ -211,6 +216,8 @@
 
 ### Fixed
 
+- `snark-package`: `readPackage` read the `build`, `.snark` and `.git` directories of a package into its content, so a
+  build output became part of the next build; they are left out, as in the version hash.
 - `snark-documents`: the README template had template expressions outside its `noparse` block, so the module README
   could not be generated.
 - `snark-html`: a static site failed with `NoSuchFileException` on a binary without a source file in a directory

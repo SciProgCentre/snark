@@ -2243,3 +2243,37 @@ one online build on each machine until the JS target question is decided.
   - The project targets Java 23, so the distribution needs a Java 23 runtime (the spec says only "JRE").
 - Findings outside the task scope: none
 - Questions: none
+
+## R0-10 T2 — 2026-11-17
+
+- Status: done
+- Changed: `snark-agents` `Build.kt` (new: `BuildFormat`, `BuildOptions`, `BuildManifest`, `BuildResult`, the HTML
+  export, operation `package.build` with right `package.build`), `SnarkCommands.kt` (`SnarkCommands.build`),
+  `OperationRunner.kt` (`SnarkAgents` adds `package.build`), `build.gradle.kts` (`snark-math` for tool versions),
+  `BuildTest.kt` (new), `McpToolsTest.kt` (tool `build`); `snark-math` `SnarkMath.kt` (`usedTools`);
+  `snark-package` `ResearchPackage.kt`; README templates and READMEs of the three modules; `CHANGELOG.md`
+- Tests: `aSecondBuildGivesTheSameFiles` builds a copy of the example article through the operation (no Pandoc:
+  without `SnarkMath` formulas stay TeX): `MANIFEST.sha256` equals `canonicalFileList`, `build-manifest.json`
+  equals the result manifest, outputs are the files of `html/`, 5 `ERROR` (the known dangling references) and the
+  files are built anyway, every `link`/`script`/`img` of `index.html` exists in the output; the package is read
+  again with its build output and built again: byte-equal files, same version hash.
+  `./gradlew check --offline`: passed.
+- Found and fixed: `readPackage` read `build/`, `.snark/` and `.git/` into the package content, so a build output
+  became content (and assets) of the next build; these top-level directories are now filtered out, as in the
+  version hash. A directory with `@meta.yaml` is an asset without a file (`model`); the export skips it.
+- Deviations from the spec:
+  - The `snark build` CLI command is wired in T3 together with the format choice; T2 gives `SnarkCommands.build`
+    and the operation `package.build` (moved here from R0-11 T3 by the owner).
+  - `outputs` lists the files of the formats, not the two manifests.
+  - `diagnostics` counts `ERROR`, `WARNING` and `INFO`.
+  - Tool versions are those the passes used (`SnarkMath.usedTools`): asking Pandoc for its version when it is not
+    installed would download it. `tools.pdf` is `null` until T3.
+  - The page is built as `document()` builds the site page (title, authors, body, stylesheets, scripts) with
+    `<meta charset>` and `lang`; profile stylesheets are copied under their profile paths (`theme/article.css`).
+- Findings outside the task scope:
+  - The example profile `theme/article.css` imports Google Fonts, so the static article loads fonts from the
+    network (the print HTML drops the import).
+  - Patterns of `.snarkignore` are not applied to the package content, only to the file list.
+  - DataForge parses every file of the directory before the content is filtered; a package whose root has `.git`
+    would parse all git objects.
+- Questions: none

@@ -13,6 +13,7 @@ import space.kscience.dataforge.names.asName
 import space.kscience.snark.html.document.DocumentPass
 import space.kscience.snark.html.document.ResolvedDocument
 import java.nio.file.Path
+import java.util.concurrent.ConcurrentSkipListMap
 
 /**
  * Formulas and diagrams drawn at build time: adds a [MathPass] with [PandocMathRenderer] and a [DiagramPass] with
@@ -35,8 +36,26 @@ public class SnarkMath(meta: Meta = Meta.EMPTY) : AbstractPlugin(meta) {
 
     private val strict = meta["strict"].boolean ?: false
 
+    private val used = ConcurrentSkipListMap<String, String>()
+
+    /**
+     * Versions of the external tools the passes of this context have used, by tool (`pandoc`, `mmdc`), sorted by
+     * name. A tool is listed after its first use: asking an unused tool for its version could download it.
+     */
+    public val usedTools: Map<String, String> get() = used.toMap()
+
+    // renderers record their tool when they are used; Pandoc is asked for its version only when there are formulas
+    private fun record(tool: String, id: String) {
+        used[tool] = id.removePrefix("$tool-")
+    }
+
     private val mathRenderer: MathRenderer by lazy {
-        meta["pandoc"].string?.let { PandocMathRenderer(Path.of(it).toAbsolutePath()) } ?: PandocMathRenderer()
+        val pandoc = meta["pandoc"].string?.let { PandocMathRenderer(Path.of(it).toAbsolutePath()) } ?: PandocMathRenderer()
+        object : MathRenderer {
+            override val id: String get() = pandoc.id.also { record("pandoc", it) }
+            override suspend fun render(sources: List<MathSource>): List<MathResult> =
+                pandoc.render(sources).also { record("pandoc", pandoc.id) }
+        }
     }
 
     // looked for once, when the first document has diagrams
@@ -58,7 +77,13 @@ public class SnarkMath(meta: Meta = Meta.EMPTY) : AbstractPlugin(meta) {
             "math".asName() to MathPass(mathRenderer, { packageRoot(it)?.let(MathCache::of) }, strict),
             "diagram".asName() to DiagramPass(
                 renderersOf = { document ->
-                    listOfNotNull(mmdc?.let { MmdcDiagramRenderer(it, theme(document), puppeteerConfigFile = puppeteerConfig) })
+                    listOfNotNull(mmdc?.let { path ->
+                        val mmdc = MmdcDiagramRenderer(path, theme(document), puppeteerConfigFile = puppeteerConfig)
+                        object : DiagramRenderer by mmdc {
+                            override suspend fun render(source: String): DiagramResult =
+                                mmdc.render(source).also { record("mmdc", mmdc.id) }
+                        }
+                    })
                 },
                 render = meta["render"].boolean ?: true,
                 strict = strict,

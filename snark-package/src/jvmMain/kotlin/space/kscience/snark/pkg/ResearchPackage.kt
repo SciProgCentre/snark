@@ -3,7 +3,9 @@ package space.kscience.snark.pkg
 import kotlinx.coroutines.runBlocking
 import space.kscience.dataforge.data.DataTree
 import space.kscience.dataforge.data.await
+import space.kscience.dataforge.data.filterData
 import space.kscience.dataforge.data.get
+import space.kscience.dataforge.names.firstOrNull
 import space.kscience.dataforge.meta.Meta
 import space.kscience.dataforge.meta.get
 import space.kscience.snark.html.SnarkHtml
@@ -53,6 +55,9 @@ private class DirectoryResearchPackage(
 /** Name of the manifest data item: `document.yaml`, `document.json` or another metadata format. */
 internal const val MANIFEST_NAME = "document"
 
+// top-level directories of the package directory that are never read as content, as in [listPackageFiles]
+private val NON_CONTENT_DIRECTORIES = setOf(".git", ".snark", "build")
+
 /**
  * Reads the package in the directory [root].
  *
@@ -60,7 +65,10 @@ internal const val MANIFEST_NAME = "document"
  * file) or the manifest has no `id`
  */
 public fun SnarkHtml.readPackage(root: Path): ResearchPackage {
-    val content = parseDirectory(root)
+    // the directories that are not a part of the version (build output, caches) are not a part of the content either
+    val content = parseDirectory(root).filterData { name, _, _ ->
+        name.firstOrNull()?.body !in NON_CONTENT_DIRECTORIES
+    }
     val manifest = content[MANIFEST_NAME]?.takeIf { it.type == typeOf<Meta>() } ?: throw PackageReadException(
         "No package manifest in '$root': a metadata file named `document` (for example `document.yaml`) is expected."
     )

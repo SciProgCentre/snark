@@ -146,6 +146,9 @@ pkg.versionHash     // "sha256:…"
 pkg.files           // files of the version
 ```
 
+The top-level directories `build`, `.snark` and `.git` are not read into the content, as they are not files of
+the version.
+
 `readPackage` fails with `PackageReadException` if the directory has no `document` manifest or the manifest has
 no `id`.
 

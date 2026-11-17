@@ -148,3 +148,7 @@ theme of the journal profile (`theme.mermaid` relative to `profileRoot`) from th
 `ResearchPackage.renderOptions(profile)` gives both. Plugin metadata: `pandoc` (the executable or its directory),
 `mmdc` (found on the `PATH` by default; without it only committed diagram files are used), `puppeteerConfig`,
 `strict` and `render` (`false` to only read diagram files).
+
+`SnarkMath.usedTools` gives the versions of the tools the passes have used, for example
+`{pandoc=3.14}`; a build writes them into its manifest. A tool is listed only after its first use, so asking for
+the list never runs or downloads a tool.
