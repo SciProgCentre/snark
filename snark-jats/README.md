@@ -32,7 +32,9 @@ val diagnostics = writeJats(document, pkg, profile, Path("build/snark/article.xm
 
 The front matter comes from the profile (`journal.title`, `journal.issn`, `journal.publisher`) and the manifest
 (`id`, `doi`, `type`, `title`, `contributors` with their affiliations, `date`, `license`, `abstract`,
-`plainSummary`, `keywords`), in the package language. A contributor name written as `Family, Given` becomes a
+`plainSummary`, `keywords`), in the package language. Texts in other languages are translations:
+`trans-title-group`, `trans-abstract` with `xml:lang`, a `kwd-group` per language, and `name-alternatives` for a
+contributor name given in several languages. A contributor name written as `Family, Given` becomes a
 structured name; other forms are kept as one string. CRediT roles get the CRediT vocabulary; the license is linked
 by its SPDX page.
 

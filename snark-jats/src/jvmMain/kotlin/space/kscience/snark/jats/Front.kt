@@ -40,6 +40,17 @@ private fun Meta?.present(): Meta? = this?.takeUnless { it.items.isEmpty() && (i
 
 private fun <T> Localized<T>?.main(context: JatsContext): T? = this?.resolve(context.language)
 
+/** The language key of the value that [main] picks: the package language, the value without a language, the first. */
+private fun <T> Localized<T>.mainKey(context: JatsContext): String =
+    context.language?.takeIf { it in values } ?: Localized.NO_LANGUAGE.takeIf { it in values } ?: values.keys.first()
+
+/** Values in other languages than the main one, by language code in the order of codes; for `trans-*` elements. */
+private fun <T> Localized<T>?.translations(context: JatsContext): Map<String, T> {
+    if (this == null) return emptyMap()
+    val main = mainKey(context)
+    return values.filterKeys { it != main && it != Localized.NO_LANGUAGE }
+}
+
 internal fun JatsContext.front(): XmlElement = XmlElement("front").apply {
     children += journalMeta()
     children += articleMeta()
@@ -49,12 +60,9 @@ private fun JatsContext.journalMeta(): XmlElement = XmlElement("journal-meta").a
     val journal = profile.meta["journal"]
     text("journal-id", profile.id, "journal-id-type" to "publisher-id")
     journal?.get("title").localizedText()?.let { title ->
-        // the key of the title that `main` picks: the package language, the title without a language, the first one
-        val values = title.values
-        val mainKey = language?.takeIf { it in values } ?: Localized.NO_LANGUAGE.takeIf { it in values } ?: values.keys.first()
         element("journal-title-group") {
-            text("journal-title", values.getValue(mainKey))
-            values.filterKeys { it != mainKey && it != Localized.NO_LANGUAGE }.forEach { (language, text) ->
+            text("journal-title", title.values.getValue(title.mainKey(this@journalMeta)))
+            title.translations(this@journalMeta).forEach { (language, text) ->
                 element("trans-title-group", "xml:lang" to language) { text("trans-title", text) }
             }
         }
@@ -83,6 +91,9 @@ private fun JatsContext.articleMeta(): XmlElement = XmlElement("article-meta").a
     descriptor.meta["doi"].string?.let { text("article-id", it, "pub-id-type" to "doi") }
     element("title-group") {
         text("article-title", descriptor.title.main(this@articleMeta) ?: descriptor.id)
+        descriptor.title.translations(this@articleMeta).forEach { (language, title) ->
+            element("trans-title-group", "xml:lang" to language) { text("trans-title", title) }
+        }
     }
 
     // affiliations are numbered in the order of the first contributor that names them
@@ -104,8 +115,21 @@ private fun JatsContext.articleMeta(): XmlElement = XmlElement("article-meta").a
     descriptor.plainSummary.main(this@articleMeta)?.let { summary ->
         element("abstract", "abstract-type" to "plain-language-summary") { text("p", summary) }
     }
-    descriptor.keywords.main(this@articleMeta)?.let { keywords ->
-        element("kwd-group") { keywords.forEach { text("kwd", it) } }
+    // translations follow all abstracts in the main language, as JATS orders them
+    descriptor.abstract.translations(this@articleMeta).forEach { (language, abstract) ->
+        element("trans-abstract", "xml:lang" to language) { text("p", abstract) }
+    }
+    descriptor.plainSummary.translations(this@articleMeta).forEach { (language, summary) ->
+        element("trans-abstract", "abstract-type" to "plain-language-summary", "xml:lang" to language) { text("p", summary) }
+    }
+    descriptor.keywords?.let { keywords ->
+        val main = keywords.mainKey(this@articleMeta)
+        (listOf(main to keywords.values.getValue(main)) + keywords.translations(this@articleMeta).toList())
+            .forEach { (language, words) ->
+                element("kwd-group", "xml:lang" to language.takeIf { it != Localized.NO_LANGUAGE }) {
+                    words.forEach { text("kwd", it) }
+                }
+            }
     }
     fundingGroup()?.let { children += it }
 }
@@ -123,12 +147,24 @@ private fun XmlElement.affiliation(context: JatsContext, index: Int, affiliation
 }
 
 /** A name as the manifest writes it: `Family, Given` is split; any other form is kept as one string. */
-private fun XmlElement.personName(name: String) {
+private fun XmlElement.personName(name: String, language: String? = null) {
     val parts = name.split(',', limit = 2).map { it.trim() }
-    if (parts.size == 2 && parts.all { it.isNotEmpty() }) element("name") {
+    val lang = "xml:lang" to language?.takeIf { it != Localized.NO_LANGUAGE }
+    if (parts.size == 2 && parts.all { it.isNotEmpty() }) element("name", lang) {
         text("surname", parts[0])
         text("given-names", parts[1])
-    } else text("string-name", name)
+    } else text("string-name", name, lang)
+}
+
+/** A name in one language, or `name-alternatives` with the main name first and then its translations. */
+private fun XmlElement.personNames(context: JatsContext, name: Localized<String>) {
+    val translations = name.translations(context)
+    if (translations.isEmpty()) return personName(name.main(context).orEmpty())
+    element("name-alternatives") {
+        val main = name.mainKey(context)
+        personName(name.values.getValue(main), main)
+        translations.forEach { (language, text) -> personName(text, language) }
+    }
 }
 
 private fun XmlElement.contributor(context: JatsContext, contributor: Contributor, affiliations: List<Affiliation>) {
@@ -137,7 +173,7 @@ private fun XmlElement.contributor(context: JatsContext, contributor: Contributo
             val url = if (orcid.startsWith("http")) orcid else "https://orcid.org/$orcid"
             text("contrib-id", url, "contrib-id-type" to "orcid")
         }
-        personName(contributor.name.main(context).orEmpty())
+        personNames(context, contributor.name)
         contributor.roles.forEach { role ->
             val term = CREDIT_ROLES[role]
             if (term == null) text("role", role) else text(

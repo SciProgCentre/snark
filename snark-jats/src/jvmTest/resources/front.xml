@@ -19,14 +19,23 @@
       <article-id pub-id-type="doi">10.0000/jats.2026</article-id>
       <title-group>
         <article-title>Ленивые деревья</article-title>
+        <trans-title-group xml:lang="en">
+          <trans-title>Lazy trees</trans-title>
+        </trans-title-group>
       </title-group>
       <contrib-group>
         <contrib contrib-type="author" corresp="yes">
           <contrib-id contrib-id-type="orcid">https://orcid.org/0000-0002-1825-0097</contrib-id>
-          <name>
-            <surname>Ivanov</surname>
-            <given-names>Ivan</given-names>
-          </name>
+          <name-alternatives>
+            <name xml:lang="ru">
+              <surname>Иванов</surname>
+              <given-names>Иван</given-names>
+            </name>
+            <name xml:lang="en">
+              <surname>Ivanov</surname>
+              <given-names>Ivan</given-names>
+            </name>
+          </name-alternatives>
           <role vocab="CRediT" vocab-identifier="https://credit.niso.org/" vocab-term="Conceptualization" vocab-term-identifier="https://credit.niso.org/contributor-roles/conceptualization/">Conceptualization</role>
           <role vocab="CRediT" vocab-identifier="https://credit.niso.org/" vocab-term="Writing – original draft" vocab-term-identifier="https://credit.niso.org/contributor-roles/writing-original-draft/">Writing – original draft</role>
           <email>ivanov@example.org</email>
@@ -67,9 +76,19 @@
       <abstract abstract-type="plain-language-summary">
         <p>Просто о деревьях.</p>
       </abstract>
-      <kwd-group>
+      <trans-abstract xml:lang="en">
+        <p>A short abstract.</p>
+      </trans-abstract>
+      <trans-abstract abstract-type="plain-language-summary" xml:lang="en">
+        <p>Trees, simply.</p>
+      </trans-abstract>
+      <kwd-group xml:lang="ru">
         <kwd>деревья</kwd>
         <kwd>метаданные</kwd>
+      </kwd-group>
+      <kwd-group xml:lang="en">
+        <kwd>trees</kwd>
+        <kwd>metadata</kwd>
       </kwd-group>
     </article-meta>
   </front>

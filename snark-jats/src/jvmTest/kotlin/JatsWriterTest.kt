@@ -26,7 +26,7 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-// LLM generated code: tests of the JATS writer (R0-09 T1-T6)
+// LLM generated code: tests of the JATS writer (R0-09 T1-T7)
 class JatsWriterTest {
 
     private fun document(body: String, labels: List<Label> = emptyList(), bibliography: List<BibliographyEntry> = emptyList()) = ResolvedDocument(
@@ -63,10 +63,10 @@ class JatsWriterTest {
             doi: "10.0000/jats.2026"
             title: { ru: "Ленивые деревья", en: "Lazy trees" }
             abstract: { ru: "Краткая аннотация.", en: "A short abstract." }
-            plainSummary: { ru: "Просто о деревьях." }
+            plainSummary: { ru: "Просто о деревьях.", en: "Trees, simply." }
             keywords: { ru: [деревья, метаданные], en: [trees, metadata] }
             contributors:
-              - name: "Ivanov, Ivan"
+              - name: { ru: "Иванов, Иван", en: "Ivanov, Ivan" }
                 orcid: "0000-0002-1825-0097"
                 email: ivanov@example.org
                 corresponding: true

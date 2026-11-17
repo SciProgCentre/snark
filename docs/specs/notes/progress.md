@@ -2156,3 +2156,23 @@ one online build on each machine until the JS target question is decided.
     `container-title` have the title as `source`; `chapter` uses `chapter-title`, others `article-title`.
 - Findings outside the task scope: none
 - Questions: none
+
+## R0-09 T7 — 2026-11-17
+
+- Status: done
+- Changed: `snark-jats` `Front.kt` (`trans-title-group`, `trans-abstract`, `kwd-group xml:lang` per language,
+  `name-alternatives`; the main language rule of the journal title is shared), `JatsWriterTest.kt` and
+  `src/jvmTest/resources/front.xml`; README template and README of `snark-jats`; `CHANGELOG.md`
+- Tests: `theFrontComesFromTheManifestAndTheProfile` — the manifest now has a contributor name in two languages and
+  a plain-language summary in two languages; the reference XML has the English title, abstract and summary as
+  translations, a Russian and an English `kwd-group`, and `name-alternatives` with structured names; valid by the
+  schema. `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - The main language is the package language, else the value without a language, else the first language code
+    (as `Localized.resolve`); every other language is a translation, in the order of language codes.
+  - A plain-language summary in another language is `trans-abstract abstract-type="plain-language-summary"`.
+  - Every `kwd-group` with a language has `xml:lang`, the main one too; keywords without a language have none.
+  - In `name-alternatives` each name has `xml:lang`; a name that is not `Family, Given` is a `string-name`.
+  - Affiliation names, the publisher and declarations stay in the main language (not named by the task).
+- Findings outside the task scope: none
+- Questions: none
