@@ -13,6 +13,7 @@ import space.kscience.dataforge.context.Context
 import space.kscience.snark.agents.BuildResult
 import space.kscience.snark.agents.FileEventLog
 import space.kscience.snark.agents.SnarkAgents
+import space.kscience.snark.agents.TraceMetrics
 import kotlin.io.path.isDirectory
 import kotlin.io.path.isRegularFile
 import kotlin.io.path.listDirectoryEntries
@@ -176,6 +177,16 @@ class SnarkCliTest {
         val (invalid, _, errors) = run("agent", "validate", broken.toString())
         assertEquals(ExitCode.ERRORS, invalid)
         assertTrue("error agent.field.missing" in errors && "vendor.responsible" in errors, errors)
+    }
+
+    @Test
+    fun traceReportGivesTheMetricsOfATrace() {
+        val trace = "../snark-agents/src/jvmTest/resources/traces/partial.jsonl"
+        val (code, text) = run("agent", "trace-report", trace)
+        assertEquals(ExitCode.OK, code)
+        assertTrue("provenance coverage: 80% (4 of 5 claims anchored)" in text && "evidence closure: 20%" in text, text)
+        val metrics = Json.decodeFromString(TraceMetrics.serializer(), run("agent", "trace-report", trace, "--json").second)
+        assertEquals(0.2 to 90_000L, metrics.evidenceClosure to metrics.timeToResultMs)
     }
 
     @Test

@@ -1,0 +1,2 @@
+{"eventVersion":0,"seq":1,"type":"tool_call","time":"2026-11-17T08:00:00Z","actor":"author","actorKind":"human","target":"snark://demo/paper@sha256:aa","operation":"package.check","arguments":{"offline":true,"groups":null},"durationMs":5000,"outcome":"ok"}
+{"eventVersion":0,"seq":2,"type":"tool_call","time":"2026-11-17T08:01:00Z","actor":"author","actorKind":"human","target":"snark://demo/paper@sha256:aa","operation":"package.build","arguments":{"formats":null,"strict":true},"durationMs":9000,"outcome":"ok"}

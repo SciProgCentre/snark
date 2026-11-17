@@ -2490,3 +2490,29 @@ one online build on each machine until the JS target question is decided.
     write `.snark/` there.
 - Findings outside the task scope: none
 - Questions: none
+
+## R0-11 T9 — 2026-11-17
+
+- Status: done
+- Changed: `snark-agents` `TraceMetrics.kt` (new), `TraceMetricsTest.kt` and `src/jvmTest/resources/traces/`
+  (`closed.jsonl`, `partial.jsonl`, `commands.jsonl`, new); `snark-cli` `AgentCommand.kt`
+  (`snark agent trace-report`), `JsonSchemaTest.kt`, `SnarkCliTest.kt`; `docs/schemas/snark-trace-report.schema.json`
+  (new, generated); README templates and READMEs of both modules; `CHANGELOG.md`
+- Tests: `TraceMetricsTest` on three saved traces with metrics computed by hand: `closed` (6 events, 3 claims, all
+  anchored and closed, one through two earlier claims; 10 s to result), `partial` (10 events, 5 claims: 4 anchored,
+  0.8; only the claim on a successful check is closed, 0.2 — a model call, no evidence, a claim citing itself and a
+  failed build do not close; 90 s; one human action), `commands` (2 human calls: no claims, so no shares, no time
+  to result). `SnarkCliTest`: the text and `--json` report of `partial`. By hand: the installed command prints the
+  same report. `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - A claim is closed when it has evidence and every piece of it is closed: a node address of the package, a
+    `tool_call` with outcome `ok` (a result of execution), or an earlier claim that is closed; a missing event, a
+    cycle or another event type is not. A claim without evidence is not closed.
+  - Human participation counts the events of human actors (all types), by type: a person's CLI calls count too.
+  - Metrics are computed over the whole file: the event v0 has no run identifier, so a log is not split into runs
+    (the `run` header of concept 10.6 has none of its fields in T8's event either). A trace is a file cut to one
+    run, or the log of a run.
+- Findings outside the task scope:
+  - The `run` header event of concept 10.6 (run id, agent and version, initiator, rights, budget) has no fields in
+    the event v0; splitting a log into runs needs them.
+- Questions: none

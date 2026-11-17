@@ -67,6 +67,17 @@ not an output of a build: it has times, and `.snark/` is not a part of the packa
 An agent records its own claims and outputs with `event.append`: a claim must name nodes of the current version
 and earlier events (`event:<seq>`) that exist.
 
+`TraceMetrics.of(file)` computes the metrics of a trace, a slice of the log such as one run:
+
+| Metric | Meaning |
+|--------|---------|
+| `provenanceCoverage` | share of claims with at least one anchor, a node of the package |
+| `evidenceClosure` | share of claims whose evidence ends in nodes of the package or in successful operation calls, through earlier claims; a model call, a failed call, a missing event or a cycle does not close a claim |
+| `timeToResultMs` | from the first event to the first `output` |
+| `humanActions`, `humanActionTypes` | events of human actors, by type |
+
+A share is `null` when the trace has no claims.
+
 ## Operations and MCP tools
 
 The `SnarkAgents` plugin provides the operations of a package. They need the right `package.read`, except

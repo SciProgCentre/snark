@@ -132,6 +132,21 @@ snark agent validate <file>
 Checks an agent manifest (`agent.yaml`, format `snark.agent/v0`) and prints its problems; rights that the platform
 does not grant yet are shown as reserved. The exit code is 1 if the manifest is not valid.
 
+```text
+snark agent trace-report <file> [--json]
+```
+
+Reports the metrics of a trace, an event log such as `.snark/events.jsonl`: provenance coverage, evidence closure,
+time to result and human actions (`--json`: `snark-trace-report.schema.json`).
+
+```text
+Trace partial.jsonl: 10 events, 5 claims.
+  provenance coverage: 80% (4 of 5 claims anchored)
+  evidence closure: 20% (1 of 5 claims closed)
+  time to result: 90.0 s
+  human actions: 1 (human_action 1)
+```
+
 ## External tools
 
 `snarkContext()` creates the DataForge context of a package build: pages, citations, formulas and diagrams, and

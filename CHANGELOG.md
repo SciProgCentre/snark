@@ -161,6 +161,8 @@
   `package.read`) records claims about existing nodes and outputs. `snark-cli`: `check`, `build` and `mcp` write
   the log, `--events <file>` moves it. `snark-package`: the `process` section of a profile
   (`docs/schemas/process.schema.json`) and `ProcessDefinition.validate`; the example profile has the review process.
+- `snark-agents`: `TraceMetrics` computes provenance coverage, evidence closure, time to result and human actions of
+  a trace. `snark-cli`: `snark agent trace-report <file> [--json]` (`docs/schemas/snark-trace-report.schema.json`).
 - `snark-jats`: the module README has the mapping tables of the front matter, body and back matter and the list of
   `jats.*` diagnostics.
 - `snark-pdf`: `ChromiumPdfExporter` prints the reader PDF with Chromium headless (Chrome, Chromium or Edge from

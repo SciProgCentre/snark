@@ -6,6 +6,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import space.kscience.snark.agents.BuildResult
+import space.kscience.snark.agents.TraceMetrics
 import space.kscience.snark.agents.jsonSchema
 import space.kscience.snark.check.CheckReportData
 import kotlin.io.path.Path
@@ -55,6 +56,11 @@ class JsonSchemaTest {
                 "snark-build", "snark build --json",
                 "The files built from a package, the build manifest and the diagnostics, as the MCP tool build returns them.",
                 BuildResult.serializer(),
+            ),
+            "snark-trace-report" to schema(
+                "snark-trace-report", "snark agent trace-report --json",
+                "The metrics of a trace: provenance coverage, evidence closure, time to result and human actions.",
+                TraceMetrics.serializer(),
             ),
         )
         val update = System.getProperty("snark.updateSchemas") == "true"

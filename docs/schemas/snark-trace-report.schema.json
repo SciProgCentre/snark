@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sciprog.center/snark/snark-trace-report-1.schema.json",
+  "title": "snark agent trace-report --json",
+  "description": "The metrics of a trace: provenance coverage, evidence closure, time to result and human actions.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer"
+    },
+    "events": {
+      "type": "integer"
+    },
+    "claims": {
+      "type": "integer"
+    },
+    "anchoredClaims": {
+      "type": "integer"
+    },
+    "provenanceCoverage": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "closedClaims": {
+      "type": "integer"
+    },
+    "evidenceClosure": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "timeToResultMs": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "humanActions": {
+      "type": "integer"
+    },
+    "humanActionTypes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "events",
+    "claims",
+    "anchoredClaims",
+    "provenanceCoverage",
+    "closedClaims",
+    "evidenceClosure",
+    "timeToResultMs",
+    "humanActions",
+    "humanActionTypes"
+  ]
+}
