@@ -1,0 +1,2 @@
+# shell scripts run under bash on every system, also from a Windows checkout
+*.sh text eol=lf
