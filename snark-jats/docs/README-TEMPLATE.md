@@ -71,5 +71,23 @@ and a title in parentheses after the label (`**Definition 1** (Tree).`) becomes 
 `JatsOptions.graphicBase` before them.
 
 The MathML of `snark-math` is copied with the `mml` prefix, with its TeX annotation, on one line. A formula without
-MathML (no math pass, or a formula that could not be rendered) is written as TeX in `tex-math`. A reference whose target is not in the article (an unknown label) is kept as
+MathML (no math pass, or a formula that could not be rendered) is written as TeX in `tex-math`.
+
+## Back matter
+
+The reference list of `snark-cite` moves from the body to `back/ref-list`, with the heading before it as the
+`title`. Each entry is `ref id="ref-KEY"` with its number, `mixed-citation` (the formatted entry as text) and
+`element-citation` from its CSL data: authors and editors, title, source, year, volume, issue, pages, publisher,
+DOI and URL. CSL types map to `publication-type`: `article-journal` → `journal`, `book` and `chapter` → `book`,
+`paper-conference` → `confproc`, `webpage` → `web`, `software`, `dataset` → `data`, others → `other`. A list
+written by hand (items numbered with the `reference` counter) gives `mixed-citation` only.
+
+The declarations of the manifest, in the package language:
+
+| Manifest | JATS |
+|----------|------|
+| `declarations.funding` | `article-meta/funding-group/funding-statement` |
+| `declarations.conflicts` | `back/fn-group/fn fn-type="coi-statement"` |
+| `declarations.dataAvailability`, `codeAvailability`, `artifacts` | `back/sec sec-type="data-availability"`: the statements and a `ref-list` with `element-citation publication-type="software"` (code) or `"data"` |
+| `declarations.ai` | `back/notes notes-type="ai-statement"`: the statement and the tools | A reference whose target is not in the article (an unknown label) is kept as
 text with the warning `jats.xref.unresolved`.

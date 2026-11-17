@@ -5,6 +5,9 @@ import space.kscience.dataforge.context.Context
 import space.kscience.dataforge.context.request
 import space.kscience.dataforge.meta.Meta
 import space.kscience.snark.html.SnarkHtml
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import space.kscience.snark.html.document.BibliographyEntry
 import space.kscience.snark.html.document.Diagnostic
 import space.kscience.snark.html.document.DocumentDescriptor
 import space.kscience.snark.html.document.Label
@@ -23,11 +26,11 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-// LLM generated code: tests of the JATS writer (R0-09 T1-T5)
+// LLM generated code: tests of the JATS writer (R0-09 T1-T6)
 class JatsWriterTest {
 
-    private fun document(body: String, labels: List<Label> = emptyList()) = ResolvedDocument(
-        DocumentDescriptor.empty(), Meta.EMPTY, body, LabelIndex(labels.associateBy { it.key }), emptyList(), emptyMap(), emptyList(),
+    private fun document(body: String, labels: List<Label> = emptyList(), bibliography: List<BibliographyEntry> = emptyList()) = ResolvedDocument(
+        DocumentDescriptor.empty(), Meta.EMPTY, body, LabelIndex(labels.associateBy { it.key }), emptyList(), emptyMap(), emptyList(), bibliography,
     )
 
     /** A reference file of the tests; a checkout with `core.autocrlf` may give it CRLF, the writer writes `\n`. */
@@ -152,7 +155,7 @@ class JatsWriterTest {
             target, document(body, labels),
         )
         assertEquals(reference("objects.xml"), target.readText())
-        // a reference to an unknown label and one to the reference list, which is written in T6, are text
+        // a reference to an unknown label and one to a source of a document without a reference list are text
         assertEquals(
             listOf("missing", "ref-knuth1984"),
             diagnostics.map { assertEquals(JATS_XREF_CODE, it.code); it.message.substringAfter('\'').substringBefore('\'') },
@@ -176,6 +179,56 @@ class JatsWriterTest {
         )
         assertEquals(emptyList(), diagnostics)
         assertEquals(reference("math.xml"), target.readText())
+    }
+
+    @Test
+    fun backHasReferencesDeclarationsAndArtifacts(@TempDir root: Path) {
+        val manifest = """
+            id: back-2026
+            language: en
+            title: Back
+            declarations:
+              funding: "Grant 00-00-00000"
+              conflicts: { en: "No conflict of interest.", ru: "Конфликта интересов нет." }
+              dataAvailability: "The data are in the package."
+              codeAvailability: "The code is in the repository."
+              ai: { used: true, statement: "Drafts were checked by a language model.", tools: [Model 1.0] }
+            artifacts:
+              - { kind: code, ref: "https://example.org/repo/tree/0123456789abcdef0123456789abcdef01234567", license: MIT, description: Code }
+              - { kind: data, ref: "doi:10.5281/zenodo.0000000" }
+        """.trimIndent()
+        fun item(json: String) = Json.parseToJsonElement(json).jsonObject
+        val bibliography = listOf(
+            BibliographyEntry(
+                "knuth1984", 1, "Knuth D. E. <i>Literate Programming</i> // Comput. J. 1984. Vol. 27, no. 2. P. 97–111.",
+                item("""{"id":"knuth1984","type":"article-journal","title":"Literate Programming","container-title":"The Computer Journal","author":[{"family":"Knuth","given":"Donald E."}],"issued":{"date-parts":[[1984]]},"volume":"27","issue":"2","page":"97-111","DOI":"10.1093/comjnl/27.2.97"}"""),
+            ),
+            BibliographyEntry(
+                "sicp", 2, "Abelson H. Structure and Interpretation. MIT Press, 1996.",
+                item("""{"id":"sicp","type":"book","title":"Structure and Interpretation","author":[{"family":"Abelson","given":"Harold"},{"literal":"MIT Team"}],"editor":[{"family":"Sussman"}],"issued":{"literal":"ca. 1996"},"publisher":"MIT Press","publisher-place":"Cambridge"}"""),
+            ),
+        )
+        val body = """
+            <p>See <span class="snark-cite"><a class="snark-cite-ref" href="#ref-knuth1984">[1]</a></span>.</p>
+            <h2>References</h2>
+            <div class="references"><section class="snark-bibliography"><ol><li id="ref-knuth1984"><span class="snark-bib-entry">Knuth…</span></li><li id="ref-sicp"><span class="snark-bib-entry">Abelson…</span></li></ol></section></div>
+        """.trimIndent()
+        val labels = listOf(Label("ref-knuth1984", "reference", "1", "refs"), Label("ref-sicp", "reference", "2", "refs"))
+        val profile = "id: back-journal\nversion: 1\njournal: { issn: \"0000-0000\" }\n"
+        val target = root.resolve("article.xml")
+        assertEquals(emptyList(), write(root, manifest, profile, target, document(body, labels, bibliography)))
+        assertEquals(reference("back.xml"), target.readText())
+
+        // a reference list by hand has the text of its items only
+        val manual = """<p>Text.</p><ol><li><a class="snark-label" id="ref-a" href="#ref-a">1</a> Author A. Title.</li></ol>"""
+        val manualTarget = root.resolve("manual.xml")
+        assertEquals(
+            emptyList(),
+            write(root, "id: manual-2026\ntitle: Manual", profile, manualTarget, document(manual, listOf(Label("ref-a", "reference", "1", "refs")))),
+        )
+        val xml = manualTarget.readText()
+        assertTrue("<ref id=\"ref-a\">\n        <label>1</label>\n        <mixed-citation>Author A. Title.</mixed-citation>" in xml, xml)
+        assertTrue("<list" !in xml, xml)
     }
 
     @Test

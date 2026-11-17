@@ -107,6 +107,7 @@ private fun JatsContext.articleMeta(): XmlElement = XmlElement("article-meta").a
     descriptor.keywords.main(this@articleMeta)?.let { keywords ->
         element("kwd-group") { keywords.forEach { text("kwd", it) } }
     }
+    fundingGroup()?.let { children += it }
 }
 
 /** Affiliations with the same names and ROR are one affiliation. */

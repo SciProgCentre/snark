@@ -2124,3 +2124,35 @@ one online build on each machine until the JS target question is decided.
 - Deviations from the spec: none (the R0-04 owner rule is refined for Markdown captions)
 - Findings outside the task scope: `object.get` of the agent operations now returns the whole figure.
 - Questions: none
+
+## R0-09 T6 — 2026-11-17
+
+- Status: done
+- Changed: `snark-jats` `Back.kt` (new: `ref-list` from `ResolvedDocument.bibliography` or a list by hand,
+  `element-citation` from CSL-JSON, declarations, artifacts), `Body.kt` (reference lists and their heading are left
+  out of the body), `Front.kt` (`funding-group`), `JatsWriter.kt` (`back`), `JatsWriterTest.kt`,
+  `src/jvmTest/resources/back.xml` (new); README template and README of `snark-jats`; `CHANGELOG.md`
+- Tests: `backHasReferencesDeclarationsAndArtifacts` — two `snark-cite` entries (a journal article with a page
+  range and DOI; a book with a literal author, an editor, a literal date, publisher and place) under a heading, all
+  five declarations (conflicts localized) and two artifacts give the reference XML `back.xml`, valid by the schema,
+  with no diagnostics; a list by hand gives `mixed-citation` only. `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - Conflict of interest is `back/fn-group/fn fn-type="coi-statement"` (the JATS4R recommendation), not
+    `notes`/`sec`; funding is `funding-group/funding-statement` in `article-meta` (JATS4R funding).
+  - Data and code availability are one `sec sec-type="data-availability"` with both statements and the artifacts in
+    a `ref-list` inside it (JATS defines no code-availability section type). JATS requires a `title` of a `sec`,
+    so the writer gives a built-in one in the package language: "Data and code availability" /
+    "Доступность данных и кода" (English for other languages).
+  - The AI declaration is `back/notes notes-type="ai-statement"` with the statement and a list of the tools; JATS4R
+    has no recommendation for it yet. `ai: { used: false }` without a statement writes nothing.
+  - Declarations are written in the main language only; translations belong to T7 if needed.
+  - Artifact references: a DOI is `pub-id pub-id-type="doi"`, a SWHID `pub-id pub-id-type="swh"`, a URL `ext-link`;
+    `description` is `data-title`. The artifact license is not written: `element-citation` has no element for it,
+    and a text label would be in one language.
+  - The heading right before the top-level element that holds the reference list (with no other text) becomes the
+    `title` of `ref-list` and is not a body section; if it has a section label, the label key is the `id` of the
+    `ref-list` and the number its `label`, so the label still has its object (T8).
+  - CSL title placement: `book`, `software`, `dataset`, `report`, `thesis`, `manuscript` and items without
+    `container-title` have the title as `source`; `chapter` uses `chapter-title`, others `article-title`.
+- Findings outside the task scope: none
+- Questions: none

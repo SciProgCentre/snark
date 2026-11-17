@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<article xmlns:ali="http://www.niso.org/schemas/ali/1.0/" xmlns:mml="http://www.w3.org/1998/Math/MathML" xmlns:xlink="http://www.w3.org/1999/xlink" dtd-version="1.4" xml:lang="en">
+  <front>
+    <journal-meta>
+      <journal-id journal-id-type="publisher-id">back-journal</journal-id>
+      <issn>0000-0000</issn>
+    </journal-meta>
+    <article-meta>
+      <article-id pub-id-type="publisher-id">back-2026</article-id>
+      <title-group>
+        <article-title>Back</article-title>
+      </title-group>
+      <pub-date-not-available/>
+      <funding-group>
+        <funding-statement>Grant 00-00-00000</funding-statement>
+      </funding-group>
+    </article-meta>
+  </front>
+  <body>
+    <p>See <xref ref-type="bibr" rid="ref-knuth1984">[1]</xref>.</p>
+  </body>
+  <back>
+    <ref-list>
+      <title>References</title>
+      <ref id="ref-knuth1984">
+        <label>1</label>
+        <mixed-citation>Knuth D. E. Literate Programming // Comput. J. 1984. Vol. 27, no. 2. P. 97–111.</mixed-citation>
+        <element-citation publication-type="journal">
+          <person-group person-group-type="author">
+            <name>
+              <surname>Knuth</surname>
+              <given-names>Donald E.</given-names>
+            </name>
+          </person-group>
+          <article-title>Literate Programming</article-title>
+          <source>The Computer Journal</source>
+          <year>1984</year>
+          <volume>27</volume>
+          <issue>2</issue>
+          <fpage>97</fpage>
+          <lpage>111</lpage>
+          <pub-id pub-id-type="doi">10.1093/comjnl/27.2.97</pub-id>
+        </element-citation>
+      </ref>
+      <ref id="ref-sicp">
+        <label>2</label>
+        <mixed-citation>Abelson H. Structure and Interpretation. MIT Press, 1996.</mixed-citation>
+        <element-citation publication-type="book">
+          <person-group person-group-type="author">
+            <name>
+              <surname>Abelson</surname>
+              <given-names>Harold</given-names>
+            </name>
+            <string-name>MIT Team</string-name>
+          </person-group>
+          <person-group person-group-type="editor">
+            <name>
+              <surname>Sussman</surname>
+            </name>
+          </person-group>
+          <source>Structure and Interpretation</source>
+          <year>1996</year>
+          <publisher-loc>Cambridge</publisher-loc>
+          <publisher-name>MIT Press</publisher-name>
+        </element-citation>
+      </ref>
+    </ref-list>
+    <fn-group>
+      <fn fn-type="coi-statement">
+        <p>No conflict of interest.</p>
+      </fn>
+    </fn-group>
+    <sec sec-type="data-availability">
+      <title>Data and code availability</title>
+      <p>The data are in the package.</p>
+      <p>The code is in the repository.</p>
+      <ref-list>
+        <ref id="artifact-1">
+          <element-citation publication-type="software"><data-title>Code</data-title><ext-link ext-link-type="uri" xlink:href="https://example.org/repo/tree/0123456789abcdef0123456789abcdef01234567">https://example.org/repo/tree/0123456789abcdef0123456789abcdef01234567</ext-link></element-citation>
+        </ref>
+        <ref id="artifact-2">
+          <element-citation publication-type="data">
+            <pub-id pub-id-type="doi">10.5281/zenodo.0000000</pub-id>
+          </element-citation>
+        </ref>
+      </ref-list>
+    </sec>
+    <notes notes-type="ai-statement">
+      <p>Drafts were checked by a language model.</p>
+      <list list-type="bullet">
+        <list-item>
+          <p>Model 1.0</p>
+        </list-item>
+      </list>
+    </notes>
+  </back>
+</article>

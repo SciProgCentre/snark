@@ -123,7 +123,7 @@ internal fun JatsContext.blocks(nodes: List<Node>, into: XmlElement) {
         paragraph(run, into)
         run.clear()
     }
-    nodes.filterNot { it.isSkipped() }.forEach { node ->
+    nodes.filterNot { it.isSkipped() || it in referenceLists }.forEach { node ->
         if (node.isInline()) run += node else {
             flush()
             (node as? Element)?.let { block(it, into) }
@@ -189,6 +189,7 @@ internal fun JatsContext.body(): XmlElement? {
         run.clear()
     }
     document.body.childNodes().forEach { node ->
+        if (node === referenceHeading) return@forEach
         if (node is Element && node.normalName() in HEADINGS && !node.isSkipped()) {
             flush()
             val level = node.normalName().drop(1).toInt()

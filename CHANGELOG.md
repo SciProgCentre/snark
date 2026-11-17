@@ -115,6 +115,9 @@
   references and citations; a reference without a target is text with the warning `jats.xref.unresolved`.
 - `snark-jats`: formulas: `inline-formula` and `disp-formula` (with `id` and `label` for an equation label) with
   the MathML of `snark-math` in the `mml` namespace and its TeX annotation; a formula without MathML is `tex-math`.
+- `snark-jats`: the back matter: `ref-list` from the reference list with `mixed-citation` and `element-citation`
+  from CSL data (or `mixed-citation` only for a list by hand), the funding statement, the conflict of interest, data
+  and code availability with the artifacts of the package, and the AI declaration.
 - `snark-pdf`: `ChromiumPdfExporter` prints the reader PDF with Chromium headless (Chrome, Chromium or Edge from
   `SNARK_CHROMIUM`, the `PATH` or the usual places); a missing browser is the diagnostic `pdf.engine.missing`.
 - `snark-agents`: operations `package.check` (MCP tool `check`, right `package.check`) and `diagnostic.explain`
