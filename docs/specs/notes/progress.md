@@ -2204,3 +2204,14 @@ one online build on each machine until the JS target question is decided.
     the structure ids. It passed in two runs alone and in the next full `check`; the byte comparison of Chromium
     output may be flaky under load.
 - Questions: none
+
+## R0-09 T9 — 2026-11-17
+
+- Status: done (R0-09 complete)
+- Changed: README template and README of `snark-jats` (rewritten: mapping tables of the front matter, body and
+  back matter, a table of the `jats.*` diagnostics; a broken table row left by the T6 edit is fixed), KDoc of
+  `writeJats` (it named only the front matter); `CHANGELOG.md`
+- Tests: no code change; `./gradlew check --offline`: passed.
+- Deviations from the spec: none
+- Findings outside the task scope: none
+- Questions: none

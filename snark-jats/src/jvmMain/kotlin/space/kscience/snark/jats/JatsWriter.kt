@@ -85,7 +85,8 @@ internal fun jatsXml(
 
 /**
  * Writes the article as JATS 1.4 XML (Journal Publishing tag set) to [target]: the front matter from the package
- * manifest and the journal profile. The output is deterministic: attributes in a fixed order, an indent of two
+ * manifest and the journal profile, the body from the rendered [document], and the back matter from its reference
+ * list and the declarations and artifacts of the manifest. The output is deterministic: attributes in a fixed order, an indent of two
  * spaces, UTF-8 and `\n` line ends.
  *
  * @return `jats.*` diagnostics: what could not be written or is missing for a valid article, and, with
