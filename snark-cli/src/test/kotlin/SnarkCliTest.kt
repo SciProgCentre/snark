@@ -22,7 +22,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-// LLM generated code: tests of the snark command line (R0-10 T1, T3, T4)
+// LLM generated code: tests of the snark command line (R0-10 T1, T3, T4, T5)
 class SnarkCliTest {
 
     private fun run(vararg args: String): Triple<Int, String, String> {
@@ -104,6 +104,42 @@ class SnarkCliTest {
         }
         // the broken packages give both exit codes
         assertEquals(setOf(ExitCode.OK, ExitCode.ERRORS), codes.toSet())
+    }
+
+    @Test
+    fun initCreatesAPackageThatChecksAndBuilds(@TempDir directory: Path) {
+        val context = { Context { plugin(SnarkHtml); plugin(SnarkCite); plugin(SnarkAgents) } }
+        val profile = Path("../examples/profiles/snark-journal-se").toAbsolutePath().normalize().toString()
+        fun snark(vararg args: String): Triple<Int, String, String> {
+            val stdout = StringBuilder()
+            val stderr = StringBuilder()
+            val code = runSnark(args.toList(), { stdout.append(it) }, { stderr.append(it) }, context)
+            return Triple(code, stdout.toString(), stderr.toString())
+        }
+        val root = directory.resolve("Quantum Notes")
+
+        val (created, steps) = snark("init", root.toString(), "--profile", profile, "--lang", "en")
+        assertEquals(ExitCode.OK, created)
+        assertTrue("snark check" in steps && "snark build" in steps, steps)
+        val manifest = root.resolve("document.yaml").readText()
+        assertTrue("id: quantum-notes\n" in manifest && "profile: snark-journal-se\n" in manifest && "language: en\n" in manifest, manifest)
+        assertTrue(manifest.startsWith("# "), "the comments of the template are kept")
+        listOf(".gitignore", ".gitattributes", ".snarkignore", "sections/intro.md").forEach {
+            assertTrue(root.resolve(it).isRegularFile(), it)
+        }
+        // a directory that is not empty is refused without --force
+        assertEquals(ExitCode.USAGE, snark("init", root.toString(), "--profile", profile).first)
+        assertEquals(ExitCode.OK, snark("init", root.toString(), "--profile", profile, "--force", "--id", "other").first)
+
+        // the template fills every required field with a placeholder, so no error is expected: the list is empty
+        val expectedErrors = emptyList<String>()
+        assertEquals(ExitCode.OK, snark("check", root.toString(), "--offline", "--profile", profile).first)
+        val report = Json.decodeFromString(CheckReportData.serializer(), root.resolve("build/snark/$JSON_REPORT").readText())
+        assertEquals(expectedErrors, report.results.filter { it.severity == "error" }.map { it.code })
+        assertEquals("other", report.packageId)
+        val (built, _, buildErrors) = snark("build", root.toString(), "--format", "html,jats", "--profile", profile)
+        assertEquals(ExitCode.OK, built, buildErrors)
+        assertTrue(root.resolve("build/snark/html/index.html").isRegularFile() && root.resolve("build/snark/article.xml").isRegularFile())
     }
 
     @Test

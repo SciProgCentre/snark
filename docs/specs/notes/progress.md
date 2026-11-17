@@ -2331,3 +2331,34 @@ one online build on each machine until the JS target question is decided.
   - The level of the example article is `U1` although it has 5 errors: the level looks only at manifest,
     declaration and artifact checks (R0-07 rule); an owner may want errors of other groups to lower it.
 - Questions: none
+
+## R0-10 T5 — 2026-11-17
+
+- Status: done
+- Changed: `snark-agents` `Init.kt` (new: `InitOptions`, `InitException`, the package from the profile template),
+  `SnarkCommands.kt` (`SnarkCommands.init`); `snark-cli` `InitCommand.kt` (new: `snark init`), `Main.kt`
+  (subcommands `init`, `check`, `build`), `SnarkCliTest.kt`; README templates and READMEs of both modules;
+  `CHANGELOG.md`
+- Tests: `initCreatesAPackageThatChecksAndBuilds`: `snark init "Quantum Notes" --profile <example> --lang en`
+  gives `id: quantum-notes`, the profile id and `language: en` with the template comments kept, and
+  `.gitignore`, `.gitattributes`, `.snarkignore` and the template files; a second `init` is refused (code 2), with
+  `--force --id other` it succeeds; `check --offline` gives code 0 and no `ERROR` (the expected list of unfilled
+  required fields is empty, see below); `build --format html,jats` gives code 0 and the files. By hand: the
+  installed `snark init` creates the package and prints the next steps; an unknown profile id is refused with the
+  lookup hint. `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - `SnarkCommands.init` is not `suspend` (it only copies files) and lives in `snark-agents` with the other
+    commands; it is not an operation of the catalog (R0-11: `init` stays outside the catalog).
+  - `id`, `profile` and `language` are replaced line by line in `document.yaml`, so the comments of the template
+    stay; a key the template does not have is added after its header comments.
+  - The default `id` is the directory name made an identifier; the default language is the template's.
+  - `.gitattributes` sets `* text=auto eol=lf` and marks images and PDF as binary: the version hash does not
+    normalize line ends, so a package checked out on Windows would otherwise get another hash.
+  - A package that can't be created (directory not empty, no template, bad id) gives exit code 2.
+- Findings outside the task scope:
+  - The template of the example profile fills every required field with a placeholder ("Article title",
+    "Name Surname"), so `manifest.required` passes on a package nobody has filled in. The spec expects the check to
+    list the unfilled fields; that needs empty required fields in the template or a placeholder check.
+  - The template's source `example2026` is never cited, and the check reports nothing for it offline.
+- Questions: should the template leave required fields empty (so `check` lists them), or should a check detect
+  template placeholders?

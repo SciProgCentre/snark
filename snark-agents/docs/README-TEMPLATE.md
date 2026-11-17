@@ -91,8 +91,10 @@ with a call gets it as progress notifications: `check` reports the rendering and
 
 ## Commands
 
-`SnarkCommands` holds the logic of package commands; operations and, later, the `snark` CLI call it, so both give
-the same result and write the same events:
+`SnarkCommands` holds the logic of package commands; operations and the `snark` CLI call it, so both give the
+same result and write the same events. `SnarkCommands.init(target, profile, InitOptions(id, language, force))`
+creates a package from the template of a profile; it is not an operation, as it creates a package rather than
+working on one.
 
 ```kotlin
 val report = SnarkCommands.check(context, pkg, profile, CheckOptions(offline = true, groups = setOf("manifest")))

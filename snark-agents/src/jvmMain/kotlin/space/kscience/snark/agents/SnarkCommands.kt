@@ -80,6 +80,17 @@ public object SnarkCommands {
     }
 
     /**
+     * Creates a package in [target] from the template of the journal [profile] (`template/` of the profile
+     * directory): copies its files, sets `id`, `profile` and `language` in `document.yaml` and adds `.gitignore`,
+     * `.gitattributes` and `.snarkignore`. Returns the package directory. It is not an operation of the catalog: it
+     * creates a package rather than working on one.
+     *
+     * @throws InitException if the package can't be created; the message tells why
+     */
+    public fun init(target: Path, profile: JournalProfile, options: InitOptions = InitOptions()): Path =
+        initPackage(target, profile, options)
+
+    /**
      * Builds the package [pkg] for the journal of [profile] into `build/snark/` of the package or
      * [BuildOptions.out]: the formats of [options] and the manifests `MANIFEST.sha256` and `build-manifest.json`.
      *

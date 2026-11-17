@@ -139,6 +139,9 @@
 - `snark-cli`: `snark check [DIR] --profile --offline --report --format json,html` over the operation
   `package.check`: writes `check-report.json` and `check-report.html`, prints errors and warnings with place and
   hint and a summary, exit code 1 on errors. `snark-check`: `CheckReportData.toReport()`, the inverse of `toData()`.
+- `snark-cli`: `snark init [DIR] --profile <id|path> --id --lang --force` creates a package from the profile
+  template (`SnarkCommands.init` in `snark-agents`): sets `id`, `profile` and `language`, keeps the comments of
+  `document.yaml`, adds `.gitignore`, `.gitattributes` and `.snarkignore`, and prints the next steps.
 - `snark-jats`: the module README has the mapping tables of the front matter, body and back matter and the list of
   `jats.*` diagnostics.
 - `snark-pdf`: `ChromiumPdfExporter` prints the reader PDF with Chromium headless (Chrome, Chromium or Edge from

@@ -32,6 +32,22 @@ Messages are in English. Exit codes:
 
 General options go before the command: `snark --quiet build`.
 
+## Init
+
+```text
+snark init [DIR] --profile <id|path> [--id <package-id>] [--lang ru] [--force]
+```
+
+Creates a package from the `template/` directory of a journal profile: copies its files, sets `id` (the directory
+name by default), `profile` and `language` in `document.yaml`, and adds `.gitignore` (`build/`, `.snark/`),
+`.gitattributes` (`\n` line ends, so the version hash is the same on every system) and `.snarkignore`. A profile
+is a directory or an identifier looked up as for a package. A directory that is not empty is refused without
+`--force`. The command prints the next steps.
+
+```shell
+snark init my-article --profile examples/profiles/snark-journal-se --lang en
+```
+
 ## Check
 
 ```text
