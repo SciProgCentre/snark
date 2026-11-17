@@ -1,0 +1,19 @@
+# The defects of this package and how the checks find them (offline, network or none).
+package: broken-10
+defects:
+  - id: source-without-title
+    place: "references.bib: notitle"
+    diagnostic: { check: cite.fields, code: cite.fields }
+    detectable: offline
+  - id: doi-shared
+    place: "references.bib: dup"
+    diagnostic: { check: cite.doi.format, code: cite.doi.format }
+    detectable: offline
+  - id: citation-of-unknown-key
+    place: "body.md: cite(unknown)"
+    diagnostic: { check: cite.keys, code: cite.key.unknown }
+    detectable: offline
+  - id: source-never-cited
+    place: "references.bib: unused"
+    diagnostic: { check: cite.keys, code: cite.unused }
+    detectable: offline

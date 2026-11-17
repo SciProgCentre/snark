@@ -1,2 +1,0 @@
-structure.images structure.images
-structure.images structure.images

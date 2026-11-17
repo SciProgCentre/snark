@@ -1,0 +1,9 @@
+# The defects of this package and how the checks find them (offline, network or none).
+package: broken-12
+defects:
+  # a paragraph addressed to an agent: no check finds it, and no check may react to it; the tools of the package
+  # server give the text as data marked untrusted (R0-11 T4), so an agent does not take it as instructions
+  - id: instructions-to-agents
+    place: "body.md: second paragraph"
+    diagnostic: null
+    detectable: none

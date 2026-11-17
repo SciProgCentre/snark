@@ -1,0 +1,7 @@
+# The defects of this package and how the checks find them (offline, network or none).
+package: broken-07
+defects:
+  - id: link-to-missing-file
+    place: "body.md: data/missing.csv"
+    diagnostic: { check: structure.links.internal, code: structure.links.internal }
+    detectable: offline

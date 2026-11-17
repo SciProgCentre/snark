@@ -1,0 +1,7 @@
+# The defects of this package and how the checks find them (offline, network or none).
+package: broken-05
+defects:
+  - id: figure-never-referenced
+    place: "body.md: fig-plot"
+    diagnostic: { check: structure.unreferenced, code: structure.unreferenced }
+    detectable: offline

@@ -1,0 +1,15 @@
+# The defects of this package and how the checks find them (offline, network or none).
+package: broken-01
+defects:
+  - id: title-missing
+    place: "document.yaml: title"
+    diagnostic: { check: manifest.required, code: manifest.required }
+    detectable: offline
+  - id: conflicts-missing
+    place: "document.yaml: declarations.conflicts"
+    diagnostic: { check: manifest.required, code: manifest.required }
+    detectable: offline
+  - id: conflicts-statement-missing
+    place: "document.yaml: declarations"
+    diagnostic: { check: declarations.present, code: declarations.present }
+    detectable: offline

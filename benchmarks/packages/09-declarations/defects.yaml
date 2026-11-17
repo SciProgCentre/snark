@@ -1,0 +1,19 @@
+# The defects of this package and how the checks find them (offline, network or none).
+package: broken-09
+defects:
+  - id: ai-without-statement
+    place: "document.yaml: declarations.ai"
+    diagnostic: { check: declarations.ai, code: declarations.ai }
+    detectable: offline
+  - id: ai-without-tools
+    place: "document.yaml: declarations.ai"
+    diagnostic: { check: declarations.ai, code: declarations.ai }
+    detectable: offline
+  - id: conflicts-statement-missing
+    place: "document.yaml: declarations"
+    diagnostic: { check: declarations.present, code: declarations.present }
+    detectable: offline
+  - id: conflicts-missing
+    place: "document.yaml: declarations.conflicts"
+    diagnostic: { check: manifest.required, code: manifest.required }
+    detectable: offline

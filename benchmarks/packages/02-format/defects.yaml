@@ -1,0 +1,15 @@
+# The defects of this package and how the checks find them (offline, network or none).
+package: broken-02
+defects:
+  - id: license-not-spdx
+    place: "document.yaml: license"
+    diagnostic: { check: manifest.format, code: manifest.format }
+    detectable: offline
+  - id: orcid-check-digit
+    place: "document.yaml: contributors[0].orcid"
+    diagnostic: { check: manifest.format, code: manifest.format }
+    detectable: offline
+  - id: email-invalid
+    place: "document.yaml: contributors[0].email"
+    diagnostic: { check: manifest.format, code: manifest.format }
+    detectable: offline

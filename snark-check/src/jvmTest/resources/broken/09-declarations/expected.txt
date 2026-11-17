@@ -1,4 +1,0 @@
-declarations.ai declarations.ai
-declarations.ai declarations.ai
-declarations.present declarations.present
-manifest.required manifest.required

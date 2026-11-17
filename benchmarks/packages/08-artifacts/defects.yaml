@@ -1,0 +1,11 @@
+# The defects of this package and how the checks find them (offline, network or none).
+package: broken-08
+defects:
+  - id: artifact-on-a-branch
+    place: "document.yaml: artifacts[0].ref"
+    diagnostic: { check: artifacts.immutable, code: artifacts.immutable }
+    detectable: offline
+  - id: artifact-without-license
+    place: "document.yaml: artifacts[0]"
+    diagnostic: { check: artifacts.license, code: artifacts.license }
+    detectable: offline

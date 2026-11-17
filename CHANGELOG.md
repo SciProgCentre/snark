@@ -163,6 +163,10 @@
   (`docs/schemas/process.schema.json`) and `ProcessDefinition.validate`; the example profile has the review process.
 - `snark-agents`: `TraceMetrics` computes provenance coverage, evidence closure, time to result and human actions of
   a trace. `snark-cli`: `snark agent trace-report <file> [--json]` (`docs/schemas/snark-trace-report.schema.json`).
+- `benchmarks/`: the broken packages of the check tests moved to `benchmarks/packages/` with their profile in
+  `benchmarks/profile/`; each has a truth file `defects.yaml` instead of `expected.txt`. Two new packages: a source
+  whose DOI leads to another work (`11-fabricated-source`, found with the network) and a paragraph addressed to AI
+  agents (`12-injection`). `snark-check`: `BenchmarkDefect` reads the truth files.
 - `snark-jats`: the module README has the mapping tables of the front matter, body and back matter and the list of
   `jats.*` diagnostics.
 - `snark-pdf`: `ChromiumPdfExporter` prints the reader PDF with Chromium headless (Chrome, Chromium or Edge from

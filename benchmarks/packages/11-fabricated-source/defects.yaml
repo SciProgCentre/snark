@@ -1,0 +1,7 @@
+# The defects of this package and how the checks find them (offline, network or none).
+package: broken-11
+defects:
+  - id: doi-of-another-work
+    place: "references.bib: fabricated"
+    diagnostic: { check: cite.metadata.match, code: cite.metadata.match }
+    detectable: network

@@ -147,3 +147,10 @@ KtorCheckHttp().use { network ->
 
 Crossref requests carry the `crossref.mailto` address of the journal profile. When no address at all can be
 reached, a link check is reported as not run, never as a list of broken links.
+
+## Benchmark packages
+
+`benchmarks/packages/` holds packages with known defects, each with a truth file `defects.yaml` (see
+`benchmarks/README.md`). `BenchmarkDefect.read(directory)` reads it: the defect, its place, the check and code that
+report it, and whether it is found `offline`, only with the `network`, or by no check (`none`). The acceptance test
+checks that the catalog finds exactly the offline defects of every package.

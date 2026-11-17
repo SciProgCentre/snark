@@ -1,0 +1,11 @@
+# The defects of this package and how the checks find them (offline, network or none).
+package: broken-06
+defects:
+  - id: image-without-alt
+    place: "body.md: figures/plot.png"
+    diagnostic: { check: structure.images, code: structure.images }
+    detectable: offline
+  - id: image-file-missing
+    place: "body.md: figures/none.png"
+    diagnostic: { check: structure.images, code: structure.images }
+    detectable: offline

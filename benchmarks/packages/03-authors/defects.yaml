@@ -1,0 +1,11 @@
+# The defects of this package and how the checks find them (offline, network or none).
+package: broken-03
+defects:
+  - id: abstract-too-long
+    place: "document.yaml: abstract"
+    diagnostic: { check: manifest.abstract.length, code: manifest.abstract.length }
+    detectable: offline
+  - id: authors-and-contributors
+    place: "document.yaml: authors"
+    diagnostic: { check: manifest.authors.alias, code: manifest.authors.alias }
+    detectable: offline

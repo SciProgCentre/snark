@@ -1,0 +1,7 @@
+# The defects of this package and how the checks find them (offline, network or none).
+package: broken-04
+defects:
+  - id: unknown-label
+    place: "body.md: ref(sec-none)"
+    diagnostic: { check: structure.labels, code: ref.unknown }
+    detectable: offline

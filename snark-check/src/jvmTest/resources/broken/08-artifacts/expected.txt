@@ -1,2 +1,0 @@
-artifacts.immutable artifacts.immutable
-artifacts.license artifacts.license

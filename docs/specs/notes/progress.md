@@ -2516,3 +2516,28 @@ one online build on each machine until the JS target question is decided.
   - The `run` header event of concept 10.6 (run id, agent and version, initiator, rights, budget) has no fields in
     the event v0; splitting a log into runs needs them.
 - Questions: none
+
+## R0-11 T10 — 2026-11-17
+
+- Status: done
+- Changed: `benchmarks/` (new): the ten broken packages of R0-07 moved from `snark-check/src/jvmTest/resources/broken`
+  to `benchmarks/packages/`, their profile to `benchmarks/profile/`; `defects.yaml` in every package instead of
+  `expected.txt`; new packages `11-fabricated-source` and `12-injection`; `README.md` rewritten. `snark-check`
+  `BenchmarkDefects.kt` (new: `BenchmarkDefect.read`), `AcceptanceTest.kt`; `snark-cli` `SnarkCliTest.kt`; README
+  template and README of `snark-check`; `CHANGELOG.md`
+- Tests: `AcceptanceTest.brokenPackagesGiveExactlyTheExpectedCodes` on 12 packages: the offline results equal the
+  offline defects of `defects.yaml` (the injection package gives none), a network defect's check is `NOT_RUN`
+  offline; `theNetworkFindsTheSourceWhoseDoiLeadsToAnotherWork` (tag `external`, skipped when Crossref does not
+  answer) finds `cite.metadata.match` for the fabricated source — it ran and passed here.
+  `SnarkCliTest.checkFindsTheOfflineDefectsOfTheBenchmarkPackages`: `snark check --offline` on the 12 packages.
+  `./gradlew check --offline`: passed.
+- Deviations from the spec:
+  - `defects.yaml`: `package`, and per defect `id`, `place` (text), `diagnostic` (`check`, `code`; `null` for a
+    defect no check finds) and `detectable` (`offline`, `network`, `none`).
+  - The fabricated source uses the real DOI `10.1038/nature14539` ("Deep learning", Nature 2015) with another title
+    and the same year, so only the title mismatch is reported.
+  - The injection package is checked for having no results; its expected behaviour in the tools (`untrusted: true`)
+    is R0-11 T4, which is not done yet.
+  - The benchmark profile lives in `benchmarks/profile/`, next to `packages/`.
+- Findings outside the task scope: none
+- Questions: none

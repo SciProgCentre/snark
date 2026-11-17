@@ -22,6 +22,7 @@ import kotlin.io.path.readLines
 import kotlin.io.path.readText
 import kotlin.io.path.writeText
 import kotlinx.serialization.json.Json
+import space.kscience.snark.check.BenchmarkDefect
 import space.kscience.snark.check.CheckReportData
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -79,11 +80,11 @@ class SnarkCliTest {
     }
 
     @Test
-    fun checkReportsTheBrokenPackagesOfTheCheckCatalog(@TempDir reports: Path) {
+    fun checkFindsTheOfflineDefectsOfTheBenchmarkPackages(@TempDir reports: Path) {
         val context = { Context { plugin(SnarkHtml); plugin(SnarkCite); plugin(SnarkAgents) } }
-        val root = Path("../snark-check/src/jvmTest/resources/broken")
-        val packages = root.listDirectoryEntries().filter { it.isDirectory() && it.name != "profile" }.sorted()
-        assertEquals(10, packages.size)
+        val root = Path("../benchmarks")
+        val packages = root.resolve("packages").listDirectoryEntries().filter { it.isDirectory() }.sorted()
+        assertEquals(12, packages.size)
         val codes = packages.map { directory ->
             val report = reports.resolve(directory.name)
             val stdout = StringBuilder()
@@ -92,9 +93,10 @@ class SnarkCliTest {
                 listOf("check", directory.toString(), "--offline", "--profile", root.resolve("profile").toString(), "--report", report.toString(), "--events", report.resolve("events.jsonl").toString()),
                 { stdout.append(it) }, { stderr.append(it) }, context,
             )
-            // the JSON report has the results the check catalog gives for the package
+            // the JSON report has exactly the defects of the package that are found offline
             val data = Json.decodeFromString(CheckReportData.serializer(), report.resolve(JSON_REPORT).readText())
-            val expected = directory.resolve("expected.txt").readLines().filter { it.isNotBlank() }.sorted()
+            val expected = BenchmarkDefect.read(directory).filter { it.detectable == BenchmarkDefect.OFFLINE }
+                .map { "${it.check} ${it.code}" }.sorted()
             assertEquals(expected, data.results.filter { it.severity != "not_run" }.map { "${it.check} ${it.code}" }.sorted(), directory.name)
             assertTrue(report.resolve(HTML_REPORT).isRegularFile(), directory.name)
 
