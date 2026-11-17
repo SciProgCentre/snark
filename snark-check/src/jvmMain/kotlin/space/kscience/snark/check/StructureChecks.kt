@@ -1,6 +1,7 @@
 package space.kscience.snark.check
 
 import org.jsoup.nodes.Element
+import space.kscience.snark.pkg.listPackageFiles
 import space.kscience.dataforge.meta.Meta
 import space.kscience.dataforge.meta.get
 import space.kscience.dataforge.meta.int
@@ -107,7 +108,7 @@ public object StructureImagesCheck : PackageCheck {
     override val network: Boolean = false
 
     override suspend fun run(context: CheckContext, config: Meta): List<Diagnostic> = buildList {
-        val files = context.pkg.files.map { it.path }.toSet()
+        val files = context.currentFiles()
         val minWidth = config["minWidth"].int
         val minHeight = config["minHeight"].int
         val fragments = context.document.fragments()
@@ -146,7 +147,7 @@ public object StructureInternalLinksCheck : PackageCheck {
     override val network: Boolean = false
 
     override suspend fun run(context: CheckContext, config: Meta): List<Diagnostic> {
-        val files = context.pkg.files.map { it.path }
+        val files = context.currentFiles()
         val fragments = context.document.fragments()
         return context.document.body.select("a[href]").mapNotNull { link ->
             val href = link.attr("href")
@@ -166,3 +167,10 @@ public object StructureInternalLinksCheck : PackageCheck {
 public val structureChecks: List<PackageCheck> = listOf(
     StructureLabelsCheck, StructureMathCheck, StructureUnreferencedCheck, StructureImagesCheck, StructureInternalLinksCheck,
 )
+
+/**
+ * Paths of the files of the package as they are now: rendering may have added files to the package since it was
+ * read (a diagram drawn into `figures/generated/`), and they are files of the package as well.
+ */
+internal fun CheckContext.currentFiles(): Set<String> =
+    pkg.files.map { it.path }.toSet() + listPackageFiles(pkg.root).map { it.path }

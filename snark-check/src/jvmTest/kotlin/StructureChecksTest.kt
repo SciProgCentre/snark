@@ -22,7 +22,7 @@ class StructureChecksTest {
 
     // every check has a good case next to a bad one; only the bad ones may be reported
     private val body = """
-        <figure id="fig-a"><img src="figures/a.png" alt="Plot"></figure>
+        <figure id="fig-a"><img src="figures/a.png" alt="Plot"><img src="figures/generated/d1.svg" alt="Drawn"></figure>
         <figure id="fig-b"><img src="figures/small.png" alt="Tiny"><img src="figures/missing.png" alt="Lost"></figure>
         <table id="tab-c"><tr><td>1</td></tr></table>
         <p id="eq-d">Unreferenced equations are fine. <img src="figures/a.png"></p>
@@ -58,6 +58,8 @@ class StructureChecksTest {
             },
             document = document(body, labels, listOf(ReferenceUse("fig-a", "intro")), diagnostics),
         )
+        // a diagram drawn while the package was rendered, after it was read, is a file of the package too
+        root.resolve("package/figures/generated").createDirectories().resolve("d1.svg").writeText("<svg/>")
         val results = runChecks(context, structureChecks).results
         assertTrue(results.all { !it.diagnostic.hint.isNullOrBlank() })
 

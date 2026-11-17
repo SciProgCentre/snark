@@ -2729,3 +2729,15 @@ one online build on each machine until the JS target question is decided.
     `jats.issn.missing` warning): the benchmark profile has no ISSN.
 - Questions: should the `structure.images` false error on newly drawn diagrams be fixed before G0 (it affects the
   first check after a diagram is added)?
+
+## R0-10 T10 preparation: diagram files in the structure checks — 2026-11-17
+
+- Status: done (owner decision 2026-11-17: fix the finding of T9 before the gate)
+- Changed: `snark-check` `StructureChecks.kt` (`structure.images` and `structure.links.internal` use
+  `CheckContext.currentFiles()`: the files read with the package and the files of the directory after rendering),
+  `StructureChecksTest.kt` (an image drawn after the package was read); `CHANGELOG.md`
+- Tests: `structureProblemsAreReported` with a `figures/generated/d1.svg` written after the package was read: not
+  reported. By hand: the guide package with its diagram SVG deleted gives 0 errors on the first check (before: 1).
+  `./gradlew :snark-check:jvmTest --offline`: passed.
+- Deviations from the spec: the check report keeps the version hash of the package as read; the drawn file
+  changes the version, as a build does (commit `figures/generated/`).

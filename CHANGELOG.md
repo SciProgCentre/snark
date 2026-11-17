@@ -274,6 +274,9 @@
 
 ### Fixed
 
+- `snark-check`: `structure.images` and `structure.links.internal` compared with the files of the package as it
+  was read, so the first check after a Mermaid diagram was added reported the SVG drawn during that check as "not
+  a file of the package"; they now take the files as they are after rendering.
 - `snark-agents`: `snarkContext()` gave the same named context on every call, and DataForge hands out a named
   context again after it is closed: a second task run in a Gradle daemon (or a run after `snarkPackageMcp`) failed
   with "Plugin dependency must not be called eagerly". Every call now gives a new context.
