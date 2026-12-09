@@ -3058,3 +3058,23 @@ three-topology comparison of reference targets in `ArticleGoldenTest`.
     no author (`cite.fields`).
 - Questions: should the profile of MDPI number sections hierarchically (6.5)? That needs a change of the counter
   design that was rejected before (continuous counters), so it is left to the owner.
+
+## R1-14 T3 — 2026-12-09
+
+- Status: done, except `profileHours`, which only the owner can give
+- Changed: `scripts/paper-retarget.mjs` (new), `docs/specs/notes/paper-eval.md` (new: the retargeting section),
+  `CHANGELOG.md`
+- Tests: `node scripts/paper-retarget.mjs`: 0 source lines changed; all 10 builds exit 0; diagnostics differ only by
+  3 `manifest.required` errors under `snark-journal-se` (Russian title, abstract, keywords); median build time
+  7.2 s (`mdpi-technologies`) and 7.4 s (`snark-journal-se`). The numbers are in `notes/paper-eval.md`.
+  `./gradlew check`: passed.
+- Deviations from the spec: the script is in Node (`.mjs`), which `scripts/g0.sh` already needs, not in Bash: it
+  times the builds and compares JSON. The profiles take turns in the five runs: built in a row, the first profile was
+  3 s slower on a loaded machine. `profileHours` is `null` in the JSON and a placeholder in the note: the MDPI profile
+  was written in R1-14 T1 by the assistant, and the time between the commits includes a pause, so it is not a
+  measure. Beyond the spec, the JSON also counts captions without a prefix (`captionsWithoutPrefix`), since that is
+  how a profile that does not cover a counter shows itself.
+- Findings outside the task scope: `snark-journal-se` has no caption prefix for `corollary` and `assumption` (the
+  paper's three captions are bare numbers), and no diagnostic reports a counter without a rule. The MDPI profile has
+  no theme (stylesheets), so its HTML is unstyled.
+- Questions: how many hours did writing the MDPI profile take (`profileHours`)?

@@ -272,6 +272,9 @@
 - `examples/packages/snark-model`: the paper "Typed Content Trees, Derivation Graphs and Late Link Binding" for MDPI
   Technologies as a package of the `mdpi-technologies` profile (sections, figures, 89 sources, numbered statements);
   `PaperPackageTest` checks that its numbers agree in HTML, JATS and PDF.
+- `scripts/paper-retarget.mjs`: builds the paper package under `mdpi-technologies` and `snark-journal-se` (five times
+  each, taking turns), checks it under each and writes `build/paper-eval/retarget.json` (changed source lines, profile
+  lines, diagnostics that differ, build time, captions without a prefix).
 
 ### Changed
 
