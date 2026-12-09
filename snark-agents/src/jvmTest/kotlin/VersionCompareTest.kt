@@ -70,6 +70,15 @@ class VersionCompareTest {
         // the figure is rendered as before: a guarantee of the claim class holds for it
         assertTrue(result.rendered.none { it.key == "fig-plot" || it.key == "artifact/1" }, result.rendered.toString())
 
+        // the report for the author states what the class guarantees, in the language of the package
+        val report = result.toMarkdown()
+        assertTrue(
+            report.startsWith("## Revision class: claim\n\nObservations and processing did not change.\n") &&
+                    "- `def-rate` (statement, claim): changed\n" in report && "### What the edit may change (4 nodes)\n" in report,
+            report,
+        )
+        assertTrue("Наблюдения и обработка не изменились." in result.toMarkdown("ru"))
+
         // the event names both versions
         val event = events.events.single()
         assertEquals(result.new to listOf(result.old), event.target to event.related)

@@ -3309,3 +3309,24 @@ three-topology comparison of reference targets in `ArticleGoldenTest`.
 - Findings outside the task scope: through MCP, `compare_versions` reads and renders any directory the server can
   read, and rendering writes generated files (diagrams, the formula cache) into it.
 - Questions: should MCP `compare_versions` accept only directories under the package or a configured root?
+
+## R1-13 T4 — 2026-12-09
+
+- Status: done
+- Changed: `snark-agents` `RevisionReport.kt` (new: `VersionComparison.toMarkdown(language)`, built with kotmark),
+  `snark-cli` `CompareCommand.kt` (`--format text|md`); READMEs of `snark-agents` and `snark-cli` (templates and
+  regenerated), `VersionCompareTest.kt`, `SnarkCliTest.kt`, `CHANGELOG.md`
+- Tests: `VersionCompareTest`: the report of a claim edit starts with "## Revision class: claim" and "Observations and
+  processing did not change.", lists `def-rate` and the 4 nodes of ↑Δ; in Russian it has "Наблюдения и обработка не
+  изменились.". `SnarkCliTest`: `snark compare --format md` of the Russian example article with itself prints
+  "## Класс правки: нет" and "Ни один узел не изменился.". `./gradlew check`: passed.
+- Deviations from the spec: the spec gives the sentence for `surface` and `claim`; by the same rule (at class k no
+  node of a higher kind changed) `processed` gets "observations did not change", and `observation` says that no kind is
+  guaranteed. An edit without a class lists its new `kind.against-evidence` problems; an empty Δ says that no node
+  changed. The report is in Russian for a package with `language: ru` and in English otherwise. It is a function of
+  the result, so R2-03 and an MCP client can make it from `compare_versions` too.
+- Findings outside the task scope: on Windows the CLI writes its output in the code page of the system, not in UTF-8
+  (`System.out`): `snark compare --format md > reply.md` of a Russian article gives a cp1251 file, and any Russian
+  text in other commands is affected the same way. Running with `-Dstdout.encoding=UTF-8` (for example through
+  `JAVA_OPTS`) avoids it; the CLI could set UTF-8 output itself.
+- Questions: should the CLI always write UTF-8?

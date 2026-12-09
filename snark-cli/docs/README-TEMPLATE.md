@@ -173,13 +173,17 @@ sec-model (section)  fragment/model.intro -> sec-model
 ## Comparing versions
 
 ```text
-snark compare <old> [NEW] [--old-profile <dir>] [--json]
+snark compare <old> [NEW] [--old-profile <dir>] [--format text|md] [--json]
 ```
 
 Compares an old version with the package in `NEW` (the current directory by default). `<old>` is a package
 directory or a git reference such as `HEAD~1`; a reference is taken from the repository of the package with
 `git archive`, with the journal profile if it is in the same repository. The command prints the class of the edit,
 the changed nodes and the size of the impact (`--json`: `version-compare.schema.json`).
+`--format md` prints a report for the author in the language of the package, to quote in an answer to reviewers:
+the class with what it guarantees (`surface`: observations, processing and claims did not change; `claim`:
+observations and processing did not change; `processed`: observations did not change), the changed nodes and what
+the edit may change, with paths.
 
 ```text
 Class: claim

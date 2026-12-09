@@ -217,6 +217,9 @@ class SnarkCliTest {
         val (compareCode, compare) = run("compare", article, article, "--events", events)
         assertEquals(ExitCode.OK, compareCode)
         assertTrue("Class: none: no node changed\nChanged nodes (0):\n" in compare, compare)
+        // the report for the author is in the language of the article
+        val report = run("compare", article, article, "--format", "md", "--events", events).second
+        assertEquals("## Класс правки: нет\n\nНи один узел не изменился.\n", report)
     }
 
     @Test

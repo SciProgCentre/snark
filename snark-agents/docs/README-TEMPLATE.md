@@ -277,6 +277,7 @@ changed, `numbersOnly` if only their numbers moved: at class k, no node of a hig
 val result = runner.call("version.compare", session, CompareInput(old = "../old"), CompareInput.serializer(), VersionComparison.serializer())
 result.revisionClass              // "claim"
 result.delta                      // fragment/results changed, def-rate changed
+result.toMarkdown("en")           // "## Revision class: claim" and what the class guarantees, for the author
 ```
 
 The API is in the `space.kscience.snark.agents` package.

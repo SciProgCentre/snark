@@ -5,11 +5,14 @@ import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.UsageError
 import com.github.ajalt.clikt.parameters.arguments.argument
 import com.github.ajalt.clikt.parameters.arguments.default
+import com.github.ajalt.clikt.parameters.options.default
 import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
+import com.github.ajalt.clikt.parameters.types.choice
 import com.github.ajalt.clikt.parameters.types.path
 import space.kscience.snark.agents.CompareInput
 import space.kscience.snark.agents.VersionComparison
+import space.kscience.snark.agents.toMarkdown
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.zip.ZipInputStream
@@ -22,13 +25,18 @@ import kotlin.io.path.outputStream
 
 // LLM generated code: the `snark compare` command (R1-13 T3)
 
-/** `snark compare <old> [NEW] [--profile <path>] [--old-profile <path>] [--json]`: the operation `version.compare`. */
+/**
+ * `snark compare <old> [NEW] [--profile <path>] [--old-profile <path>] [--format text|md] [--json]`: the operation
+ * `version.compare`. `--format md` prints the report for the author in the language of the package.
+ */
 internal class CompareCommand(private val terminal: Terminal) : CliktCommand(name = "compare") {
     val old: String by argument("OLD", help = "The old version: a package directory or a git reference, such as HEAD~1")
     val directory: Path by argument("NEW", help = "The package directory of the new version").path().default(Path("."))
     val profile: Path? by option("--profile", help = "The journal profile directory").path()
     val oldProfile: Path? by option("--old-profile", help = "The journal profile directory of the old version").path()
     val events: Path? by option("--events", help = "The event log, .snark/events.jsonl of the package by default").path()
+    val format: String by option("--format", help = "text (default) or md: the report for the author in Markdown")
+        .choice("text", "md").default("text")
     val json: Boolean by option("--json", help = "Print one JSON document to stdout; messages go to stderr").flag()
 
     override fun help(context: Context): String =
@@ -43,7 +51,11 @@ internal class CompareCommand(private val terminal: Terminal) : CliktCommand(nam
                 ?: fromGit(old, session.operationContext.pkg.root, session.operationContext.profile.root, temporary)
             val result = session.run("version.compare", input, CompareInput.serializer(), VersionComparison.serializer())
             result.newViolations.forEach { session.report(it.severity, it.code, it.message, it.fragment, it.line, it.hint) }
-            if (json) terminal.out(cliJson.encodeToString(VersionComparison.serializer(), result) + "\n") else print(result)
+            when {
+                json -> terminal.out(cliJson.encodeToString(VersionComparison.serializer(), result) + "\n")
+                format == "md" -> terminal.out(result.toMarkdown(session.operationContext.pkg.descriptor.language))
+                else -> print(result)
+            }
         } finally {
             Files.walk(temporary).use { paths -> paths.sorted(Comparator.reverseOrder()).toList() }.forEach(Files::delete)
         }
