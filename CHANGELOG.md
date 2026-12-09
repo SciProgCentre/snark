@@ -259,6 +259,9 @@
 
 ### Changed
 
+- `snark-html`, `snark-ktor`: a static site and a Ktor server write the same page metadata keys `page.name` (full name
+  of the page) and `page.route` (name in its site), see `SiteContext.withPageNames`. They replace the static key `name`
+  and the Ktor key `route`; Ktor keeps the topology-dependent `host` and `path`.
 - `snark-documents`: `ownerOf` gives the figure, not the caption paragraph, for a label in a Markdown caption
   (`figcaption > p`); the agent operation `object.get` returns the whole figure with its caption.
 - `examples/document`: the article manifest has package fields (`id`, `version`, `license`, `language`,

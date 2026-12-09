@@ -137,6 +137,7 @@ internal val topologySite = HtmlSite {
                 val page = contextOf<PageContextWithData>()
                 p { id = "post"; targetLink(resolveSmartRef("#post"), "sub/blog/first", "This post") }
                 p { targetLink(page.homeRef, "sub", "Home of the sub-site") }
+                fragment(resolvePageFragment("meta")!!)
             }
         }
         site("inner") {

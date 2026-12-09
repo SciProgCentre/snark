@@ -3,9 +3,7 @@ package space.kscience.snark.html
 import space.kscience.dataforge.context.ContextAware
 import space.kscience.dataforge.data.*
 import space.kscience.dataforge.io.Binary
-import space.kscience.dataforge.meta.Meta
-import space.kscience.dataforge.meta.get
-import space.kscience.dataforge.meta.string
+import space.kscience.dataforge.meta.*
 import space.kscience.dataforge.names.Name
 import space.kscience.dataforge.names.NameToken
 import space.kscience.dataforge.names.parseAsName
@@ -85,7 +83,24 @@ public interface SiteContext : SnarkContext, ContextAware {
         public val SITE_META_KEY: Name = Name.of("site")
         public val INDEX_PAGE_TOKEN: NameToken = NameToken("index")
         public val UP_PAGE_TOKEN: NameToken = NameToken("..")
+
+        /** Page meta key: the full name of the page from the root site (`sub.blog.first`), the same in every topology. */
+        public val PAGE_NAME_KEY: Name = Name.of("page", "name")
+
+        /** Page meta key: the name of the page in its site with its `route {}` blocks (`blog.first`), as [PageContext.pageRoute]. */
+        public val PAGE_ROUTE_KEY: Name = Name.of("page", "route")
     }
+}
+
+/**
+ * [pageMeta] with the topology-independent keys [SiteContext.PAGE_NAME_KEY] and [SiteContext.PAGE_ROUTE_KEY] of the
+ * page at [route] of this site. Each rendering context writes them, so a fragment that reads them gives the same
+ * output in a static site and on a server.
+ */
+public fun SiteContext.withPageNames(route: Name, pageMeta: Meta): Meta = pageMeta.copy {
+    val pageRoute = siteRoute + route
+    SiteContext.PAGE_NAME_KEY put (Name.of(*path.toTypedArray()) + pageRoute).toString()
+    SiteContext.PAGE_ROUTE_KEY put pageRoute.toString()
 }
 
 context(site: SiteContext)

@@ -111,10 +111,10 @@ internal class KtorSiteContext(
                 port = request.origin.serverPort
             }
 
-            val modifiedPageMeta = pageMeta.copy {
+            // `host` and `path` depend on the topology: fragments should not read them
+            val modifiedPageMeta = withPageNames(route, pageMeta).copy {
                 "host" put hostUrl.buildString()
                 "path" put path.map { it.asValue() }.asValue()
-                "route" put (siteRoute + route).toString()
             }
 
             val pageContext = KtorPageContext(

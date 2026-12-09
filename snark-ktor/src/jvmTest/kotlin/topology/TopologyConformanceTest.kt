@@ -10,7 +10,6 @@ import kotlinx.serialization.json.*
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
-import org.junit.jupiter.api.Disabled
 import space.kscience.dataforge.context.Context
 import space.kscience.dataforge.context.request
 import space.kscience.snark.html.SnarkHtml
@@ -54,15 +53,21 @@ class TopologyConformanceTest {
             "sub/inner", // T6: a sub-site of the second level
             "", // T6a: links to the index pages of `route {}` blocks and sub-sites
             "assets", // T7: locators in every position
+            "meta", // T8: the same page metadata keys
         )
         assertEquals(emptyList(), result.mismatches.filter { it.page in fixed }, "Mismatches")
         assertEquals(emptyList(), result.leaks.filter { it.page in fixed }, "Leaks")
         val violations = result.static.violations + result.ktor.violations
         assertEquals(emptyList(), violations.filter { it.page in fixed }, "Violations")
+        // T8: the page metadata of a page in a `route {}` block of a sub-site
+        listOf(result.static, result.ktor).forEach { topology ->
+            val page = topology.documents.getValue("sub/blog/first")
+            assertEquals("sub.blog.first", page.selectFirst("p.page-name")?.text(), topology.id)
+            assertEquals("blog.first", page.selectFirst("p.page-route")?.text(), topology.id)
+        }
     }
 
     @Test
-    @Disabled("Known defect F4, fixed by R1-11 T8")
     fun topologiesAgree() {
         assertEquals(emptyList(), result.mismatches, "Mismatches")
         assertEquals(emptyList(), result.leaks, "Leaks")

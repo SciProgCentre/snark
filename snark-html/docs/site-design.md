@@ -120,7 +120,9 @@ public fun interface HtmlPage {
 ```
 
 It uses HTML tag as a root element and has contextual access to page data and page context. Page context allows the following actions:
-* Page metadata with `pageMeta` property.
+* Page metadata with `pageMeta` property. Every rendering target sets `page.name` (the full name of the page,
+  `sub.blog.first`) and `page.route` (its name in its site, `blog.first`). A Ktor server also sets `host` and `path`;
+  they depend on the topology, so fragments should not read them.
 * Page route name with `pageRoute` property: the page name in its site, including the enclosing `route {}` blocks
   (`blog.first` for page `first` in `route("blog")`), the same in a static site and on a server.
 * Resolve link reference on page site: `resolveRef(ref: String, targetSite: SiteContext = site)`. Could reference other sites on the same server if `targetSite` is provided.

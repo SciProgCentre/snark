@@ -2909,3 +2909,24 @@ one online build on each machine until the JS target question is decided.
     in one line (`${resolveRef("a")} ${resolveRef("b")}`) may be read as one.
   - A `snark://` link with a comma and no space in a `srcset` (`a.png,b.png`) is still read as one link.
 - Questions: none
+
+## R1-11 T8 — 2026-12-09
+
+- Status: done
+- Changed: `snark-html` `SiteContext.kt` (`PAGE_NAME_KEY`, `PAGE_ROUTE_KEY`, `SiteContext.withPageNames`),
+  `StaticSiteContext.kt` and `snark-ktor` `KtorSiteContext.kt` (both write `page.name` and `page.route` through
+  `withPageNames`; Ktor keeps `host` and `path`), `snark-html/docs/site-design.md`, the test fragment `meta.html`
+  (reads `page.name` and `page.route`), `TopologySite.kt` (the fragment also on `sub/blog/first`),
+  `TopologyConformanceTest.kt` (`meta` in `fixedPagesConform`, values checked on `sub/blog/first`; `topologiesAgree`
+  enabled), `CHANGELOG.md`
+- Tests: `topologiesAgree` (now enabled) and `fixedPagesConform`: `page.name` is `sub.blog.first` and `page.route`
+  is `blog.first` in both topologies. `./gradlew check`: passed.
+- Numbers after T8: `mismatches` 0, `leaks` 0; violations 0 in both topologies (10 pages, 30 locator positions each).
+  No test of R1-11 is disabled any more.
+- Deviations from the spec: the values are defined here, as the spec names only the keys: `page.name` is the full
+  name from the root site (the source name p of Definition 11 of the manuscript), `page.route` is `pageRoute`. The
+  static key `name` and the Ktor key `route`, which had no readers in the repository, are replaced by them (listed
+  under "Changed" in `CHANGELOG.md`). `page.route` is also the key that `renderPages` reads from data metadata to
+  override a page route; the meaning is the same.
+- Findings outside the task scope: none
+- Questions: none

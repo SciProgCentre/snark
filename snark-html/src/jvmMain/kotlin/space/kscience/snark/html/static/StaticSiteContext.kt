@@ -109,9 +109,7 @@ internal class StaticSiteContext(
             return
         }
 
-        val modifiedPageMeta = pageMeta.toMutableMeta().apply {
-            "name" put route.toString()
-        }
+        val modifiedPageMeta = withPageNames(route, pageMeta)
 
         newPath.parent.createDirectories()
 
