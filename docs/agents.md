@@ -35,6 +35,9 @@ when its files change, so a call always sees the current version, and it writes 
 | `list_objects` | nodes of the article: fragments, sections, figures, tables, equations, listings, statements, references |
 | `get_object` | a node by key or address with its content: the Markdown of a fragment, the HTML or text of an item |
 | `find_references` | the nodes that refer to a node or cite it |
+| `get_graph` | the whole graph of the article: nodes and their links |
+| `find_impact` | what an edit of some nodes may change, with the path to each |
+| `find_basis` | what a node stands on, with the path to each; optionally only what it is made from |
 | `get_bibliography` | the reference list as it is shown |
 | `profile_requirements` | what the journal requires: fields, caption rules, citation style, checks |
 | `check` | the check report: errors and warnings with their place and hint, the reproducibility level |

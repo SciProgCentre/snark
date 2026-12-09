@@ -6,6 +6,8 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import space.kscience.snark.agents.BuildResult
+import space.kscience.snark.agents.ObjectClosure
+import space.kscience.snark.agents.ObjectGraph
 import space.kscience.snark.agents.TraceMetrics
 import space.kscience.snark.agents.jsonSchema
 import space.kscience.snark.check.CheckReportData
@@ -61,6 +63,15 @@ class JsonSchemaTest {
                 "snark-trace-report", "snark agent trace-report --json",
                 "The metrics of a trace: provenance coverage, evidence closure, time to result and human actions.",
                 TraceMetrics.serializer(),
+            ),
+            "object-graph" to schema(
+                "object-graph", "snark graph --json", "The research object as a graph, as the MCP tool get_graph returns it.",
+                ObjectGraph.serializer(),
+            ),
+            "object-closure" to schema(
+                "object-closure", "snark impact --json, snark basis --json",
+                "The nodes an edit may change or a node stands on, with paths, as the MCP tools find_impact and find_basis return them.",
+                ObjectClosure.serializer(),
             ),
         )
         val update = System.getProperty("snark.updateSchemas") == "true"

@@ -65,8 +65,8 @@ class McpToolsTest {
         val tools = client.listTools().tools
         assertEquals(
             listOf(
-                "build", "check", "event_append", "explain_diagnostic", "find_references", "get_bibliography", "get_object", "list_objects",
-                "package_info", "profile_requirements",
+                "build", "check", "event_append", "explain_diagnostic", "find_basis", "find_impact", "find_references",
+                "get_bibliography", "get_graph", "get_object", "list_objects", "package_info", "profile_requirements",
             ),
             tools.map { it.name }.sorted()
         )
@@ -92,6 +92,10 @@ class McpToolsTest {
         assertEquals(key, figure["node"]!!.jsonObject["key"]!!.jsonPrimitive.content)
         val users = tool("find_references", "key" to key).objects()
         assertTrue(users.isNotEmpty() && users.all { it["type"]!!.jsonPrimitive.content == "fragment" })
+        // an edit of a fragment that refers to the figure reaches the document; the graph has every node
+        val impact = tool("find_impact", "keys" to listOf(users.first()["key"]!!.jsonPrimitive.content)).structured()
+        assertContains(impact["nodes"]!!.jsonArray.map { it.jsonObject["node"]!!.jsonObject["key"]!!.jsonPrimitive.content }, "document")
+        assertContains(tool("get_graph").structured()["nodes"]!!.jsonArray.map { it.jsonObject["key"]!!.jsonPrimitive.content }, key)
         // a fragment is read as its Markdown source
         val fragment = tool("get_object", "key" to users.first()["key"]!!.jsonPrimitive.content).structured()
         assertEquals("source", fragment["format"]!!.jsonPrimitive.content)
@@ -134,7 +138,7 @@ class McpToolsTest {
         assertContains((denied.content.first() as TextContent).text, "`package.read`")
 
         // every call is in the event log
-        assertEquals(12, events.events.size)
+        assertEquals(14, events.events.size)
         assertEquals(listOf(Event.ERROR, Event.DENIED), events.events.takeLast(2).map { it.outcome })
         client.close()
         server.close()

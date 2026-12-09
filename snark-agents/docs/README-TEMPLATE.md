@@ -91,6 +91,9 @@ The plugin loads `SnarkCheck`, the check catalog.
 | `object.list` | `list_objects` | nodes of the article, optionally of one `type` |
 | `object.get` | `get_object` | a node by `key` or address, its links and content (`format`: `source`, `html`, `text`) |
 | `object.references` | `find_references` | nodes that refer to a node or cite it |
+| `object.graph` | `get_graph` | every node with its links, and the diagnostics of the graph |
+| `object.impact` | `find_impact` | ↑Δ: nodes an edit of the given `keys` may change, each with its path (effect DERIVE) |
+| `object.basis` | `find_basis` | ↓n: nodes a node `key` stands on, each with its path; `evidenceOnly` follows only `derived-from` and `transcludes` |
 | `bibliography.get` | `get_bibliography` | entries of the reference list, all or one by `key` |
 | `profile.requirements` | `profile_requirements` | required fields, caption rules, citation style, checks |
 | `package.check` | `check` | the check report of `snark-check` (`offline`, default `true`; `groups`, default all) |

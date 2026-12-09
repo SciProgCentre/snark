@@ -31,7 +31,7 @@ public class ForeignAddressException(address: String, own: String) : RuntimeExce
 )
 
 /** The key of a node from a key or an address of this package version. */
-private fun OperationContext.keyOf(keyOrAddress: String): String {
+internal fun OperationContext.keyOf(keyOrAddress: String): String {
     if ("://" !in keyOrAddress) return keyOrAddress
     val own = address()
     if (!keyOrAddress.startsWith("$own#")) throw ForeignAddressException(keyOrAddress, own)
@@ -51,7 +51,7 @@ public data class ObjectSummary(
 @Serializable
 public data class ObjectList(val objects: List<ObjectSummary>)
 
-private fun ObjectNode.summary() = ObjectSummary(address, type, key, number, fragment)
+internal fun ObjectNode.summary(): ObjectSummary = ObjectSummary(address, type, key, number, fragment)
 
 /**
  * @param profile identifier of the journal profile the package is read with

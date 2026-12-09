@@ -13,6 +13,7 @@ import space.kscience.dataforge.context.Context
 import space.kscience.snark.agents.BuildResult
 import space.kscience.snark.agents.FileEventLog
 import space.kscience.snark.agents.SnarkAgents
+import space.kscience.snark.agents.ObjectClosure
 import space.kscience.snark.agents.TraceMetrics
 import kotlin.io.path.isDirectory
 import kotlin.io.path.isRegularFile
@@ -185,6 +186,27 @@ class SnarkCliTest {
         val (invalid, _, errors) = run("agent", "validate", broken.toString())
         assertEquals(ExitCode.ERRORS, invalid)
         assertTrue("error agent.field.missing" in errors && "vendor.responsible" in errors, errors)
+    }
+
+    @Test
+    fun graphImpactAndBasisOfTheExampleArticle(@TempDir directory: Path) {
+        val article = "../examples/document/data/article"
+        val events = directory.resolve("events.jsonl").toString()
+        val (graphCode, dot) = run("graph", article, "--dot", "--events", events)
+        assertEquals(ExitCode.OK, graphCode)
+        assertTrue(dot.startsWith("digraph ") && "\"document\" -> \"layer/profile\" [label=\"layered-by\"];" in dot, dot)
+
+        // an edit of a section fragment reaches the document; a diagram stands on the fragment with its source
+        val (impactCode, impact) = run("impact", "fragment/model.intro", "--dir", article, "--events", events)
+        assertEquals(ExitCode.OK, impactCode)
+        assertTrue(impact.startsWith("document (document)  fragment/model.intro -> document\n"), impact)
+        val basis = Json.decodeFromString(
+            ObjectClosure.serializer(),
+            run("basis", "diagram/da490a5dfe866ac9", "--evidence-only", "--dir", article, "--events", events, "--json").second,
+        )
+        assertEquals(listOf("fragment/model.impact", "diagram/da490a5dfe866ac9"), basis.nodes.map { it.node.key })
+
+        assertEquals(ExitCode.USAGE, run("basis", "no-such-key", "--dir", article, "--events", events).first)
     }
 
     @Test

@@ -174,7 +174,7 @@ private val manifestJson = Json { prettyPrint = true }
 private fun sha256(bytes: ByteArray): String =
     MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 
-private fun Diagnostic.toData() = BuildDiagnostic(
+internal fun Diagnostic.toData(): BuildDiagnostic = BuildDiagnostic(
     code, severity.name.lowercase(), message, location?.fragment, location?.line, hint,
 )
 

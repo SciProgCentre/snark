@@ -3144,3 +3144,30 @@ three-topology comparison of reference targets in `ArticleGoldenTest`.
   profile with the SNARK defaults under it, since that is what the document is laminated with.
 - Findings outside the task scope: none
 - Questions: none
+
+## R1-12 T5 — 2026-12-09
+
+- Status: done
+- Changed: `snark-agents` `GraphOperations.kt` (new: `ObjectGraph`, `ObjectClosure`, `ResearchObject.closure`,
+  `impact`, `basis`, `ObjectGraph.toDot`, the operations `object.graph`, `object.impact`, `object.basis`),
+  `OperationRunner.kt` (the operations in the catalog), `ReadOperations.kt` and `Build.kt` (`keyOf`, `summary`,
+  `Diagnostic.toData` shared within the module); `snark-cli` `GraphCommands.kt` (new: `snark graph`, `snark impact`,
+  `snark basis`), `Main.kt`, `PackageSession.kt` (an unknown key or a foreign address is a usage error, exit code 2);
+  `docs/schemas/object-graph.schema.json`, `object-closure.schema.json` (generated); READMEs of `snark-agents` and
+  `snark-cli` (templates and regenerated), `docs/agents.md`, `docs/getting-started.md`, `CHANGELOG.md`
+- Tests: `ResearchObjectTest.articleNodesMatchLabelsAndReferences`: ↑Δ of the fragment that defines a figure has
+  the figure (path fragment → figure), the fragments that refer to it and the document; ↓n of a diagram with
+  `evidenceOnly` is the diagram and `fragment/model.impact`; ↑Δ of the diagram is the diagram alone, so the
+  direction is checked on an asymmetric graph. `McpToolsTest`: `get_graph`, `find_impact`, `find_basis` are listed,
+  `find_impact` reaches the document, the calls are in the event log. `SnarkCliTest.graphImpactAndBasisOfTheExampleArticle`:
+  `snark graph --dot`, `snark impact`, `snark basis --evidence-only --json`, an unknown key gives exit code 2.
+  `JsonSchemaTest`: the two schemas. `./gradlew check`: passed.
+- Deviations from the spec: the spec names one schema, `object-graph.schema.json`; the result of `impact` and
+  `basis` has another form (nodes with paths), so it has its own `object-closure.schema.json`. A closure includes the
+  nodes it starts from (their path is the node alone); each node has a shortest path from the start. `snark impact`
+  and `snark basis` take the package directory as `--dir`, since their arguments are keys. `object.impact` has the
+  effect DERIVE, as in the spec, and the right `package.read`, like `object.graph` and `object.basis`.
+- Findings outside the task scope: the table "Величины для статьи" calls |↑Δ| the closure of Δ "в прямом
+  замыкании", while "Направление связей" says that ↑Δ follows the links backwards. The code follows "Направление
+  связей" (↑Δ: nodes that depend on Δ); the wording of the table may need a fix.
+- Questions: none

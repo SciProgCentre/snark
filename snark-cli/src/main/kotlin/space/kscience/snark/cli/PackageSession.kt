@@ -6,9 +6,11 @@ import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 import space.kscience.dataforge.context.Context
 import space.kscience.dataforge.context.request
+import space.kscience.snark.agents.ForeignAddressException
 import space.kscience.snark.agents.OperationContext
 import space.kscience.snark.agents.SnarkAgents
 import space.kscience.snark.agents.SnarkCommands
+import space.kscience.snark.agents.UnknownObjectException
 import space.kscience.snark.pkg.PackageReadException
 import java.nio.file.Path
 
@@ -41,8 +43,13 @@ internal class PackageSession(
     }
 
     /** Runs the operation [id] of the catalog, as the MCP tool of the operation does. */
-    fun <I, O> run(id: String, input: I, inputSerializer: KSerializer<I>, outputSerializer: KSerializer<O>): O =
+    fun <I, O> run(id: String, input: I, inputSerializer: KSerializer<I>, outputSerializer: KSerializer<O>): O = try {
         runBlocking { context.request(SnarkAgents).runner().call(id, operationContext, input, inputSerializer, outputSerializer) }
+    } catch (e: UnknownObjectException) {
+        throw UsageError(e.message ?: "Unknown key")
+    } catch (e: ForeignAddressException) {
+        throw UsageError(e.message ?: "Foreign address")
+    }
 
     /**
      * Prints a diagnostic to the error stream: errors always; warnings unless `--quiet`; other severities with

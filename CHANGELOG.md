@@ -270,6 +270,10 @@
   `graph.target.unknown` in `ResearchObject.diagnostics`. `DiagramPass.diagramFile` gives the file of a diagram block.
 - `snark-agents`: layers of metadata in the research object: nodes `layer/descriptor` and `layer/profile` with
   `hash` (SHA-256 of their metadata), and `layered-by` links of the document to them, the stronger layer first.
+- `snark-agents`, `snark-cli`: operations of the derivation graph: `object.graph` (`snark graph [--dot]`, MCP
+  `get_graph`), `object.impact` (`snark impact <key>...`, `find_impact`) and `object.basis` (`snark basis <key>
+  [--evidence-only]`, `find_basis`); closures come with the path to each node. Schemas
+  `docs/schemas/object-graph.schema.json` and `object-closure.schema.json`.
 - `snark-check`: check `manifest.keywords.count` (WARNING): the keywords in each language number from `min` to `max`
   of the profile.
 - `examples/profiles/mdpi-technologies`: journal profile of MDPI Technologies (English, required declarations,

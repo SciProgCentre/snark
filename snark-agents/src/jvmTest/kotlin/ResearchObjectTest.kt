@@ -56,6 +56,19 @@ class ResearchObjectTest {
                 .sortedBy { it.first },
         )
         assertEquals(emptyList(), graph.diagnostics)
+
+        // ↑Δ of the fragment that defines a figure has the figure, the fragments that refer to it and the document;
+        // ↓n of a diagram goes the other way: it stands on the fragment with its source, the document is not in it
+        val plot = graph.byType("figure").first()
+        val owner = "fragment/${plot.fragment}"
+        val impact = graph.impact(listOf(owner)).nodes.associate { it.node.key to it.path }
+        assertEquals(listOf(owner, plot.key), impact[plot.key])
+        assertTrue(graph.referencesTo(plot.key).all { it.key in impact } && ResearchObject.DOCUMENT in impact)
+        assertEquals(
+            listOf(listOf("diagram/da490a5dfe866ac9", "fragment/model.impact"), listOf("diagram/da490a5dfe866ac9")),
+            graph.basis("diagram/da490a5dfe866ac9", evidenceOnly = true).nodes.map { it.path },
+        )
+        assertEquals(listOf("diagram/da490a5dfe866ac9"), graph.impact(listOf("diagram/da490a5dfe866ac9")).nodes.map { it.node.key })
         // the document transcludes every fragment of the manifest, in its order, and is layered by the manifest,
         // then the profile
         val fragments = pkg.document.fragments.size

@@ -130,7 +130,7 @@ public class SnarkAgents : AbstractPlugin() {
 
     // the operations of this module; other plugins add theirs in the same way
     override fun content(target: String): Map<Name, Any> = when (target) {
-        Operation.DF_TYPE -> (readOperations(context) + checkOperations(context) + buildOperation(context) + eventOperations(context)).associateBy { NameToken(it.id).asName() }
+        Operation.DF_TYPE -> (readOperations(context) + graphOperations(context) + checkOperations(context) + buildOperation(context) + eventOperations(context)).associateBy { NameToken(it.id).asName() }
         else -> super.content(target)
     }
 

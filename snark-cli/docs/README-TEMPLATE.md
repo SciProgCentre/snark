@@ -147,6 +147,26 @@ A client configuration has the general form:
 { "mcpServers": { "article": { "command": "snark", "args": ["mcp", "/path/to/article"] } } }
 ```
 
+## Derivation graph
+
+```text
+snark graph [DIR] [--dot] [--json]
+snark impact <key>... [--dir DIR] [--json]
+snark basis <key> [--dir DIR] [--evidence-only] [--json]
+```
+
+`graph` prints the nodes of the research object with the links each depends on; `--dot` gives Graphviz DOT.
+`impact` prints what an edit of the given nodes may change, `basis` what a node stands on (`--evidence-only`: only
+`derived-from` and `transcludes` links), each node with the path that brings it in. `--json` documents:
+`object-graph.schema.json`, `object-closure.schema.json`.
+
+```text
+$ snark impact fragment/model.intro --dir article
+document (document)  fragment/model.intro -> document
+fragment/model.intro (fragment)  fragment/model.intro
+sec-model (section)  fragment/model.intro -> sec-model
+```
+
 ## Agent manifests
 
 ```text
