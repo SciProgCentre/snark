@@ -187,6 +187,7 @@ Every cited key must be in the bibliography, and every source of the bibliograph
 | `structure.unreferenced` | a figure, table or listing is never referred to | refer to it where the text discusses it |
 | `names.collision` | two files have the same name without the extension (`intro.md`, `intro.html`) | rename or remove one of them |
 | `graph.cycle` | a figure or fragment is derived from itself through `derivedFrom` or `data-derived-from` | remove one link of the cycle the message names |
+| `kind.against-evidence` | a result rests on something of a lower kind, such as a processed figure made from a definition | make it rest on data or processing, or correct `kind` |
 | `artifacts.immutable` | a link to code or data can change | use a DOI, a SWHID or a URL with the full commit hash |
 
 The HTML report (`build/snark/check-report.html`) groups the problems with their places and hints; `snark preview`

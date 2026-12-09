@@ -283,6 +283,9 @@
   `default: surface`, artifacts `observation`, code artifacts `processed`, statements `claim`, `derivedFromData:
   processed`) and `kind` in the front matter of a fragment give each node of the research object its `kind`; a node
   without one is reported as `kind.missing` (INFO).
+- `snark-agents`: the check `kind.against-evidence` (WARNING, group `structure`; a profile may raise it): a node
+  rests on a node of a lower kind over a `derived-from` or `transcludes` link, such as a processed figure made from a
+  claim.
 - `snark-check`: check `manifest.keywords.count` (WARNING): the keywords in each language number from `min` to `max`
   of the profile.
 - `examples/profiles/mdpi-technologies`: journal profile of MDPI Technologies (English, required declarations,

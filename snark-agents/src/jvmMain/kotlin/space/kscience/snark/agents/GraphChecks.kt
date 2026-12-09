@@ -63,5 +63,40 @@ public object GraphCycleCheck : PackageCheck {
     }
 }
 
+// LLM generated code: the check of the direction of evidence (R1-13 T2)
+
+/**
+ * `kind.against-evidence`: a node rests on a node of a lower rank of kind ([ResearchObject.KIND_RANKS]) over a
+ * `derived-from` or `transcludes` link, for example a processed figure made from a claim. `refers-to` and
+ * `layered-by` links are not evidence and are not checked; nodes without a kind are skipped. A warning; a journal
+ * profile may raise it to an error (`checks.kind.against-evidence.severity`).
+ */
+public object KindAgainstEvidenceCheck : PackageCheck {
+    override val id: String = "kind.against-evidence"
+    override val group: String = "structure"
+    override val network: Boolean = false
+
+    override suspend fun run(context: CheckContext, config: Meta): List<Diagnostic> {
+        val graph = ResearchObject.build(context.pkg, context.profile, context.document)
+        fun rank(node: ObjectNode?) = node?.kind?.let { ResearchObject.KIND_RANKS[it] }
+        return graph.nodes.flatMap { node ->
+            val own = rank(node) ?: return@flatMap emptyList()
+            node.links.filter { it.type in EVIDENCE_LINK_TYPES }.mapNotNull { link ->
+                val target = graph[link.target]
+                val theirs = rank(target) ?: return@mapNotNull null
+                if (theirs >= own) return@mapNotNull null
+                Diagnostic(
+                    id, Severity.WARNING,
+                    "The ${node.kind} node '${node.key}' is ${link.type} the ${target!!.kind} node '${target.key}', " +
+                            "of a lower rank.",
+                    (node.fragment ?: node.key.takeIf { node.type == ResearchObject.FRAGMENT }?.substringAfter('/'))?.let { Location(it) },
+                    "Make the node rest on evidence of its rank or higher, or correct the kinds: `kind` of the fragment " +
+                            "or `kinds` of the profile.",
+                )
+            }
+        }
+    }
+}
+
 /** The checks of this module, added to the check catalog by [SnarkAgents]. */
-public val graphChecks: List<PackageCheck> = listOf(GraphCycleCheck)
+public val graphChecks: List<PackageCheck> = listOf(GraphCycleCheck, KindAgainstEvidenceCheck)

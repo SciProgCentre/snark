@@ -3247,3 +3247,20 @@ three-topology comparison of reference targets in `ArticleGoldenTest`.
 - Findings outside the task scope: the T7 report had two wrong totals of nodes (`cache-note` 20, the paper 183);
   they are 21 and 185 and are corrected there.
 - Questions: none
+
+## R1-13 T2 — 2026-12-09
+
+- Status: done
+- Changed: `snark-agents` `GraphChecks.kt` (`KindAgainstEvidenceCheck`, in `graphChecks`, so `SnarkAgents` adds it
+  to the check catalog); `snark-check` `diagnostics.json` (`kind.against-evidence`); READMEs of `snark-check` and
+  `snark-agents` (templates and regenerated), `docs/authoring.md`, `docs/authoring.ru.md`, `ResearchObjectTest.kt`,
+  `CHANGELOG.md`
+- Tests: `explicitDerivationLinksAreSeenInObjectGet`: the processed figure of the test package is derived from a
+  data artifact and from a definition; the check gives one warning, "The processed node 'fig-plot' is derived-from
+  the claim node 'def-rate', of a lower rank." The fragment of kind `claim` derived from data gives none.
+  `./gradlew check`: passed; the G0 articles and the paper have no such warning.
+- Deviations from the spec: the spec does not say where the check lives; it is in `snark-agents` with `graph.cycle`
+  (R1-12 T6), since it needs the graph. Its identifier is the diagnostic code, so a profile raises it with
+  `checks: { "kind.against-evidence": { severity: error } }`. Nodes without a kind are skipped.
+- Findings outside the task scope: none
+- Questions: none

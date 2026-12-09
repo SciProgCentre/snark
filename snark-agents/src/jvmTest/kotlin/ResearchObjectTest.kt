@@ -7,7 +7,9 @@ import kotlinx.serialization.json.buildJsonObject
 import org.junit.jupiter.api.io.TempDir
 import space.kscience.dataforge.context.Context
 import space.kscience.dataforge.context.request
+import space.kscience.dataforge.meta.Meta
 import space.kscience.dataforge.names.Name
+import space.kscience.snark.check.CheckContext
 import space.kscience.snark.cite.SnarkCite
 import space.kscience.snark.html.SnarkHtml
 import space.kscience.snark.html.document.ExportPageContext
@@ -130,7 +132,8 @@ class ResearchObjectTest {
             derivedFrom: [artifact/1, artifact/9]
             kind: claim
             ---
-            <figure data-derived-from="artifact/1">
+            <p>Definition ${'$'}{label("definition", "def-rate")}. A rate.</p>
+            <figure data-derived-from="artifact/1 def-rate">
             <figcaption>Figure ${'$'}{label("figure", "fig-plot")}. A plot.</figcaption>
             </figure>
             """.trimIndent()
@@ -148,12 +151,18 @@ class ResearchObjectTest {
 
         val derived = listOf(ObjectLink(ResearchObject.DERIVED_FROM, "artifact/1"))
         assertEquals(derived, links("fragment/results"))
-        assertEquals(derived, links("fig-plot"))
+        assertEquals(derived + ObjectLink(ResearchObject.DERIVED_FROM, "def-rate"), links("fig-plot"))
         // kinds: data is an observation, code is processed, the figure made from data is processed, the fragment
         // sets its own kind over the rule
         assertEquals(
             listOf("observation", "processed", "processed", "claim"),
             session.researchObject(context).let { graph -> listOf("artifact/1", "artifact/2", "fig-plot", "fragment/results").map { graph[it]?.kind } },
+        )
+        // the processed figure rests on a claim, the definition: against the direction of evidence
+        assertEquals(
+            listOf("The processed node 'fig-plot' is derived-from the claim node 'def-rate', of a lower rank."),
+            KindAgainstEvidenceCheck.run(CheckContext(pkg, session.profile, session.document(context), offline = true), Meta.EMPTY)
+                .map { it.message },
         )
         // the link to a node that does not exist is left out and reported
         assertEquals(
