@@ -1,0 +1,8 @@
+id: revisions-2026
+version: 1
+language: en
+artifacts:
+  - { kind: data, ref: data/values.csv, license: CC-BY-4.0 }
+  - { kind: code, ref: code/fit.py, license: MIT }
+fragments:
+  - { type: data, name: results }

@@ -3330,3 +3330,36 @@ three-topology comparison of reference targets in `ArticleGoldenTest`.
   text in other commands is affected the same way. Running with `-Dstdout.encoding=UTF-8` (for example through
   `JAVA_OPTS`) avoids it; the CLI could set UTF-8 output itself.
 - Questions: should the CLI always write UTF-8?
+
+## R1-13 T5 — 2026-12-09
+
+- Status: done (R1-13 complete)
+- Changed: `snark-agents/src/jvmTest/resources/revisions/` (new: `README.md`, `base/` — a package with data
+  `artifact/1`, code `artifact/2`, a definition and a figure with an image derived from the data and the code —
+  and `patches/<name>/` with the files each patch replaces), `VersionCompareTest.kt`
+  (`aReferenceEditGetsItsClass`, parameterized over the five patches), `snark-agents/docs/README-TEMPLATE.md` and
+  `README.md` (regenerated), `CHANGELOG.md`
+- Tests: `aReferenceEditGetsItsClass`, one case per patch; `./gradlew check`: passed.
+- Results (`version.compare`, default kinds of the SNARK defaults):
+
+  | Patch | Class | Δ | New problems | Rendered changes above the class |
+  |-------|-------|---|--------------|----------------------------------|
+  | `surface` (wording of a paragraph) | `surface` | `fragment/results` | 0 | 0 |
+  | `claim` (text of the definition) | `claim` | `fragment/results`, `def-rate` | 0 | 0 |
+  | `processed` (a parameter of the code) | `processed` | `artifact/2` | 0 | 0 |
+  | `observation` (the data file) | `observation` | `artifact/1` | 0 | 0 |
+  | `against-evidence` (the figure also rests on the definition) | none | `fragment/results` | 1: `fig-plot` derived-from `def-rate` | — |
+
+  `classAccuracy` = 5 of 5; `guaranteeBreaches` = 0 for the four classes, `numberShifts` = 0;
+  `violationsBefore` = 0 for every patch, `violationsAfter` = 0 for four and 1 for `against-evidence`;
+  `deltaSize` = 1, 2, 1, 1, 1. `kindCoverage` of the base package: 4 of 9 nodes (the two artifacts, the definition,
+  the figure) get their kind from a rule, the other 5 (document, fragment, section, two layers) from `default`.
+  In the `surface` patch ↑Δ (document, fragment, section, definition, figure) leaves out the data and the code.
+- Deviations from the spec: the `surface` patch changes the wording of a paragraph, not a style of the profile (the
+  spec allows either); the `processed` patch changes a parameter of the code artifact, not a diagram source (a
+  diagram is `surface` by default). The figure has an image file, so its source is the file: the `against-evidence`
+  patch changes its `data-derived-from` in the fragment, and Δ is the fragment, while `rendered` shows the figure.
+- Findings outside the task scope: by the table "Что писать в статье" the outcome is the first row (5 of 5,
+  `guaranteeBreaches` = 0): Table 3 "Vertex kinds, revision classes — Implemented over the research object". R1-14 T4
+  steps 2–4 are no longer blocked.
+- Questions: none

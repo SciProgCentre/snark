@@ -280,4 +280,8 @@ result.delta                      // fragment/results changed, def-rate changed
 result.toMarkdown("en")           // "## Revision class: claim" and what the class guarantees, for the author
 ```
 
+The reference edits in `src/jvmTest/resources/revisions` (a base package and five patches: `surface`, `claim`,
+`processed`, `observation`, `against-evidence`) show what each class means; `VersionCompareTest` checks their classes
+and that no node of a higher kind changes in the rendered document.
+
 The API is in the `space.kscience.snark.agents` package.

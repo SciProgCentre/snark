@@ -295,6 +295,8 @@
   `<!--snark-fragment:name-->` and `<!--/snark-fragment:name-->`; `ResolvedDocument.fragmentHtml(name)`.
 - `snark-agents`, `snark-cli`: `snark compare --format md` (`VersionComparison.toMarkdown`): the report for the author in
   the language of the package: the class with what it guarantees, the changed nodes and ↑Δ with paths.
+- `snark-agents`: reference edits for `version.compare` in `src/jvmTest/resources/revisions`: a base package and the
+  patches `surface`, `claim`, `processed`, `observation` and `against-evidence`, checked by one parameterized test.
 - `snark-check`: check `manifest.keywords.count` (WARNING): the keywords in each language number from `min` to `max`
   of the profile.
 - `examples/profiles/mdpi-technologies`: journal profile of MDPI Technologies (English, required declarations,
