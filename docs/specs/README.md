@@ -43,6 +43,11 @@
 | 9 | [R0-09-jats.md](R0-09-jats.md) | `snark-jats` (новый) | 5.6 | СБ-01, СБ-09 | 2, 4, 5, 6 |
 | 10 | [R0-10-cli.md](R0-10-cli.md) | `snark-cli` (новый) | 11.5, 1.3, 1.5 | СБ-04, НФ-01 | все |
 | 11 | [R0-11-agent-tools.md](R0-11-agent-tools.md) | `snark-agents` (новый) | 12.1; форматы для 12.2, 12.3, 12.5 | — | 4, 7; задачи T1–T3 — до R0-10 |
+| 12 | [R1-11-topology-conformance.md](R1-11-topology-conformance.md) | `snark-html`, `snark-ktor`, `snark-documents` | — | СБ-03 | R0 |
+| 13 | [R1-12-derivation-graph.md](R1-12-derivation-graph.md) | `snark-agents`, `snark-core`, `snark-check` | задел 12.3, R3-03 | — | R0-11 |
+| 14 | [R1-13-version-compare.md](R1-13-version-compare.md) | `snark-agents`, `snark-package` | задел 4.3, 7.4 (R2-06) | — | 13 |
+| 15 | [R1-14-paper-package.md](R1-14-paper-package.md) | `examples`, `snark-math`, `scripts` | — | СБ-04 | 12, 13, 14; T1–T2 сразу |
+| — | [R1-paper-index.md](R1-paper-index.md) | — | комплект для статьи в MDPI Technologies, гейт GP | — | — |
 | — | [01-concept.md](01-concept.md) | — | концепция; домен 12, 3.7 | — | — |
 | — | [KICKOFF.md](KICKOFF.md) | — | порядок работ, постановки, ревью | — | — |
 | — | [R1-R3-backlog.md](R1-R3-backlog.md) | — | остальные | — | — |
