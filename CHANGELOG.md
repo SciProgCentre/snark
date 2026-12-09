@@ -262,6 +262,8 @@
   `intro.html`, `x.md` and `x/index.md`), so only one of them is read. `ReWrapAction` takes an `onCollision`
   callback, `parseDirectory` and `parseDataTree` pass `NameCollision`s to theirs, and `ResearchPackage.nameCollisions`
   lists those of a package.
+- `snark-agents`: the research object has a `document` node (key `document`) that `transcludes` the fragments of the
+  manifest in their order; `referencesTo` counts only `refers-to` and `cites` links.
 
 ### Changed
 

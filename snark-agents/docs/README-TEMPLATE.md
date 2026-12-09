@@ -215,13 +215,16 @@ package and its rendered document, not a store.
 
 | Node type | Comes from | Key |
 |-----------|------------|-----|
+| `document` | the manifest | `document` |
 | `fragment` | fragments of the manifest | `fragment/model.intro` |
 | `section`, `figure`, `table`, `equation`, `listing`, `reference` | labels of these counters | the label key |
 | `statement` | labels of other counters (`definition`, `proposition`) | the label key |
 | `artifact`, `declaration` | the manifest | `artifact/1`, `declaration/conflicts` |
 
 Every node has the address `snark://<journal>/<package-id>@<versionHash>#<key>`. Links: a labelled item is
-`part-of` its fragment; a fragment `refers-to` the items it references and `cites` entries of the reference list.
+`part-of` its fragment; a fragment `refers-to` the items it references and `cites` entries of the reference list; the
+document `transcludes` the fragments of the manifest in their order. A link is stored at the node that depends on its
+target.
 
 ```kotlin
 val graph = ResearchObject.build(pkg, profile, document)

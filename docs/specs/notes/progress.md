@@ -2989,3 +2989,18 @@ three-topology comparison of reference targets in `ArticleGoldenTest`.
   the tree is parsed, not in later updates of an observed tree (`ReWrapAction.update`).
 - Findings outside the task scope: none
 - Questions: none
+
+## R1-12 T2 — 2026-12-09
+
+- Status: done
+- Changed: `snark-agents` `ResearchObject.kt` (`DOCUMENT`, `TRANSCLUDES`; the node `document` comes first and has a
+  `transcludes` link to every fragment of the manifest, in manifest order; the direction of links is in the KDoc of
+  `ObjectLink`; `referencesTo` counts only `refers-to` and `cites`), `snark-agents/docs/README-TEMPLATE.md` and
+  `README.md` (regenerated), `ResearchObjectTest.kt`, `CHANGELOG.md`
+- Tests: `articleNodesMatchLabelsAndReferences`: one `document` node; its `transcludes` links name the fragments of
+  the manifest in order (as many as the descriptor has). `./gradlew check`: passed.
+- Deviations from the spec: `referencesTo(key)` ignored only `part-of`; with the new link it would return the document
+  for a fragment key, so it now counts only `refers-to` and `cites`, as its KDoc says ("refer to the node or cite
+  it"). The JSON schema of the graph comes with `object.graph` in T5.
+- Findings outside the task scope: none
+- Questions: none

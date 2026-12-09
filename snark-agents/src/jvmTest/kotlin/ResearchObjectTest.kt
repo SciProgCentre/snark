@@ -37,8 +37,15 @@ class ResearchObjectTest {
         // article declares conflicts of interest
         assertEquals(
             labels.labels.values.groupingBy { ResearchObject.typeOf(it.counter) }.eachCount() +
-                    (ResearchObject.FRAGMENT to pkg.document.fragments.size) + (ResearchObject.DECLARATION to 1),
+                    (ResearchObject.FRAGMENT to pkg.document.fragments.size) + (ResearchObject.DECLARATION to 1) +
+                    (ResearchObject.DOCUMENT to 1),
             graph.nodes.groupingBy { it.type }.eachCount()
+        )
+        // the document transcludes every fragment of the manifest, in its order
+        val fragments = pkg.document.fragments.size
+        assertEquals(
+            graph.byType(ResearchObject.FRAGMENT).take(fragments).map { ObjectLink(ResearchObject.TRANSCLUDES, it.key) },
+            graph[ResearchObject.DOCUMENT]?.links,
         )
         assertEquals(labels.byCounter("figure").map { it.key }, graph.byType("figure").map { it.key })
         assertEquals(labels.byCounter("reference").size, graph.byType(ResearchObject.REFERENCE).size)
