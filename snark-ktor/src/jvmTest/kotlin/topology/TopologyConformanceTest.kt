@@ -49,9 +49,9 @@ class TopologyConformanceTest {
     @Test
     fun fixedPagesConform() {
         // T4: anchors and relative links in a `route {}` block
-        val agreeing = listOf("blog", "blog/first", "blog/second")
+        val agreeing = listOf("blog", "blog/first", "blog/second", "sub/blog/first") // T5: a `route {}` block in a sub-site
         // the anchor of the index page `blog` leads to `blog.html` until T6a (F6)
-        val coherent = listOf("blog/first", "blog/second")
+        val coherent = listOf("blog/first", "blog/second", "sub/blog/first")
         assertEquals(emptyList(), result.mismatches.filter { it.page in agreeing }, "Mismatches")
         assertEquals(emptyList(), result.leaks.filter { it.page in agreeing }, "Leaks")
         val violations = result.static.violations + result.ktor.violations
@@ -59,14 +59,14 @@ class TopologyConformanceTest {
     }
 
     @Test
-    @Disabled("Known defects F2–F5, fixed by R1-11 T5–T8")
+    @Disabled("Known defects F3–F5, fixed by R1-11 T6–T8")
     fun topologiesAgree() {
         assertEquals(emptyList(), result.mismatches, "Mismatches")
         assertEquals(emptyList(), result.leaks, "Leaks")
     }
 
     @Test
-    @Disabled("Known defects F2, F3, F5 and F6, fixed by R1-11 T5, T6, T6a and T7")
+    @Disabled("Known defects F3, F5 and F6, fixed by R1-11 T6, T6a and T7")
     fun staticSiteIsCoherent() {
         assertEquals(emptyList(), result.static.violations)
     }

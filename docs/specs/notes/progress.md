@@ -2835,3 +2835,17 @@ one online build on each machine until the JS target question is decided.
     index.html)"; for index pages of `route {}` blocks and sub-sites it writes `r/index.html` while linking to
     `r.html` (F6). The sentence should follow the choice made for T6a.
 - Questions: T6a needs the owner's choice between a registry of index names and the `name.index` convention.
+
+## R1-11 T5 — 2026-12-09
+
+- Status: done
+- Owner decision 2026-12-09: T6a takes option 1 (a registry of index names; the static site is rendered in two
+  passes).
+- Changed: `snark-html` `StaticSiteContext.kt` (a `route {}` block gets the `path` of its site instead of an empty
+  one, as in Ktor), `TopologyConformanceTest.kt` (`sub/blog/first` added to `fixedPagesConform`), `CHANGELOG.md`
+- Tests: `fixedPagesConform` with `sub/blog/first`: no mismatches, leaks or violations. `./gradlew check`: passed.
+- Numbers after T5: `mismatches` 4 on 2 pages (`wrong-name` 2: F3; `topology-value` 2: F4), `leaks` 10 (F5);
+  static violations 11 (all missing: F5 5, F6 4, F3 2), Ktor 5 (F5).
+- Deviations from the spec: none
+- Findings outside the task scope: none
+- Questions: none

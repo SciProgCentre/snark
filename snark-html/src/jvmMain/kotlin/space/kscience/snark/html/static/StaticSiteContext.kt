@@ -94,7 +94,8 @@ internal class StaticSiteContext(
                 context = context,
                 siteMeta = Laminate(siteMeta, this@StaticSiteContext.siteMeta),
                 baseUri = baseUri,
-                path = emptyList(),
+                // a route block keeps the path of its site, as in Ktor
+                path = path,
                 siteRoute = route,
                 parent = parent,
                 outputPath = outputPath.resolve(route.toWebPath())
