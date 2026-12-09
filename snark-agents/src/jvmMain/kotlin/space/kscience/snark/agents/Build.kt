@@ -25,6 +25,7 @@ import space.kscience.dataforge.data.await
 import space.kscience.dataforge.io.toByteArray
 import space.kscience.dataforge.names.Name
 import space.kscience.snark.check.CheckReport
+import space.kscience.snark.html.HtmlPage
 import space.kscience.snark.html.document.Diagnostic
 import space.kscience.snark.html.document.ExportPageContext
 import space.kscience.snark.html.document.ResolvedDocument
@@ -225,6 +226,8 @@ internal fun articlePage(
         pkg.descriptor.language?.let { lang = it }
         head {
             meta(charset = "utf-8")
+            // the package document is the root page of its export, as in `ExportPageContext(context, Name.EMPTY)`
+            meta(name = HtmlPage.PAGE_META_NAME, content = "")
             title(title ?: "Snark document")
             (profile.stylesheets + descriptor.stylesheets.orEmpty()).forEach { link(rel = "stylesheet", href = it) }
             descriptor.scripts?.forEach { script(src = it) { defer = true } }

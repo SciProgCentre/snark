@@ -2930,3 +2930,39 @@ one online build on each machine until the JS target question is decided.
   override a page route; the meaning is the same.
 - Findings outside the task scope: none
 - Questions: none
+
+## R1-11 T9 — 2026-12-09
+
+- Status: done (R1-11 complete)
+- Changed: `snark-html` `HtmlPage.kt` (`PAGE_META_NAME`; `createHtmlString` adds
+  `<meta name="snark:page" content="<page.name>">` at the end of `head`, or a `head` with it before `body`),
+  `snark-agents` `Build.kt` (the page of a package build has `snark:page` with the empty name: the document is the
+  root page of its export, as `ExportPageContext(context, Name.EMPTY)`), `snark-html/docs/site-design.md`,
+  `BuildTest.kt`, `TopologySite.kt` and `TopologyConformanceTest.kt` (the test-only `test:page` element removed; T3
+  judges `wrong-page` by `snark:page`; every page of both topologies is checked to name itself), `CHANGELOG.md`
+- Tests: `siteRendersAndReportsAreWritten` (every page has one `snark:page` equal to its name, in both topologies),
+  `staticSiteIsCoherent`, `ktorSiteIsCoherent` (now through `snark:page`), `BuildTest` (the build page).
+  `./gradlew check`: passed. One earlier run failed in `ArticlePdfTest` on the byte comparison of two Chromium prints
+  (the flaky comparison known since R0-09 T8); two reruns of the test passed.
+- Deviations from the spec:
+  - The golden file of the example article holds only the page `body`, so it does not change and there is no
+    separate commit for it; `ArticleGoldenTest` ran and passed.
+  - The content is the full page name in DataForge form (`sub.blog.first`, the root page is empty), the value of
+    `page.name` from T8.
+- Findings outside the task scope: none
+- Questions: none
+
+### R1-11 result for section 7.3 of the manuscript
+
+Test site: 10 pages, 30 locator positions in each topology (static, Ktor).
+
+| Metric | Before (`8edd512`) | After (R1-11 T9) |
+|--------|--------------------|------------------|
+| `mismatches` (pages / nodes) | 5 / 9: `wrong-name` 7, `topology-value` 2 | 0 / 0 |
+| `leaks` | 10 (5 per topology) | 0 |
+| `violations`, static (missing / wrong page / missing anchor) | 13 / 2 / 0 | 0 / 0 / 0 |
+| `violations`, Ktor | 5 / 0 / 0 | 0 / 0 / 0 |
+
+On the parent state of `3eb0311` the coherence check finds 17 static violations, including the two defects that
+commit fixed. The export is not part of the site comparison (it renders one document); the example article keeps its
+three-topology comparison of reference targets in `ArticleGoldenTest`.

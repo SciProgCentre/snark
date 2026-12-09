@@ -39,6 +39,13 @@ class TopologyConformanceTest {
     fun siteRendersAndReportsAreWritten() {
         assertTrue(result.static.pages.isNotEmpty(), "No pages rendered")
         assertEquals(result.static.pages.map { it.name }.toSet(), result.ktor.pages.map { it.name }.toSet(), "Pages")
+        // T9: every page names itself in `head`, the same in both topologies
+        listOf(result.static, result.ktor).forEach { topology ->
+            topology.pages.forEach { page ->
+                val meta = topology.documents.getValue(page.name).select("head > meta[name=snark:page]")
+                assertEquals(listOf(page.name.replace('/', '.')), meta.map { it.attr("content") }, "${topology.id} ${page.name}")
+            }
+        }
         assertTrue(reportDirectory.resolve("prop4.json").exists())
         assertTrue(reportDirectory.resolve("coherence-static.json").exists())
         assertTrue(reportDirectory.resolve("coherence-ktor.json").exists())
@@ -214,8 +221,9 @@ class TopologyConformanceTest {
                     }
                     if (!body.trimStart().startsWith("<!DOCTYPE html")) return@forEach
                     val target = Jsoup.parse(body)
-                    val actual = target.selectFirst("meta[name=test:page]")?.attr("content")
-                    if (intended != null && actual != intended) {
+                    // T9: a page names itself in `snark:page`, a dotted name; targets are written with `/`
+                    val actual = target.selectFirst("head > meta[name=snark:page]")?.attr("content")
+                    if (intended != null && actual != intended.replace('/', '.')) {
                         topology.violations += Violation(page, where, "wrong-page", intended)
                         return@forEach
                     }

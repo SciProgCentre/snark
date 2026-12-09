@@ -254,8 +254,10 @@
   LaTeX formulas, one file per subsection, generated numbering, a research-blog design and interactive figures.
 - `snark-ktor` tests: a topology test site (`route {}` blocks, nested sub-sites, locators in every position) and
   `TopologyConformanceTest`, which compares the static site with the Ktor server page by page and follows every
-  link in both; reports in `build/topology/`. The checks that fail on known defects are disabled until they are
-  fixed.
+  link in both; reports in `build/topology/`.
+- `snark-html`, `snark-agents`: every page of a static site, of a Ktor server and the page of a package build has
+  `<meta name="snark:page" content="<full page name>">` in `head` (`HtmlPage.PAGE_META_NAME`); the page of a package
+  build is the root page, with an empty name.
 
 ### Changed
 

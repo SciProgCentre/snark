@@ -11,12 +11,9 @@ import space.kscience.snark.html.*
 /** A page of a site: its name relative to the site root (`sub/blog/first`) and whether it is an index page. */
 internal data class PageRecord(val name: String, val index: Boolean)
 
-/** The meta key with the name of a page, as the test site intends it. */
-internal const val PAGE_NAME_KEY = "test.page"
-
 /**
  * A site context that records every page with the name the site intends for it, computed from the nesting of
- * `site {}` and `route {}` blocks independently of the topology, and passes the name to the page in [PAGE_NAME_KEY].
+ * `site {}` and `route {}` blocks independently of the topology.
  */
 internal class RecordingSiteContext(
     private val origin: SiteContext,
@@ -29,7 +26,7 @@ internal class RecordingSiteContext(
     override fun page(route: Name, data: DataTree<*>?, pageMeta: Meta, content: HtmlPage) {
         val name = (prefix + route.webTokens()).joinToString("/")
         pages += PageRecord(name, route.tokens.isEmpty())
-        origin.page(route, data, pageMeta.copy { PAGE_NAME_KEY put name }, content)
+        origin.page(route, data, pageMeta, content)
     }
 
     override fun route(route: Name, data: DataTree<*>?, siteMeta: Meta, content: HtmlSite) =
@@ -47,12 +44,11 @@ internal fun recorded(content: HtmlSite, prefix: List<String>, pages: MutableLis
     }
 }
 
-/** A page with the intended page name in `head` and a postprocessed body. */
+/** A page with a title and a postprocessed body. */
 context(_: SiteContextWithData)
 private fun testPage(route: String, block: context(PageContextWithData) FlowContent.() -> Unit) = page(route) {
     val pageContext = contextOf<PageContextWithData>()
     head {
-        meta(name = "test:page", content = pageContext.pageMeta[PAGE_NAME_KEY].string ?: "")
         title(route)
     }
     body {

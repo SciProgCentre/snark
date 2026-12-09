@@ -88,6 +88,8 @@ class BuildTest {
         val links = page.select("link[href], script[src], img[src]").map { it.attr("href").ifEmpty { it.attr("src") } }
         assertTrue("theme/article.css" in links && "assets/script.js" in links)
         links.forEach { assertTrue("html/$it" in first, "missing $it") }
+        // the exported page names itself: the package document is the root page of the export
+        assertEquals("", page.selectFirst("head > meta[name=snark:page]")?.attr("content"))
 
         // JATS graphics are the files of the static article
         val xml = Jsoup.parse(out.resolve("article.xml").readText(), "", org.jsoup.parser.Parser.xmlParser())
