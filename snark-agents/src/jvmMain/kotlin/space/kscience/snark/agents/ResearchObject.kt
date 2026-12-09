@@ -1,10 +1,14 @@
 package space.kscience.snark.agents
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 import space.kscience.dataforge.data.get
 import space.kscience.dataforge.meta.Meta
 import space.kscience.dataforge.meta.get
 import space.kscience.dataforge.meta.string
+import space.kscience.dataforge.meta.toJson
 import space.kscience.dataforge.names.parseAsName
 import space.kscience.snark.html.document.DataDocumentFragment
 import space.kscience.snark.html.document.Diagnostic
@@ -14,6 +18,7 @@ import space.kscience.snark.html.document.Location
 import space.kscience.snark.html.document.ResolvedDocument
 import space.kscience.snark.html.document.Severity
 import space.kscience.snark.math.DiagramPass
+import java.security.MessageDigest
 import space.kscience.snark.pkg.JournalProfile
 import space.kscience.snark.pkg.ResearchPackage
 
@@ -30,10 +35,11 @@ public fun objectAddress(profile: JournalProfile, pkg: ResearchPackage, key: Str
  * A link is stored at the node that depends on its target: the document [ResearchObject.TRANSCLUDES] its fragments, a
  * labelled item is [ResearchObject.PART_OF] its fragment, a fragment [ResearchObject.REFERS_TO] items and
  * [ResearchObject.CITES] entries of the reference list, a node is [ResearchObject.DERIVED_FROM] what it was made
- * from. The impact of an edit follows the links backwards, the basis of a node follows them forwards.
+ * from, the document is [ResearchObject.LAYERED_BY] its layers of metadata, the stronger one first. The impact of an
+ * edit follows the links backwards, the basis of a node follows them forwards.
  *
- * @param type [ResearchObject.REFERS_TO], [ResearchObject.CITES], [ResearchObject.PART_OF], [ResearchObject.TRANSCLUDES]
- * or [ResearchObject.DERIVED_FROM]
+ * @param type [ResearchObject.REFERS_TO], [ResearchObject.CITES], [ResearchObject.PART_OF], [ResearchObject.TRANSCLUDES],
+ * [ResearchObject.DERIVED_FROM] or [ResearchObject.LAYERED_BY]
  * @param target key of the node the link points to
  */
 @Serializable
@@ -45,12 +51,14 @@ public data class ObjectLink(val type: String, val target: String)
  *
  * @param address address of the node with the version hash, see [objectAddress]
  * @param type `document`, `fragment`, `section`, `figure`, `table`, `equation`, `listing`, `statement`, `reference`,
- * `diagram`, `artifact` or `declaration`
+ * `diagram`, `artifact`, `declaration` or `layer`
  * @param key name of the node, unique in the object. A labelled item has the key of its label; other nodes have
  * the type as a prefix: `fragment/model.intro`, `diagram/8524db2f0f84288b` (the name of its file in
  * `figures/generated`), `artifact/1`, `declaration/conflicts`; the document is `document`
  * @param number number of a labelled item as shown to the reader
  * @param fragment data name of the fragment that defines a labelled item or holds the source of a diagram
+ * @param hash `sha256:` of the content of the node; for now only a layer has it: the SHA-256 of its metadata as JSON
+ * with sorted keys
  */
 @Serializable
 public data class ObjectNode(
@@ -60,13 +68,14 @@ public data class ObjectNode(
     val number: String? = null,
     val fragment: String? = null,
     val links: List<ObjectLink> = emptyList(),
+    val hash: String? = null,
 )
 
 /**
  * The research object as a graph: a view computed from a package and its rendered document, not a store.
  *
  * @param nodes the document, fragments in document order, then labelled items and diagrams in document order,
- * artifacts and declarations
+ * artifacts, declarations and the layers of metadata
  * @param diagnostics problems of the graph, such as a link to an unknown node ([TARGET_UNKNOWN_CODE]); such a link
  * is left out
  */
@@ -90,6 +99,7 @@ public class ResearchObject(
         public const val PART_OF: String = "part-of"
         public const val TRANSCLUDES: String = "transcludes"
         public const val DERIVED_FROM: String = "derived-from"
+        public const val LAYERED_BY: String = "layered-by"
 
         /** Type and key of the node of the document itself. */
         public const val DOCUMENT: String = "document"
@@ -100,6 +110,13 @@ public class ResearchObject(
         public const val ARTIFACT: String = "artifact"
         public const val DECLARATION: String = "declaration"
         public const val DIAGRAM: String = "diagram"
+        public const val LAYER: String = "layer"
+
+        /** The layer of the package manifest, `document.yaml`. */
+        public const val DESCRIPTOR_LAYER: String = "layer/descriptor"
+
+        /** The layer of the journal profile. */
+        public const val PROFILE_LAYER: String = "layer/profile"
 
         /** Metadata key of a fragment with the keys of the nodes it is derived from: `derivedFrom: [artifact/1]`. */
         public const val DERIVED_FROM_KEY: String = "derivedFrom"
@@ -125,6 +142,17 @@ public class ResearchObject(
             else -> STATEMENT
         }
 
+        /** `sha256:` of [meta] as JSON with the keys of every object sorted, so that the order of a file does not matter. */
+        private fun metaHash(meta: Meta): String {
+            fun JsonElement.sorted(): JsonElement = when (this) {
+                is JsonObject -> JsonObject(entries.sortedBy { it.key }.associate { it.key to it.value.sorted() })
+                is JsonArray -> JsonArray(map { it.sorted() })
+                else -> this
+            }
+            val bytes = meta.toJson().sorted().toString().toByteArray(Charsets.UTF_8)
+            return "sha256:" + MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+        }
+
         private fun List<DocumentFragment>.dataNames(): List<String> = flatMap {
             when (it) {
                 is DataDocumentFragment -> listOf(it.name.toString())
@@ -143,10 +171,14 @@ public class ResearchObject(
             fun node(type: String, key: String, number: String? = null, fragment: String? = null, links: List<ObjectLink>) =
                 ObjectNode(objectAddress(profile, pkg, key), type, key, number, fragment, links)
 
-            // the document transcludes the fragments of the manifest, in its order
+            // the document transcludes the fragments of the manifest, in its order, and is layered by the manifest and
+            // the profile, the stronger layer first
+            val layers = listOf(DESCRIPTOR_LAYER to pkg.descriptor.meta, PROFILE_LAYER to profile.meta)
+                .map { (key, meta) -> node(LAYER, key, links = emptyList()).copy(hash = metaHash(meta)) }
             val documentNode = node(
                 DOCUMENT, DOCUMENT,
-                links = pkg.document.fragments.dataNames().distinct().map { ObjectLink(TRANSCLUDES, fragmentKey(it)) },
+                links = pkg.document.fragments.dataNames().distinct().map { ObjectLink(TRANSCLUDES, fragmentKey(it)) } +
+                        layers.map { ObjectLink(LAYERED_BY, it.key) },
             )
             val labels = document.labels.labels
             // fragments of the manifest, then the manifest itself if it defines or uses labels
@@ -187,7 +219,7 @@ public class ResearchObject(
                 .map { node(DECLARATION, "$DECLARATION/$it", links = emptyList()) }
 
             // a link to a node that does not exist is left out and reported
-            val nodes = listOf(documentNode) + fragments + items + diagrams.values + artifacts + declarations
+            val nodes = listOf(documentNode) + fragments + items + diagrams.values + artifacts + declarations + layers
             val keys = nodes.map { it.key }.toSet()
             val diagnostics = mutableListOf<Diagnostic>()
             val checked = nodes.map { node ->

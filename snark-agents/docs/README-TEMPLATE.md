@@ -222,11 +222,14 @@ package and its rendered document, not a store.
 | `statement` | labels of other counters (`definition`, `proposition`) | the label key |
 | `diagram` | diagrams drawn into `figures/generated/` | `diagram/8524db2f0f84288b`, the name of its file |
 | `artifact`, `declaration` | the manifest | `artifact/1`, `declaration/conflicts` |
+| `layer` | the manifest and the journal profile, with `hash`, the SHA-256 of their metadata | `layer/descriptor`, `layer/profile` |
 
 Every node has the address `snark://<journal>/<package-id>@<versionHash>#<key>`. Links: a labelled item is
 `part-of` its fragment; a fragment `refers-to` the items it references and `cites` entries of the reference list; the
 document `transcludes` the fragments of the manifest in their order; a diagram is `derived-from` the fragment with its
-source. A link is stored at the node that depends on its target.
+source; the document is `layered-by` `layer/descriptor`, then `layer/profile` (the stronger layer first). A link is
+stored at the node that depends on its target. Built with another profile, the graph differs in `layer/profile` and
+in the journal part of the addresses.
 
 A fragment or a figure names what it was made from with `derived-from` links of its own: `derivedFrom` in the front
 matter of the fragment, `data-derived-from` (keys separated by spaces) on the `<figure>`. A key that is not a node of

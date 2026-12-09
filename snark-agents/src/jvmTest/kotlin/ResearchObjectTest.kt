@@ -12,6 +12,7 @@ import space.kscience.snark.cite.SnarkCite
 import space.kscience.snark.html.SnarkHtml
 import space.kscience.snark.html.document.ExportPageContext
 import space.kscience.snark.html.document.renderDocument
+import space.kscience.snark.pkg.JournalProfile
 import space.kscience.snark.pkg.findProfile
 import space.kscience.snark.pkg.readPackage
 import space.kscience.snark.pkg.renderOptions
@@ -43,7 +44,7 @@ class ResearchObjectTest {
         assertEquals(
             labels.labels.values.groupingBy { ResearchObject.typeOf(it.counter) }.eachCount() +
                     (ResearchObject.FRAGMENT to pkg.document.fragments.size) + (ResearchObject.DECLARATION to 1) +
-                    (ResearchObject.DOCUMENT to 1) + (ResearchObject.DIAGRAM to 2),
+                    (ResearchObject.DOCUMENT to 1) + (ResearchObject.DIAGRAM to 2) + (ResearchObject.LAYER to 2),
             graph.nodes.groupingBy { it.type }.eachCount()
         )
         // each diagram is derived from the fragment with its source, under the name of its file in figures/generated
@@ -55,10 +56,12 @@ class ResearchObjectTest {
                 .sortedBy { it.first },
         )
         assertEquals(emptyList(), graph.diagnostics)
-        // the document transcludes every fragment of the manifest, in its order
+        // the document transcludes every fragment of the manifest, in its order, and is layered by the manifest,
+        // then the profile
         val fragments = pkg.document.fragments.size
         assertEquals(
-            graph.byType(ResearchObject.FRAGMENT).take(fragments).map { ObjectLink(ResearchObject.TRANSCLUDES, it.key) },
+            graph.byType(ResearchObject.FRAGMENT).take(fragments).map { ObjectLink(ResearchObject.TRANSCLUDES, it.key) } +
+                    listOf(ResearchObject.DESCRIPTOR_LAYER, ResearchObject.PROFILE_LAYER).map { ObjectLink(ResearchObject.LAYERED_BY, it) },
             graph[ResearchObject.DOCUMENT]?.links,
         )
         assertEquals(labels.byCounter("figure").map { it.key }, graph.byType("figure").map { it.key })
@@ -131,5 +134,19 @@ class ResearchObjectTest {
             listOf(ResearchObject.TARGET_UNKNOWN_CODE to "results"),
             session.researchObject(context).diagnostics.map { it.code to it.location?.fragment },
         )
+
+        // under another profile only the profile layer changes; every address names the journal, so the journal
+        // part of the addresses is left out of the comparison
+        val other = OperationContext(
+            pkg, JournalProfile.read(Path.of("../examples/profiles/mdpi-technologies")),
+            Actor(ActorKind.AGENT, "agent", scopes = setOf("package.read")), MemoryEventLog(),
+        )
+        fun ResearchObject.withoutJournal() =
+            nodes.associate { it.key to it.copy(address = it.address.replace(Regex("^snark://[^/]+/"), "")) }
+        val before = session.researchObject(context).withoutJournal()
+        val after = other.researchObject(context).withoutJournal()
+        assertEquals(before.keys, after.keys)
+        assertEquals(setOf(ResearchObject.PROFILE_LAYER), before.keys.filter { before[it] != after[it] }.toSet())
+        assertTrue(before.getValue(ResearchObject.PROFILE_LAYER).hash!!.startsWith("sha256:"))
     }
 }

@@ -268,6 +268,8 @@
   `diagram/<file name>` derived from the fragment with its source; a fragment (`derivedFrom` in its front matter) and
   a figure (`data-derived-from`) name their sources themselves. A link to an unknown node is left out and reported as
   `graph.target.unknown` in `ResearchObject.diagnostics`. `DiagramPass.diagramFile` gives the file of a diagram block.
+- `snark-agents`: layers of metadata in the research object: nodes `layer/descriptor` and `layer/profile` with
+  `hash` (SHA-256 of their metadata), and `layered-by` links of the document to them, the stronger layer first.
 - `snark-check`: check `manifest.keywords.count` (WARNING): the keywords in each language number from `min` to `max`
   of the profile.
 - `examples/profiles/mdpi-technologies`: journal profile of MDPI Technologies (English, required declarations,

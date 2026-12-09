@@ -3123,3 +3123,24 @@ three-topology comparison of reference targets in `ArticleGoldenTest`.
   `ResearchObject.diagnostics`; operations show it from T5 (`object.graph`).
 - Findings outside the task scope: none
 - Questions: none
+
+## R1-12 T4 — 2026-12-09
+
+- Status: done
+- Owner decision 2026-12-09: every node address names the journal (`snark://<profile id>/<package>@<hash>#<key>`,
+  R0), so another profile changes every address, while the acceptance says that only the address of
+  `layer/profile` and its hash change. The address scheme is kept; the acceptance compares the graphs by node key
+  with the journal part of the addresses left out.
+- Changed: `snark-agents` `ResearchObject.kt` (`LAYER`, `LAYERED_BY`, `DESCRIPTOR_LAYER`, `PROFILE_LAYER`;
+  `ObjectNode.hash`, for now set only for layers: `sha256:` of the metadata as JSON with sorted keys; the document
+  is `layered-by` the manifest, then the profile), `snark-agents/docs/README-TEMPLATE.md` and `README.md`
+  (regenerated), `ResearchObjectTest.kt`, `CHANGELOG.md`
+- Tests: `articleNodesMatchLabelsAndReferences`: two layer nodes; the links of the document end with
+  `layered-by layer/descriptor`, `layered-by layer/profile`. `explicitDerivationLinksAreSeenInObjectGet`: the graph
+  of the test package under the default profile and under `mdpi-technologies` has the same keys, and only
+  `layer/profile` differs. `./gradlew check`: passed.
+- Deviations from the spec: as decided above. `hash` is the "hash of a node" of R1-13 T3 ("for a layer, its
+  metadata"); it is added here for layers only, R1-13 fills it for the other nodes. The profile layer hashes the
+  profile with the SNARK defaults under it, since that is what the document is laminated with.
+- Findings outside the task scope: none
+- Questions: none
