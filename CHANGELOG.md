@@ -279,6 +279,10 @@
 - `snark-agents`, `snark-cli`: `snark graph --stats` (`object.graph` with `stats`, MCP `get_graph`): nodes and links
   by type and the sizes N (leaves of the data tree), d (depth of the tree of names), L (longest derivation path)
   and the number of cycles.
+- `snark-package`, `snark-agents`: kinds of nodes. The `kinds` section of a journal profile (SNARK defaults:
+  `default: surface`, artifacts `observation`, code artifacts `processed`, statements `claim`, `derivedFromData:
+  processed`) and `kind` in the front matter of a fragment give each node of the research object its `kind`; a node
+  without one is reported as `kind.missing` (INFO).
 - `snark-check`: check `manifest.keywords.count` (WARNING): the keywords in each language number from `min` to `max`
   of the profile.
 - `examples/profiles/mdpi-technologies`: journal profile of MDPI Technologies (English, required declarations,

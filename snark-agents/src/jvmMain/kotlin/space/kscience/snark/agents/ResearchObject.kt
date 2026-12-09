@@ -59,6 +59,8 @@ public data class ObjectLink(val type: String, val target: String)
  * @param fragment data name of the fragment that defines a labelled item or holds the source of a diagram
  * @param hash `sha256:` of the content of the node; for now only a layer has it: the SHA-256 of its metadata as JSON
  * with sorted keys
+ * @param kind what the node is as evidence, one of [ResearchObject.KIND_RANKS]: `observation`, `processed`, `claim`
+ * or `surface`; null if the profile gives none
  */
 @Serializable
 public data class ObjectNode(
@@ -69,6 +71,7 @@ public data class ObjectNode(
     val fragment: String? = null,
     val links: List<ObjectLink> = emptyList(),
     val hash: String? = null,
+    val kind: String? = null,
 )
 
 /**
@@ -127,6 +130,15 @@ public class ResearchObject(
         /** Code of the diagnostic for a link to a node that the object does not have. */
         public const val TARGET_UNKNOWN_CODE: String = "graph.target.unknown"
 
+        /** Kinds of nodes by rank: an edit of a node of a higher rank may change more of what the reader is told. */
+        public val KIND_RANKS: Map<String, Int> = mapOf("observation" to 3, "processed" to 2, "claim" to 1, "surface" to 0)
+
+        /** Metadata key of a fragment with its own kind: `kind: claim`. */
+        public const val KIND_KEY: String = "kind"
+
+        /** Code of the diagnostic for a node that the profile gives no kind. */
+        public const val KIND_MISSING_CODE: String = "kind.missing"
+
         private val itemTypes = setOf("figure", "table", "equation", "listing", REFERENCE)
 
         /** Key of the fragment node for the data name [fragment]. */
@@ -151,6 +163,43 @@ public class ResearchObject(
             }
             val bytes = meta.toJson().sorted().toString().toByteArray(Charsets.UTF_8)
             return "sha256:" + MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+        }
+
+        /**
+         * [nodes] with their kinds by the section `kinds` of the profile: the metadata of a fragment, then the kind
+         * of an artifact in the manifest (`byArtifactKind`), then `byType`; a node derived from an observation gets
+         * `derivedFromData`, unless the fragment sets its kind; the rest get `default`. A node left without a kind is
+         * reported to [diagnostics].
+         */
+        private fun withKinds(pkg: ResearchPackage, profile: JournalProfile, nodes: List<ObjectNode>, diagnostics: MutableList<Diagnostic>): List<ObjectNode> {
+            val kinds = profile.meta["kinds"]
+            fun known(kind: String?) = kind?.takeIf { it in KIND_RANKS }
+            val own = nodes.associate { node ->
+                node.key to when (node.type) {
+                    FRAGMENT -> known(pkg.content[node.key.substringAfter('/').parseAsName()]?.meta?.get(KIND_KEY).string)
+                    else -> null
+                }
+            }
+            val base = nodes.associate { node ->
+                val artifact = if (node.type == ARTIFACT) node.key.substringAfter('/').toIntOrNull()
+                    ?.let { pkg.descriptor.artifacts.getOrNull(it - 1)?.kind } else null
+                node.key to (own[node.key] ?: artifact?.let { known(kinds?.get("byArtifactKind")?.get(it).string) }
+                    ?: known(kinds?.get("byType")?.get(node.type).string))
+            }
+            val fromData = known(kinds?.get("derivedFromData").string)
+            val default = known(kinds?.get("default").string)
+            return nodes.map { node ->
+                val derived = fromData?.takeIf {
+                    own[node.key] == null && node.links.any { it.type == DERIVED_FROM && base[it.target] == "observation" }
+                }
+                val kind = derived ?: base[node.key] ?: default
+                if (kind == null) diagnostics += Diagnostic(
+                    KIND_MISSING_CODE, Severity.INFO, "The node '${node.key}' has no kind.",
+                    (node.fragment ?: node.key.takeIf { node.type == FRAGMENT }?.substringAfter('/'))?.let { Location(it) },
+                    "Give the type ${node.type} a kind in `kinds.byType` of the profile, or `kinds.default`.",
+                )
+                node.copy(kind = kind)
+            }
         }
 
         private fun List<DocumentFragment>.dataNames(): List<String> = flatMap {
@@ -234,7 +283,7 @@ public class ResearchObject(
                 }
                 if (unknown.isEmpty()) node else node.copy(links = known)
             }
-            return ResearchObject(checked, diagnostics)
+            return ResearchObject(withKinds(pkg, profile, checked, diagnostics), diagnostics)
         }
     }
 }

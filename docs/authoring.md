@@ -135,6 +135,23 @@ flowchart LR
 It is drawn once into `figures/generated/<key>.svg` with mermaid-cli. Commit that directory: then the article builds
 on any machine, also without mermaid-cli.
 
+## Where a result comes from
+
+Say what a fragment or a figure is made from, so `snark impact` and `snark basis` see it. A fragment does it in its
+front matter, a figure in an attribute; the keys are those of `snark graph`, such as `artifact/1` (the first
+artifact of the manifest):
+
+```markdown
+---
+derivedFrom: [artifact/1]
+kind: claim
+---
+<figure data-derived-from="artifact/1"> … </figure>
+```
+
+`kind` is what the fragment is: `observation`, `processed`, `claim` or `surface`. Without it the journal profile
+decides; a figure made from data is `processed`.
+
 ## Citations
 
 Name the bibliography in `document.yaml` (`bibliography: references.bib`) and cite sources by their keys:

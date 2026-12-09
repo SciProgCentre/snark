@@ -56,6 +56,11 @@ class ResearchObjectTest {
                 .sortedBy { it.first },
         )
         assertEquals(emptyList(), graph.diagnostics)
+        // every node has a kind from the SNARK defaults: statements are claims, the rest is surface
+        assertEquals(
+            mapOf<String?, Int>("claim" to graph.byType(ResearchObject.STATEMENT).size, "surface" to graph.nodes.size - graph.byType(ResearchObject.STATEMENT).size),
+            graph.nodes.groupingBy { it.kind }.eachCount(),
+        )
 
         // ↑Δ of the fragment that defines a figure has the figure, the fragments that refer to it and the document;
         // ↓n of a diagram goes the other way: it stands on the fragment with its source, the document is not in it
@@ -114,6 +119,7 @@ class ResearchObjectTest {
             version: 1
             artifacts:
               - { kind: data, ref: "https://doi.org/10.5281/zenodo.1", license: CC-BY-4.0 }
+              - { kind: code, ref: "https://example.org/repo", license: MIT }
             fragments:
               - { type: data, name: results }
             """.trimIndent()
@@ -122,6 +128,7 @@ class ResearchObjectTest {
             """
             ---
             derivedFrom: [artifact/1, artifact/9]
+            kind: claim
             ---
             <figure data-derived-from="artifact/1">
             <figcaption>Figure ${'$'}{label("figure", "fig-plot")}. A plot.</figcaption>
@@ -142,6 +149,12 @@ class ResearchObjectTest {
         val derived = listOf(ObjectLink(ResearchObject.DERIVED_FROM, "artifact/1"))
         assertEquals(derived, links("fragment/results"))
         assertEquals(derived, links("fig-plot"))
+        // kinds: data is an observation, code is processed, the figure made from data is processed, the fragment
+        // sets its own kind over the rule
+        assertEquals(
+            listOf("observation", "processed", "processed", "claim"),
+            session.researchObject(context).let { graph -> listOf("artifact/1", "artifact/2", "fig-plot", "fragment/results").map { graph[it]?.kind } },
+        )
         // the link to a node that does not exist is left out and reported
         assertEquals(
             listOf(ResearchObject.TARGET_UNKNOWN_CODE to "results"),

@@ -8,3 +8,17 @@ numbering:
   # A profile sets only `prefix` and `format`; counting always starts from 1.
   default:
     format: "{n}"
+
+# kinds of the nodes of the research object, by rank: observation 3, processed 2, claim 1, surface 0.
+# A fragment sets its own kind in its metadata (`kind: claim`).
+kinds:
+  default: surface
+  byType:
+    artifact: observation
+    statement: claim
+    figure: surface
+  # an artifact by its `kind` in the manifest
+  byArtifactKind:
+    code: processed
+  # a node derived from an observation
+  derivedFromData: processed

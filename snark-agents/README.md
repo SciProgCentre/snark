@@ -238,6 +238,9 @@ package and its rendered document, not a store.
 | `artifact`, `declaration` | the manifest | `artifact/1`, `declaration/conflicts` |
 | `layer` | the manifest and the journal profile, with `hash`, the SHA-256 of their metadata | `layer/descriptor`, `layer/profile` |
 
+Every node has a `kind` (`observation`, `processed`, `claim` or `surface`) by the `kinds` section of the profile, see
+`snark-package`; a node the profile gives no kind is reported as `kind.missing` (INFO) in `graph.diagnostics`.
+
 Every node has the address `snark://<journal>/<package-id>@<versionHash>#<key>`. Links: a labelled item is
 `part-of` its fragment; a fragment `refers-to` the items it references and `cites` entries of the reference list; the
 document `transcludes` the fragments of the manifest in their order; a diagram is `derived-from` the fragment with its

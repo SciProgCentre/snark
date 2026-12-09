@@ -135,6 +135,23 @@ flowchart LR
 Она один раз рисуется в `figures/generated/<ключ>.svg` с помощью mermaid-cli. Закоммитьте этот каталог: тогда
 статья соберётся на любой машине, в том числе без mermaid-cli.
 
+## Откуда взят результат
+
+Укажите, из чего получен фрагмент или рисунок, — тогда это увидят `snark impact` и `snark basis`. Фрагмент пишет
+это в начальных метаданных, рисунок — в атрибуте; ключи те же, что в `snark graph`, например `artifact/1` (первый
+артефакт манифеста):
+
+```markdown
+---
+derivedFrom: [artifact/1]
+kind: claim
+---
+<figure data-derived-from="artifact/1"> … </figure>
+```
+
+`kind` — чем является фрагмент: `observation`, `processed`, `claim` или `surface`. Без него решает профиль журнала;
+рисунок, полученный из данных, — `processed`.
+
 ## Цитирование
 
 Укажите файл списка литературы в `document.yaml` (`bibliography: references.bib`) и цитируйте источники по ключам:

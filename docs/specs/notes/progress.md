@@ -3206,9 +3206,9 @@ three-topology comparison of reference targets in `ArticleGoldenTest`.
   | Package | N | d | L | cycles | nodes | links |
   |---------|---|---|---|--------|-------|-------|
   | `examples/document/data/article` (G0) | 10 | 2 | 1 | 0 | 62 | 99 |
-  | `examples/packages/cache-note` (G0) | 6 | 2 | 1 | 0 | 20 | 25 |
+  | `examples/packages/cache-note` (G0) | 6 | 2 | 1 | 0 | 21 | 25 |
   | `examples/packages/trace-review` (G0) | 6 | 2 | 1 | 0 | 19 | 22 |
-  | `examples/packages/snark-model` (the paper) | 12 | 2 | 1 | 0 | 183 | 401 |
+  | `examples/packages/snark-model` (the paper) | 12 | 2 | 1 | 0 | 185 | 401 |
 
   Links of the example article: `part-of` 47, `refers-to` 26, `cites` 13, `transcludes` 9, `derived-from` 2,
   `layered-by` 2.
@@ -3221,4 +3221,29 @@ three-topology comparison of reference targets in `ArticleGoldenTest`.
     22 files and N = 10). If |dom δ| of Definition 1 in the paper means every file, the paper should say which.
   - L = 1 for every package: the only `derived-from` links are the automatic ones of diagrams, and `transcludes`
     goes one level from the document. Longer derivations need explicit `derivedFrom` in the packages.
+- Questions: none
+
+## R1-13 T1 — 2026-12-09
+
+- Status: done
+- Owner decision 2026-12-09: the spec makes an artifact "with `role: code`" processed, but manifest artifacts have no
+  `role`; they have `kind: code | data | other`. The profile gets `kinds.byArtifactKind` (SNARK defaults:
+  `code: processed`); other artifacts take `kinds.byType.artifact`.
+- Changed: `snark-package` `defaults.yaml` (the `kinds` section, so every profile has it); `snark-agents`
+  `ResearchObject.kt` (`ObjectNode.kind`, `KIND_RANKS`, `KIND_KEY`, `KIND_MISSING_CODE`, kinds computed after the
+  links are checked); `snark-check` `diagnostics.json` (`kind.missing`); `docs/schemas/object-graph.schema.json`
+  (regenerated); READMEs of `snark-package` and `snark-agents` (templates and regenerated); `docs/authoring.md`,
+  `docs/authoring.ru.md` (a section on `derivedFrom`, `data-derived-from` and `kind`, missing since R1-12 T3);
+  `ResearchObjectTest.kt`, `CHANGELOG.md`
+- Tests: `articleNodesMatchLabelsAndReferences`: every node of the example article has a kind (21 statements are
+  `claim`, the rest `surface`). `explicitDerivationLinksAreSeenInObjectGet`: a data artifact is `observation`, a
+  code artifact `processed`, a figure with `data-derived-from` a data artifact `processed` (`derivedFromData`), a
+  fragment with `kind: claim` and `derivedFrom` a data artifact keeps `claim`. By hand (`snark graph --json`): every
+  node has a kind and there are no diagnostics in the three G0 articles (article 41 surface + 21 claim, `cache-note`
+  20 + 1, `trace-review` 18 + 1) and the paper (164 + 21). `./gradlew check`: passed.
+- Deviations from the spec: a fragment that sets its own `kind` is not changed by `derivedFromData`; the rule looks
+  only at direct `derived-from` links, with the kinds the nodes have before the rule. Only the four kind names are
+  read; any other value is ignored. The kinds are in the SNARK defaults, which every profile laminates over.
+- Findings outside the task scope: the T7 report had two wrong totals of nodes (`cache-note` 20, the paper 183);
+  they are 21 and 185 and are corrected there.
 - Questions: none

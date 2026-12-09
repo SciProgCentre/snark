@@ -230,6 +230,23 @@ A value is taken from the first layer that has it: data item (front matter), bra
 manifest, profile, SNARK defaults. `JournalProfile.read` fails with `ProfileReadException` naming the file and the
 field if `profile.yaml` is missing or has no `id` or integer `version`.
 
+### Kinds of nodes
+
+The `kinds` section gives each node of the research object (see `snark-agents`) a kind by rank: `observation` 3,
+`processed` 2, `claim` 1, `surface` 0. The SNARK defaults are:
+
+```yaml
+kinds:
+  default: surface
+  byType: { artifact: observation, statement: claim, figure: surface }
+  byArtifactKind: { code: processed }    # an artifact by its `kind` in the manifest
+  derivedFromData: processed             # a node derived from an observation
+```
+
+A fragment sets its own kind in its metadata (`kind: claim`); it wins over the rules. Otherwise an artifact takes
+`byArtifactKind`, then `byType` applies, a node with a `derived-from` link to an observation takes `derivedFromData`,
+and the rest takes `default`.
+
 ### Editorial processes
 
 The `process` section describes the editorial processes of the journal by name
