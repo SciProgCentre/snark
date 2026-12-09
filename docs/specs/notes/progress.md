@@ -2849,3 +2849,18 @@ one online build on each machine until the JS target question is decided.
 - Deviations from the spec: none
 - Findings outside the task scope: none
 - Questions: none
+
+## R1-11 T6 — 2026-12-09
+
+- Status: done
+- Changed: `snark-html` `StaticSiteContext.kt` (the `path` of a sub-site is the parent path plus its route, as in
+  Ktor), `TopologyConformanceTest.kt` (`sub/inner` added to `fixedPagesConform`), `CHANGELOG.md`
+- Tests: `fixedPagesConform` with `sub/inner`: no mismatches, leaks or violations. `./gradlew check`: passed.
+- Numbers after T6: `mismatches` 2 on 1 page (`topology-value` 2: F4), `wrong-name` 0, `leaks` 10 (F5); static
+  violations 9 (all missing: F5 5, F6 4), Ktor 5 (F5).
+- Deviations from the spec: the repository documentation had no caveat about nested sub-sites to remove; the caveat
+  is only in the manuscript (sections 6.5 and 7.3: "Sub-sites nested more than one level deep remain statically
+  incoherent"), which the owner updates. Table 3 of the manuscript, row "Topologies and coherence", can drop
+  "nested sub-sites statically incoherent".
+- Findings outside the task scope: none
+- Questions: none

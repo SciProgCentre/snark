@@ -48,10 +48,13 @@ class TopologyConformanceTest {
     /** Pages whose defects are fixed: the same in both topologies (T2) and with working links (T3). */
     @Test
     fun fixedPagesConform() {
-        // T4: anchors and relative links in a `route {}` block
-        val agreeing = listOf("blog", "blog/first", "blog/second", "sub/blog/first") // T5: a `route {}` block in a sub-site
+        val agreeing = listOf(
+            "blog", "blog/first", "blog/second", // T4: anchors and relative links in a `route {}` block
+            "sub/blog/first", // T5: a `route {}` block in a sub-site
+            "sub/inner", // T6: a sub-site of the second level
+        )
         // the anchor of the index page `blog` leads to `blog.html` until T6a (F6)
-        val coherent = listOf("blog/first", "blog/second", "sub/blog/first")
+        val coherent = agreeing - "blog"
         assertEquals(emptyList(), result.mismatches.filter { it.page in agreeing }, "Mismatches")
         assertEquals(emptyList(), result.leaks.filter { it.page in agreeing }, "Leaks")
         val violations = result.static.violations + result.ktor.violations
@@ -59,14 +62,14 @@ class TopologyConformanceTest {
     }
 
     @Test
-    @Disabled("Known defects F3–F5, fixed by R1-11 T6–T8")
+    @Disabled("Known defects F4 and F5, fixed by R1-11 T7 and T8")
     fun topologiesAgree() {
         assertEquals(emptyList(), result.mismatches, "Mismatches")
         assertEquals(emptyList(), result.leaks, "Leaks")
     }
 
     @Test
-    @Disabled("Known defects F3, F5 and F6, fixed by R1-11 T6, T6a and T7")
+    @Disabled("Known defects F5 and F6, fixed by R1-11 T6a and T7")
     fun staticSiteIsCoherent() {
         assertEquals(emptyList(), result.static.violations)
     }

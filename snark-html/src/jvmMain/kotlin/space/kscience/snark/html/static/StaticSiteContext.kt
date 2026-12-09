@@ -115,7 +115,8 @@ internal class StaticSiteContext(
                 context = context,
                 siteMeta = Laminate(siteMeta, this@StaticSiteContext.siteMeta),
                 baseUri = baseUri,
-                path = route.tokens.map { it.toString() },
+                // a sub-site path continues the path of its parent, as in Ktor
+                path = path + route.tokens.map { it.toStringUnescaped() },
                 // the path of a sub-site already holds its route, as in Ktor
                 siteRoute = Name.EMPTY,
                 parent = this,
