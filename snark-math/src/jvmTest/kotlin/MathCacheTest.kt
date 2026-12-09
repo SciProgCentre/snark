@@ -25,7 +25,8 @@ class MathCacheTest {
 
     @Test
     fun cachedFormulasAreNotRenderedAgain(@TempDir directory: Path) = runBlocking<Unit> {
-        val cache = MathCache.of(directory)
+        val lookups = ArrayList<Boolean>()
+        val cache = MathCache.of(directory) { hit -> lookups += hit }
         val x = MathSource("x", display = false)
         val displayX = MathSource("x", display = true)
         val bad = MathSource("\\bad", display = false)
@@ -43,11 +44,15 @@ class MathCacheTest {
         assertEquals(listOf(listOf(x, bad, displayX)), first.batches)
         assertTrue(directory.resolve(".snark/cache/math/${MathCache.key("stub-1", x)}.mml").isRegularFile())
         assertNotEquals(MathCache.key("stub-1", x), MathCache.key("stub-1", displayX))
+        // each distinct formula is looked up once: three misses
+        assertEquals(listOf(false, false, false), lookups)
+        lookups.clear()
 
         // the same renderer: only the failed formula is rendered again
         val second = StubRenderer("stub-1")
         assertEquals(expected, second.render(sources, cache))
         assertEquals(listOf(listOf(bad)), second.batches)
+        assertEquals(listOf(true, false, true), lookups)
 
         // another version of the renderer does not use the results of the first one
         val other = StubRenderer("stub-2")

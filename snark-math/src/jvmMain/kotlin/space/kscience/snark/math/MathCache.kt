@@ -15,15 +15,20 @@ import kotlin.io.path.writeText
  * The key is the SHA-256 of the renderer identifier, the display mode and the TeX source, so a new version of
  * a renderer does not reuse old results. The cache only saves time: it does not change the result of a build
  * and is not a part of the version hash of a package.
+ *
+ * @param onLookup called on every lookup with `true` if the formula was in the cache: the build counts hits and misses
  */
-public class MathCache(public val directory: Path) {
+public class MathCache(
+    public val directory: Path,
+    private val onLookup: (hit: Boolean) -> Unit = {},
+) {
 
     private fun file(rendererId: String, source: MathSource): Path =
         directory.resolve(key(rendererId, source) + EXTENSION)
 
     /** The cached MathML of [source], or `null` if [rendererId] has not rendered it yet. */
     public operator fun get(rendererId: String, source: MathSource): String? =
-        file(rendererId, source).takeIf { it.isRegularFile() }?.readText()
+        file(rendererId, source).takeIf { it.isRegularFile() }?.readText().also { onLookup(it != null) }
 
     public operator fun set(rendererId: String, source: MathSource, mathml: String) {
         directory.createDirectories()
@@ -40,7 +45,8 @@ public class MathCache(public val directory: Path) {
         public const val EXTENSION: String = ".mml"
 
         /** The cache in `.snark/cache/math` of [packageDirectory]. */
-        public fun of(packageDirectory: Path): MathCache = MathCache(packageDirectory.resolve(DEFAULT_PATH))
+        public fun of(packageDirectory: Path, onLookup: (hit: Boolean) -> Unit = {}): MathCache =
+            MathCache(packageDirectory.resolve(DEFAULT_PATH), onLookup)
 
         /** The cache key of [source] rendered by the renderer [rendererId]: 64 hexadecimal digits. */
         public fun key(rendererId: String, source: MathSource): String =

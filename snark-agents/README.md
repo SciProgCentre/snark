@@ -179,7 +179,8 @@ build/snark/
   article.pdf                           # the reader PDF (BuildOptions.pdf, by default Chromium headless)
   article.xml                           # JATS 1.4; graphics link the files in html/
   MANIFEST.sha256                       # canonical file list of the package version
-  build-manifest.json                   # package, profile, tool versions, outputs with hashes, diagnostic counts
+  build-manifest.json                   # package, profile, tool versions, outputs with hashes, diagnostic counts,
+                                        # hits and misses of the formula cache (`cache.math`)
 ```
 
 ```kotlin

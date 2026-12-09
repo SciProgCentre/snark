@@ -177,7 +177,8 @@ build/snark/
   article.pdf                           # PDF для чтения
   article.xml                           # JATS 1.4 Journal Publishing
   MANIFEST.sha256                       # список файлов версии пакета (проверяется sha256sum -c)
-  build-manifest.json                   # пакет, профиль, версии инструментов, хеши файлов, число проблем
+  build-manifest.json                   # пакет, профиль, версии инструментов, хеши файлов, число проблем,
+                                        # попадания и промахи кеша формул (`cache.math`)
 ```
 
 - Форматы: `--format html,pdf,jats` (по умолчанию все). Каталог: `--out <каталог>`.

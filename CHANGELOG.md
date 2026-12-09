@@ -275,6 +275,9 @@
 - `scripts/paper-retarget.mjs`: builds the paper package under `mdpi-technologies` and `snark-journal-se` (five times
   each, taking turns), checks it under each and writes `build/paper-eval/retarget.json` (changed source lines, profile
   lines, diagnostics that differ, build time, captions without a prefix).
+- `snark-agents`: `build-manifest.json` has `cache.math.hits` and `cache.math.misses`, the formulas of the build found
+  in the formula cache and rendered; `MathCache` takes an `onLookup` callback and `SnarkMath.mathCacheLookups` counts
+  the lookups. The outputs of a build do not change; the manifest of a warm build differs only in these counts.
 
 ### Changed
 

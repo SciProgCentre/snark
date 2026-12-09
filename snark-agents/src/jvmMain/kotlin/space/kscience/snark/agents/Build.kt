@@ -15,6 +15,8 @@ import kotlinx.html.stream.createHTML
 import kotlinx.html.title
 import kotlinx.html.unsafe
 import kotlinx.coroutines.CancellationException
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -33,6 +35,7 @@ import space.kscience.snark.html.document.Severity
 import space.kscience.snark.html.document.renderDocument
 import space.kscience.snark.jats.JatsOptions
 import space.kscience.snark.jats.writeJats
+import space.kscience.snark.math.MathCacheLookups
 import space.kscience.snark.math.SnarkMath
 import space.kscience.snark.pdf.ChromiumPdfExporter
 import space.kscience.snark.pdf.PdfExporter
@@ -105,10 +108,11 @@ public data class BuildTools(val snark: String, val pandoc: String?, val pdf: St
 
 /**
  * `build-manifest.json`: what was built from which package version with which tools. It has no build time, so the
- * same package and tools give the same file.
+ * same package and tools give the same file, except [cache]: a build with a warm cache finds more formulas in it.
  *
  * @param outputs files of the formats, sorted by path; the manifests themselves are not listed
  * @param diagnostics the number of diagnostics of the build by severity
+ * @param cache lookups of the caches of the package during the build; they are not a part of the outputs
  */
 @Serializable
 public data class BuildManifest(
@@ -118,7 +122,17 @@ public data class BuildManifest(
     val tools: BuildTools,
     val outputs: List<BuildOutput>,
     val diagnostics: Map<String, Int>,
+    // written also when nothing was looked up, so that a tool reads 0 instead of a missing field
+    @OptIn(ExperimentalSerializationApi::class) @EncodeDefault val cache: BuildCache = BuildCache(BuildCacheCounts(0, 0)),
 )
+
+/** Lookups of the caches of a package during a build: `math` is the formula cache `.snark/cache/math`. */
+@Serializable
+public data class BuildCache(val math: BuildCacheCounts)
+
+/** Formulas found in a cache ([hits]) and formulas that were rendered and stored ([misses]), each distinct one once. */
+@Serializable
+public data class BuildCacheCounts(val hits: Int, val misses: Int)
 
 /** A diagnostic of a build in its JSON form; [severity] is `error`, `warning` or `info`. */
 @Serializable
@@ -265,6 +279,8 @@ internal suspend fun buildPackage(
     val out = (options.out ?: pkg.root.resolve("build/snark")).toAbsolutePath().normalize()
     val total = options.formats.size + 2.0
 
+    val math = context.plugins.find(inherit = true) { it is SnarkMath } as SnarkMath?
+    val lookupsBefore = math?.mathCacheLookups
     progress.report(0.0, total, "Rendering the package")
     val document = ExportPageContext(context, Name.EMPTY)
         .renderDocument(pkg.content, Name.EMPTY, pkg.document, pkg.renderOptions(profile, strict = options.strict))
@@ -313,7 +329,8 @@ internal suspend fun buildPackage(
         }
     }.map { file -> BuildOutput(out.relativize(file).joinToString("/"), sha256(file.readBytes())) }.sortedBy { it.path }
 
-    val tools = context.plugins.find(inherit = true) { it is SnarkMath }?.let { (it as SnarkMath).usedTools }.orEmpty()
+    val tools = math?.usedTools.orEmpty()
+    val lookups = lookupsBefore?.let { math.mathCacheLookups - it } ?: MathCacheLookups(0, 0)
     val manifest = BuildManifest(
         schemaVersion = BUILD_SCHEMA_VERSION,
         pkg = BuildPackageInfo(pkg.descriptor.id, pkg.descriptor.version, pkg.versionHash),
@@ -323,6 +340,7 @@ internal suspend fun buildPackage(
         diagnostics = listOf(Severity.ERROR, Severity.WARNING, Severity.INFO).associate { severity ->
             severity.name to diagnostics.count { it.severity == severity }
         },
+        cache = BuildCache(BuildCacheCounts(lookups.hits, lookups.misses)),
     )
     progress.report(total - 1, total, "Writing the manifests")
     out.resolve(PACKAGE_FILE_LIST).writeText(canonicalFileList(pkg.files))

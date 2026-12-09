@@ -3078,3 +3078,25 @@ three-topology comparison of reference targets in `ArticleGoldenTest`.
   paper's three captions are bare numbers), and no diagnostic reports a counter without a rule. The MDPI profile has
   no theme (stylesheets), so its HTML is unstyled.
 - Questions: how many hours did writing the MDPI profile take (`profileHours`)?
+
+## R1-14 T4 (step 1 only) — 2026-12-09
+
+- Status: partial. Step 1, the counters of the formula cache, is done. Steps 2–4 wait for R1-12 T3–T5 (impact ↑Δ)
+  and R1-13 T1, T3, T5 (vertex kinds, `version.compare` with the class and the rendered hashes, the four reference
+  edits), which the sprint plan puts before R1-14 T3–T6. Owner decision 2026-12-09: add the counters now, then go on
+  with R1-12 T3. Open: whether the formula columns of Table 6 are measured on the paper package (its formulas are
+  Unicode, so they would all be 0 and cold and warm builds would take the same time), on `cache-note` or on the
+  example article.
+- Changed: `snark-math` `MathCache.kt` (`onLookup`), `SnarkMath.kt` (`mathCacheLookups`, `MathCacheLookups`),
+  `snark-agents` `Build.kt` (`BuildManifest.cache`, `BuildCache`, `BuildCacheCounts`; the counts of the build are the
+  difference of two readings), `docs/schemas/snark-build.schema.json` (regenerated),
+  `snark-agents/docs/README-TEMPLATE.md` and `README.md` (regenerated), `docs/getting-started.md`, `CHANGELOG.md`
+- Tests: `MathCacheTest` (three misses on the first render; two hits and the failed formula as a miss on the
+  second), `BuildTest` (without the math plugin the manifest has `cache.math` with 0 and 0), `JsonSchemaTest`.
+  By hand: a copy of `cache-note` built twice gives `{"hits":0,"misses":5}` and then `{"hits":5,"misses":0}` with
+  the same HTML. `./gradlew check`: passed.
+- Deviations from the spec: the counters are in `build-manifest.json`, as the spec says; that file is documented
+  as the same for the same package and tools, so its KDoc now names the exception. The G0 gate compares only the
+  formats, not the manifest. `schemaVersion` stays 1: the field is new, old readers ignore it.
+- Findings outside the task scope: none
+- Questions: the package for the formula columns of Table 6 (see Status).

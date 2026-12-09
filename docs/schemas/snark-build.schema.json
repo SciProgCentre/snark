@@ -106,6 +106,29 @@
           "additionalProperties": {
             "type": "integer"
           }
+        },
+        "cache": {
+          "type": "object",
+          "properties": {
+            "math": {
+              "type": "object",
+              "properties": {
+                "hits": {
+                  "type": "integer"
+                },
+                "misses": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "hits",
+                "misses"
+              ]
+            }
+          },
+          "required": [
+            "math"
+          ]
         }
       },
       "required": [

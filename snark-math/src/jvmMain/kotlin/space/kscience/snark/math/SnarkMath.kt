@@ -14,6 +14,7 @@ import space.kscience.snark.html.document.DocumentPass
 import space.kscience.snark.html.document.ResolvedDocument
 import java.nio.file.Path
 import java.util.concurrent.ConcurrentSkipListMap
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Formulas and diagrams drawn at build time: adds a [MathPass] with [PandocMathRenderer] and a [DiagramPass] with
@@ -43,6 +44,15 @@ public class SnarkMath(meta: Meta = Meta.EMPTY) : AbstractPlugin(meta) {
      * name. A tool is listed after its first use: asking an unused tool for its version could download it.
      */
     public val usedTools: Map<String, String> get() = used.toMap()
+
+    private val cacheHits = AtomicInteger()
+    private val cacheMisses = AtomicInteger()
+
+    /**
+     * Lookups of the formula cache by the passes of this context so far: each distinct formula of a document is
+     * looked up once per rendering. A build reports the difference between two readings.
+     */
+    public val mathCacheLookups: MathCacheLookups get() = MathCacheLookups(cacheHits.get(), cacheMisses.get())
 
     // renderers record their tool when they are used; Pandoc is asked for its version only when there are formulas
     private fun record(tool: String, id: String) {
@@ -74,7 +84,11 @@ public class SnarkMath(meta: Meta = Meta.EMPTY) : AbstractPlugin(meta) {
 
     private val passes: Map<Name, DocumentPass> by lazy {
         mapOf(
-            "math".asName() to MathPass(mathRenderer, { packageRoot(it)?.let(MathCache::of) }, strict),
+            "math".asName() to MathPass(mathRenderer, { document ->
+                packageRoot(document)?.let { root ->
+                    MathCache.of(root) { hit -> (if (hit) cacheHits else cacheMisses).incrementAndGet() }
+                }
+            }, strict),
             "diagram".asName() to DiagramPass(
                 renderersOf = { document ->
                     listOfNotNull(mmdc?.let { path ->
@@ -106,4 +120,9 @@ public class SnarkMath(meta: Meta = Meta.EMPTY) : AbstractPlugin(meta) {
         /** The profile directory in the document metadata, as a journal profile puts it. */
         public const val PROFILE_ROOT_KEY: String = "profileRoot"
     }
+}
+
+/** Hits and misses of the formula cache: formulas found in it and formulas that had to be rendered. */
+public data class MathCacheLookups(val hits: Int, val misses: Int) {
+    public operator fun minus(other: MathCacheLookups): MathCacheLookups = MathCacheLookups(hits - other.hits, misses - other.misses)
 }

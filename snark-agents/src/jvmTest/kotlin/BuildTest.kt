@@ -77,6 +77,9 @@ class BuildTest {
         assertTrue(out.resolve(BUILD_MANIFEST).readText().startsWith("{\n    \"schemaVersion\": 1,"))
         assertEquals(BuildPackageInfo("snark-2026-0001", 1, pkg.versionHash), manifest.pkg)
         assertEquals(BuildTools(snarkVersion, null, null, null), manifest.tools)
+        // without the math plugin no formula is looked up; the counts are written anyway
+        assertEquals(BuildCache(BuildCacheCounts(0, 0)), manifest.cache)
+        assertTrue("\"cache\"" in out.resolve(BUILD_MANIFEST).readText())
         assertEquals(first.keys - setOf(PACKAGE_FILE_LIST, BUILD_MANIFEST), manifest.outputs.map { it.path }.toSet())
         assertTrue("html/theme/article.css" in first && "html/figures/pipeline.png" in first)
         // the known dangling section references are errors of the strict build, and the build still has its files
