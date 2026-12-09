@@ -3100,3 +3100,26 @@ three-topology comparison of reference targets in `ArticleGoldenTest`.
   formats, not the manifest. `schemaVersion` stays 1: the field is new, old readers ignore it.
 - Findings outside the task scope: none
 - Questions: the package for the formula columns of Table 6 (see Status).
+
+## R1-12 T3 — 2026-12-09
+
+- Status: done
+- Changed: `snark-agents` `ResearchObject.kt` (`DERIVED_FROM`, node type `diagram`, `derivedFrom` front matter
+  of a fragment, `data-derived-from` of a labelled element, `diagnostics` with `graph.target.unknown`),
+  `snark-math` `DiagramPass.kt` (the detection of diagram blocks is shared through `DiagramPass.diagramFile`),
+  `snark-check` `diagnostics.json` (the code for `snark explain`), `snark-agents/docs/README-TEMPLATE.md` and
+  `README.md` (regenerated), `ResearchObjectTest.kt`, `CHANGELOG.md`
+- Tests: `articleNodesMatchLabelsAndReferences`: the two diagrams of the example article are the nodes
+  `diagram/8524db2f0f84288b` (derived from `fragment/model.names`) and `diagram/da490a5dfe866ac9` (from
+  `fragment/model.impact`), the names of their committed files; no graph diagnostics.
+  `explicitDerivationLinksAreSeenInObjectGet`: in a test package `object.get` shows `derived-from artifact/1` of a
+  fragment and of a figure; `artifact/9` is left out and reported as `graph.target.unknown` in the fragment.
+  `./gradlew check`: passed.
+- Deviations from the spec: a diagram had no node, so the automatic link needs one: type `diagram`, key
+  `diagram/<file name>` (the key of `DiagramRenderer`), with the fragment of the nearest label before it, as
+  `DiagramPass` finds it. The graph finds diagrams also when the math plugin did not draw them, by the same key.
+  A figure has no metadata of its own, so its explicit links are the attribute `data-derived-from` of the element
+  that owns the label (the spec names "metadata of a fragment or a figure"). The diagnostic is a `WARNING` in
+  `ResearchObject.diagnostics`; operations show it from T5 (`object.graph`).
+- Findings outside the task scope: none
+- Questions: none

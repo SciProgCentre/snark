@@ -117,26 +117,8 @@ public class DiagramPass(
     }
 
     /** The diagram of a code block or a raw `pre.<language>` block, or `null` for other elements. */
-    private fun diagram(element: Element, languages: Set<String>, fragment: String?): Diagram? {
-        if (element.normalName() != "pre" || element.parents().any { it.hasClass(DIAGRAM_CLASS) }) return null
-        val code = element.children().singleOrNull()?.takeIf { it.normalName() == "code" }
-        val codeLanguage = code?.classNames()?.firstOrNull { it.startsWith("language-") }?.removePrefix("language-")
-        return when {
-            code != null && codeLanguage in languages ->
-                Diagram(element, codeLanguage!!, code.wholeText().trimEnd(), fragment)
-
-            else -> element.classNames().firstOrNull { it in languages }?.let { language ->
-                Diagram(element, language, rawSource(element), fragment)
-            }
-        }
-    }
-
-    /**
-     * The source of a raw block as Mermaid reads it in a browser: the HTML of the block with entities decoded and
-     * line breaks written as `<br/>`, without the common indentation.
-     */
-    private fun rawSource(element: Element): String =
-        Parser.unescapeEntities(element.html(), false).replace(BREAK, "<br/>").trimIndent().trim()
+    private fun diagram(element: Element, languages: Set<String>, fragment: String?): Diagram? =
+        diagramSource(element, languages)?.let { (language, source) -> Diagram(element, language, source, fragment) }
 
     /** Draws a missing diagram and writes its file into the package; `null` with a diagnostic if it can't. */
     private suspend fun draw(
@@ -218,7 +200,41 @@ public class DiagramPass(
         public const val SOURCE_CLASS: String = "snark-diagram-source"
 
         private const val MERMAID = "mermaid"
-        private val BREAK = Regex("""<br\s*/?>""", RegexOption.IGNORE_CASE)
         private val ACC_TITLE = Regex("""^\s*accTitle\s*:\s*(.+)$""", RegexOption.MULTILINE)
+
+        /**
+         * The file of a diagram in a rendered body, `figures/generated/<key>.svg`: of a drawn diagram
+         * (`figure.snark-diagram`) or of a Mermaid block that is not drawn yet, which this pass would draw into that
+         * file. `null` for other elements.
+         */
+        public fun diagramFile(element: Element): String? =
+            if (element.normalName() == "figure" && element.hasClass(DIAGRAM_CLASS)) {
+                element.selectFirst("> img")?.attr("src")?.takeIf { it.startsWith("$DIRECTORY/") }
+            } else {
+                diagramSource(element, setOf(MERMAID))?.let { (_, source) -> "$DIRECTORY/${DiagramRenderer.key(source)}.svg" }
+            }
     }
 }
+
+private val BREAK = Regex("""<br\s*/?>""", RegexOption.IGNORE_CASE)
+
+/**
+ * The language and the source of a diagram block: a code block `pre > code.language-<language>` or a raw
+ * `pre.<language>` block of one of [languages]; `null` for other elements and for drawn diagrams.
+ */
+private fun diagramSource(element: Element, languages: Set<String>): Pair<String, String>? {
+    if (element.normalName() != "pre" || element.parents().any { it.hasClass(DiagramPass.DIAGRAM_CLASS) }) return null
+    val code = element.children().singleOrNull()?.takeIf { it.normalName() == "code" }
+    val codeLanguage = code?.classNames()?.firstOrNull { it.startsWith("language-") }?.removePrefix("language-")
+    return when {
+        code != null && codeLanguage in languages -> codeLanguage!! to code.wholeText().trimEnd()
+        else -> element.classNames().firstOrNull { it in languages }?.let { it to rawDiagramSource(element) }
+    }
+}
+
+/**
+ * The source of a raw block as Mermaid reads it in a browser: the HTML of the block with entities decoded and line
+ * breaks written as `<br/>`, without the common indentation.
+ */
+private fun rawDiagramSource(element: Element): String =
+    Parser.unescapeEntities(element.html(), false).replace(BREAK, "<br/>").trimIndent().trim()

@@ -1,11 +1,19 @@
 package space.kscience.snark.agents
 
 import kotlinx.serialization.Serializable
+import space.kscience.dataforge.data.get
 import space.kscience.dataforge.meta.Meta
+import space.kscience.dataforge.meta.get
+import space.kscience.dataforge.meta.string
+import space.kscience.dataforge.names.parseAsName
 import space.kscience.snark.html.document.DataDocumentFragment
+import space.kscience.snark.html.document.Diagnostic
 import space.kscience.snark.html.document.DocumentFragment
 import space.kscience.snark.html.document.ListDocumentFragment
+import space.kscience.snark.html.document.Location
 import space.kscience.snark.html.document.ResolvedDocument
+import space.kscience.snark.html.document.Severity
+import space.kscience.snark.math.DiagramPass
 import space.kscience.snark.pkg.JournalProfile
 import space.kscience.snark.pkg.ResearchPackage
 
@@ -21,24 +29,28 @@ public fun objectAddress(profile: JournalProfile, pkg: ResearchPackage, key: Str
  *
  * A link is stored at the node that depends on its target: the document [ResearchObject.TRANSCLUDES] its fragments, a
  * labelled item is [ResearchObject.PART_OF] its fragment, a fragment [ResearchObject.REFERS_TO] items and
- * [ResearchObject.CITES] entries of the reference list.
+ * [ResearchObject.CITES] entries of the reference list, a node is [ResearchObject.DERIVED_FROM] what it was made
+ * from. The impact of an edit follows the links backwards, the basis of a node follows them forwards.
  *
- * @param type [ResearchObject.REFERS_TO], [ResearchObject.CITES], [ResearchObject.PART_OF] or [ResearchObject.TRANSCLUDES]
+ * @param type [ResearchObject.REFERS_TO], [ResearchObject.CITES], [ResearchObject.PART_OF], [ResearchObject.TRANSCLUDES]
+ * or [ResearchObject.DERIVED_FROM]
  * @param target key of the node the link points to
  */
 @Serializable
 public data class ObjectLink(val type: String, val target: String)
 
 /**
- * A node of a research object: the document, a fragment of the text, a labelled item, an artifact or a declaration.
+ * A node of a research object: the document, a fragment of the text, a labelled item, a drawn diagram, an artifact or
+ * a declaration.
  *
  * @param address address of the node with the version hash, see [objectAddress]
  * @param type `document`, `fragment`, `section`, `figure`, `table`, `equation`, `listing`, `statement`, `reference`,
- * `artifact` or `declaration`
+ * `diagram`, `artifact` or `declaration`
  * @param key name of the node, unique in the object. A labelled item has the key of its label; other nodes have
- * the type as a prefix: `fragment/model.intro`, `artifact/1`, `declaration/conflicts`; the document is `document`
+ * the type as a prefix: `fragment/model.intro`, `diagram/8524db2f0f84288b` (the name of its file in
+ * `figures/generated`), `artifact/1`, `declaration/conflicts`; the document is `document`
  * @param number number of a labelled item as shown to the reader
- * @param fragment data name of the fragment that defines a labelled item
+ * @param fragment data name of the fragment that defines a labelled item or holds the source of a diagram
  */
 @Serializable
 public data class ObjectNode(
@@ -53,10 +65,15 @@ public data class ObjectNode(
 /**
  * The research object as a graph: a view computed from a package and its rendered document, not a store.
  *
- * @param nodes the document, fragments in document order, then labelled items in document order, artifacts and
- * declarations
+ * @param nodes the document, fragments in document order, then labelled items and diagrams in document order,
+ * artifacts and declarations
+ * @param diagnostics problems of the graph, such as a link to an unknown node ([TARGET_UNKNOWN_CODE]); such a link
+ * is left out
  */
-public class ResearchObject(public val nodes: List<ObjectNode>) {
+public class ResearchObject(
+    public val nodes: List<ObjectNode>,
+    public val diagnostics: List<Diagnostic> = emptyList(),
+) {
     private val byKey = nodes.associateBy { it.key }
 
     public operator fun get(key: String): ObjectNode? = byKey[key]
@@ -72,6 +89,7 @@ public class ResearchObject(public val nodes: List<ObjectNode>) {
         public const val CITES: String = "cites"
         public const val PART_OF: String = "part-of"
         public const val TRANSCLUDES: String = "transcludes"
+        public const val DERIVED_FROM: String = "derived-from"
 
         /** Type and key of the node of the document itself. */
         public const val DOCUMENT: String = "document"
@@ -81,6 +99,16 @@ public class ResearchObject(public val nodes: List<ObjectNode>) {
         public const val REFERENCE: String = "reference"
         public const val ARTIFACT: String = "artifact"
         public const val DECLARATION: String = "declaration"
+        public const val DIAGRAM: String = "diagram"
+
+        /** Metadata key of a fragment with the keys of the nodes it is derived from: `derivedFrom: [artifact/1]`. */
+        public const val DERIVED_FROM_KEY: String = "derivedFrom"
+
+        /** Attribute of a labelled element (a figure) with the keys it is derived from, separated by spaces. */
+        public const val DERIVED_FROM_ATTRIBUTE: String = "data-derived-from"
+
+        /** Code of the diagnostic for a link to a node that the object does not have. */
+        public const val TARGET_UNKNOWN_CODE: String = "graph.target.unknown"
 
         private val itemTypes = setOf("figure", "table", "equation", "listing", REFERENCE)
 
@@ -129,19 +157,52 @@ public class ResearchObject(public val nodes: List<ObjectNode>) {
                 // a reference to an unknown label has no node to point to; it is a diagnostic of the document
                 val links = document.references.filter { it.fragment == name }.mapNotNull { labels[it.key] }.distinct()
                     .map { ObjectLink(if (typeOf(it.counter) == REFERENCE) CITES else REFERS_TO, it.key) }
-                node(FRAGMENT, fragmentKey(name), links = links)
+                // explicit links of the front matter
+                val derived = pkg.content[name.parseAsName()]?.meta?.get(DERIVED_FROM_KEY)?.value?.list
+                    ?.map { ObjectLink(DERIVED_FROM, it.string) }.orEmpty()
+                node(FRAGMENT, fragmentKey(name), links = links + derived)
             }
             val items = labels.values.map { label ->
+                val derived = document.ownerOf(label)?.attr(DERIVED_FROM_ATTRIBUTE).orEmpty()
+                    .split(' ').filter { it.isNotBlank() }.map { ObjectLink(DERIVED_FROM, it) }
                 node(
                     typeOf(label.counter), label.key, label.number, label.fragment,
-                    listOf(ObjectLink(PART_OF, fragmentKey(label.fragment)))
+                    listOf(ObjectLink(PART_OF, fragmentKey(label.fragment))) + derived
                 )
+            }
+            // a drawn diagram is derived from the fragment with its source: the fragment of the nearest label before
+            // it, as the diagram pass finds it; a diagram used twice is one node
+            val diagrams = LinkedHashMap<String, ObjectNode>()
+            var fragment: String? = null
+            document.body.allElements.forEach { element ->
+                labels[element.id()]?.let { fragment = it.fragment }
+                val file = DiagramPass.diagramFile(element) ?: return@forEach
+                val key = "$DIAGRAM/${file.substringAfterLast('/').substringBeforeLast('.')}"
+                diagrams.getOrPut(key) {
+                    node(DIAGRAM, key, fragment = fragment, links = listOfNotNull(fragment?.let { ObjectLink(DERIVED_FROM, fragmentKey(it)) }))
+                }
             }
             val artifacts = pkg.descriptor.artifacts.indices.map { node(ARTIFACT, "$ARTIFACT/${it + 1}", links = emptyList()) }
             val declarations = (pkg.descriptor.declarations ?: Meta.EMPTY).items.keys.map { it.toString() }.sorted()
                 .map { node(DECLARATION, "$DECLARATION/$it", links = emptyList()) }
 
-            return ResearchObject(listOf(documentNode) + fragments + items + artifacts + declarations)
+            // a link to a node that does not exist is left out and reported
+            val nodes = listOf(documentNode) + fragments + items + diagrams.values + artifacts + declarations
+            val keys = nodes.map { it.key }.toSet()
+            val diagnostics = mutableListOf<Diagnostic>()
+            val checked = nodes.map { node ->
+                val (known, unknown) = node.links.partition { it.target in keys }
+                unknown.forEach { link ->
+                    diagnostics += Diagnostic(
+                        TARGET_UNKNOWN_CODE, Severity.WARNING,
+                        "The node '${node.key}' is ${link.type} '${link.target}', which is not a node of the object.",
+                        (node.fragment ?: node.key.takeIf { node.type == FRAGMENT }?.substringAfter('/'))?.let { Location(it) },
+                        "Correct the key: it is a key of a node such as `artifact/1`, `fragment/intro` or `fig-plot`.",
+                    )
+                }
+                if (unknown.isEmpty()) node else node.copy(links = known)
+            }
+            return ResearchObject(checked, diagnostics)
         }
     }
 }

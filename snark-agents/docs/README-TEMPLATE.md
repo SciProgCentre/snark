@@ -220,12 +220,24 @@ package and its rendered document, not a store.
 | `fragment` | fragments of the manifest | `fragment/model.intro` |
 | `section`, `figure`, `table`, `equation`, `listing`, `reference` | labels of these counters | the label key |
 | `statement` | labels of other counters (`definition`, `proposition`) | the label key |
+| `diagram` | diagrams drawn into `figures/generated/` | `diagram/8524db2f0f84288b`, the name of its file |
 | `artifact`, `declaration` | the manifest | `artifact/1`, `declaration/conflicts` |
 
 Every node has the address `snark://<journal>/<package-id>@<versionHash>#<key>`. Links: a labelled item is
 `part-of` its fragment; a fragment `refers-to` the items it references and `cites` entries of the reference list; the
-document `transcludes` the fragments of the manifest in their order. A link is stored at the node that depends on its
-target.
+document `transcludes` the fragments of the manifest in their order; a diagram is `derived-from` the fragment with its
+source. A link is stored at the node that depends on its target.
+
+A fragment or a figure names what it was made from with `derived-from` links of its own: `derivedFrom` in the front
+matter of the fragment, `data-derived-from` (keys separated by spaces) on the `<figure>`. A key that is not a node of
+the object is left out and reported as `graph.target.unknown` in `graph.diagnostics`.
+
+```markdown
+---
+derivedFrom: [artifact/1]
+---
+<figure data-derived-from="artifact/1 artifact/2"> … </figure>
+```
 
 ```kotlin
 val graph = ResearchObject.build(pkg, profile, document)

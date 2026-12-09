@@ -1,6 +1,10 @@
 package space.kscience.snark.agents
 
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import org.junit.jupiter.api.io.TempDir
 import space.kscience.dataforge.context.Context
 import space.kscience.dataforge.context.request
 import space.kscience.dataforge.names.Name
@@ -12,6 +16,7 @@ import space.kscience.snark.pkg.findProfile
 import space.kscience.snark.pkg.readPackage
 import space.kscience.snark.pkg.renderOptions
 import java.nio.file.Path
+import kotlin.io.path.writeText
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -38,9 +43,18 @@ class ResearchObjectTest {
         assertEquals(
             labels.labels.values.groupingBy { ResearchObject.typeOf(it.counter) }.eachCount() +
                     (ResearchObject.FRAGMENT to pkg.document.fragments.size) + (ResearchObject.DECLARATION to 1) +
-                    (ResearchObject.DOCUMENT to 1),
+                    (ResearchObject.DOCUMENT to 1) + (ResearchObject.DIAGRAM to 2),
             graph.nodes.groupingBy { it.type }.eachCount()
         )
+        // each diagram is derived from the fragment with its source, under the name of its file in figures/generated
+        assertEquals(
+            listOf(
+                "diagram/8524db2f0f84288b" to "fragment/model.names", "diagram/da490a5dfe866ac9" to "fragment/model.impact",
+            ).sortedBy { it.first },
+            graph.byType(ResearchObject.DIAGRAM).map { node -> node.key to node.links.single { it.type == ResearchObject.DERIVED_FROM }.target }
+                .sortedBy { it.first },
+        )
+        assertEquals(emptyList(), graph.diagnostics)
         // the document transcludes every fragment of the manifest, in its order
         val fragments = pkg.document.fragments.size
         assertEquals(
@@ -72,6 +86,50 @@ class ResearchObjectTest {
         assertEquals(
             resolved.filter { it.key == figure.key }.map { ResearchObject.fragmentKey(it.fragment) }.distinct(),
             graph.referencesTo(figure.key).map { it.key }
+        )
+    }
+
+    @Test
+    fun explicitDerivationLinksAreSeenInObjectGet(@TempDir root: Path) = runBlocking<Unit> {
+        // a fragment derived from an artifact and from an unknown node, a figure derived from the artifact
+        root.resolve("document.yaml").writeText(
+            """
+            id: derived-2026
+            version: 1
+            artifacts:
+              - { kind: data, ref: "https://doi.org/10.5281/zenodo.1", license: CC-BY-4.0 }
+            fragments:
+              - { type: data, name: results }
+            """.trimIndent()
+        )
+        root.resolve("results.md").writeText(
+            """
+            ---
+            derivedFrom: [artifact/1, artifact/9]
+            ---
+            <figure data-derived-from="artifact/1">
+            <figcaption>Figure ${'$'}{label("figure", "fig-plot")}. A plot.</figcaption>
+            </figure>
+            """.trimIndent()
+        )
+        val context = Context { plugin(SnarkHtml); plugin(SnarkAgents) }
+        val pkg = context.request(SnarkHtml).readPackage(root)
+        val session = OperationContext(
+            pkg, pkg.findProfile(userProfiles = null).profile,
+            Actor(ActorKind.AGENT, "agent", scopes = setOf("package.read")), MemoryEventLog(),
+        )
+        suspend fun links(key: String) = Json.decodeFromJsonElement(
+            ObjectContent.serializer(),
+            context.request(SnarkAgents).runner().run("object.get", session, buildJsonObject { put("key", JsonPrimitive(key)) }),
+        ).node.links.filter { it.type == ResearchObject.DERIVED_FROM }
+
+        val derived = listOf(ObjectLink(ResearchObject.DERIVED_FROM, "artifact/1"))
+        assertEquals(derived, links("fragment/results"))
+        assertEquals(derived, links("fig-plot"))
+        // the link to a node that does not exist is left out and reported
+        assertEquals(
+            listOf(ResearchObject.TARGET_UNKNOWN_CODE to "results"),
+            session.researchObject(context).diagnostics.map { it.code to it.location?.fragment },
         )
     }
 }

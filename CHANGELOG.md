@@ -264,6 +264,10 @@
   lists those of a package.
 - `snark-agents`: the research object has a `document` node (key `document`) that `transcludes` the fragments of the
   manifest in their order; `referencesTo` counts only `refers-to` and `cites` links.
+- `snark-agents`: `derived-from` links of the research object. A diagram drawn into `figures/generated/` is a node
+  `diagram/<file name>` derived from the fragment with its source; a fragment (`derivedFrom` in its front matter) and
+  a figure (`data-derived-from`) name their sources themselves. A link to an unknown node is left out and reported as
+  `graph.target.unknown` in `ResearchObject.diagnostics`. `DiagramPass.diagramFile` gives the file of a diagram block.
 - `snark-check`: check `manifest.keywords.count` (WARNING): the keywords in each language number from `min` to `max`
   of the profile.
 - `examples/profiles/mdpi-technologies`: journal profile of MDPI Technologies (English, required declarations,
