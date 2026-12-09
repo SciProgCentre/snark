@@ -2767,3 +2767,48 @@ one online build on each machine until the JS target question is decided.
     JATS target; the form of the example article (`<figure class="table">` with `<figcaption>` and a Markdown table)
     works.
 - Questions: none
+
+## R1-11 T1–T3 — 2026-12-09
+
+- Status: done ("before" numbers recorded; fixes are T4–T9)
+- Changed: `snark-ktor/src/jvmTest/resources/topology-site/` (new), `snark-ktor/src/jvmTest/kotlin/topology/`
+  (`TopologySite.kt`: the test site and `RecordingSiteContext`; `TopologyConformanceTest.kt`); `CHANGELOG.md`.
+  Specifications R1-11..R1-14 and the index were added to `docs/specs/` in commit `8edd512`.
+- Tests: `TopologyConformanceTest` renders the site once statically (`siteUri = https://static.test`) and once in
+  the Ktor test host, writes `build/topology/prop4.json`, `coherence-static.json`, `coherence-ktor.json` and checks
+  that both topologies have the same pages. `topologiesAgree`, `staticSiteIsCoherent` and `ktorSiteIsCoherent` are
+  `@Disabled` with the task that fixes them. `./gradlew check`: passed.
+- "Before" numbers (commit `8edd512`):
+
+  | Metric | Static | Ktor |
+  |--------|--------|------|
+  | `pages` | 10 | 10 |
+  | `positions` | 30 | 30 |
+  | `mismatches` | 9 nodes on 5 pages: `wrong-name` 7 (F1–F3), `topology-value` 2 (F4) | |
+  | `leaks` | 5 (F5) | 5 (F5) |
+  | `violations.missing` | 13 | 5 (F5) |
+  | `violations.wrongPage` | 2 | 0 |
+  | `violations.missingAnchor` | 0 | 0 |
+
+  Static violations by cause: F1 3, F1 with F2 2, F3 2, F5 5, F6 3 (below).
+- T3 acceptance: the test was run on a scratch worktree of `8edd512` with the two changes of `3eb0311` undone
+  (`index.html` for the empty page name, the path of a first-level sub-site). Static violations: 17 (missing 16,
+  wrong page 1) instead of 15; the extra and changed ones are links to the root page (`/.html`) and links inside
+  the sub-site without its path (`/blog/first.html`), the two defects that `3eb0311` fixed.
+- Deviations from the spec:
+  - Two topologies, not three: `ExportPageContext` renders one document and its site context refuses `page`,
+    `route` and `site`, so the test site can't be exported. The export stays covered by `ArticleGoldenTest`.
+  - F5 shows up as leaks, not as `unprocessed` mismatches: an unprocessed `snark://` is the same text in both
+    topologies, so σ makes the two sides equal; the leak check counts `snark://` and `${resolve` in every
+    attribute, and topology addresses outside locator positions.
+  - Until T9 adds `<meta name="snark:page">`, the test site writes the intended page name to
+    `<meta name="test:page">` and every locator has its intended target in `data-target`; `wrong-page` is judged by
+    them.
+- Findings outside the task scope:
+  - F6: in the static site a link to the index page of a `route {}` block or a sub-site (`resolvePageRef("blog")`,
+    `"sub"`, `"sub.inner"`) is `blog.html`, but the page is written to `blog/index.html`; Ktor serves `/blog`. No task
+    of R1-11 fixes it, so `staticSiteIsCoherent` stays red after T4–T8 without a fix.
+  - `Postprocessor` replaces the tag of an `a` or `img` with a `snark:` link, so setting an attribute in the block of
+    that tag throws `IllegalStateException` ("already passed to the downstream"). The test site passes all
+    attributes when the tag is created. Relevant to T7.
+- Questions: should F6 be added to R1-11 (as T6a) so that the static site can reach 0 violations?

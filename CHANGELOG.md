@@ -252,6 +252,10 @@
 - `snark-html`: `postprocess` takes a separate `linkProcessor` for `snark:` links in `href` and `src`.
 - `examples/document`: a scientific article (`data/article`, Sections 4–5 of the SNARK paper) written in Markdown with
   LaTeX formulas, one file per subsection, generated numbering, a research-blog design and interactive figures.
+- `snark-ktor` tests: a topology test site (`route {}` blocks, nested sub-sites, locators in every position) and
+  `TopologyConformanceTest`, which compares the static site with the Ktor server page by page and follows every
+  link in both; reports in `build/topology/`. The checks that fail on known defects are disabled until they are
+  fixed.
 
 ### Changed
 
