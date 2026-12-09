@@ -274,6 +274,8 @@
   `get_graph`), `object.impact` (`snark impact <key>...`, `find_impact`) and `object.basis` (`snark basis <key>
   [--evidence-only]`, `find_basis`); closures come with the path to each node. Schemas
   `docs/schemas/object-graph.schema.json` and `object-closure.schema.json`.
+- `snark-agents`: the check `graph.cycle` (ERROR, group `structure`): a node derived from itself over `derived-from`,
+  `transcludes` and `layered-by` links, with the path of the cycle. `snark-agents` adds it to the check catalog.
 - `snark-check`: check `manifest.keywords.count` (WARNING): the keywords in each language number from `min` to `max`
   of the profile.
 - `examples/profiles/mdpi-technologies`: journal profile of MDPI Technologies (English, required declarations,

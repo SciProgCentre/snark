@@ -3171,3 +3171,23 @@ three-topology comparison of reference targets in `ArticleGoldenTest`.
   замыкании", while "Направление связей" says that ↑Δ follows the links backwards. The code follows "Направление
   связей" (↑Δ: nodes that depend on Δ); the wording of the table may need a fix.
 - Questions: none
+
+## R1-12 T6 — 2026-12-09
+
+- Status: done
+- Changed: `snark-agents` `GraphChecks.kt` (new: `ResearchObject.cycles`, `GraphCycleCheck`, `graphChecks`),
+  `OperationRunner.kt` (`SnarkAgents` provides `graphChecks` as content of type `snark.check`); `snark-check`
+  `diagnostics.json` (`graph.cycle` for `snark explain`); `snark-check` and `snark-agents` README templates and
+  READMEs (regenerated), `docs/authoring.md`, `docs/authoring.ru.md`, `ResearchObjectTest.kt`, `CHANGELOG.md`
+- Tests: `ResearchObjectTest.aFigureDerivedFromItselfIsACycle`: a test package with a figure made from a fragment
+  that is made from the figure, and the two fragments referring to each other; `package.check` reports exactly
+  one `graph.cycle`, "fragment/data -> fig-plot -> fragment/data". `./gradlew check`: passed; the example
+  article has no cycle.
+- Deviations from the spec: the spec places the check in `snark-check` (`StructureChecks.kt`), but the graph is built
+  in `snark-agents`, which depends on `snark-check`. The check is in `snark-agents` and joins the catalog through
+  the extension point of `SnarkCheck` (content of type `snark.check`), with the identifier `graph.cycle` and the
+  group `structure`, so `snark check`, the MCP tool `check` and `snark explain graph.cycle` see it as a check of
+  the catalog. One cycle is reported for each link that closes a cycle in a depth-first walk in document order.
+- Findings outside the task scope: the table "Как читать результат" says that a strict build fails on
+  `graph.cycle`. `package.build` does not run checks, so a cycle does not stop a build; T6 does not ask for it.
+- Questions: none

@@ -169,6 +169,7 @@ Every cited key must be in the bibliography, and every source of the bibliograph
 | `structure.images`, `structure.links.internal` | a missing image or file, an image without `alt` | add the file or fix the path; describe the image |
 | `structure.unreferenced` | a figure, table or listing is never referred to | refer to it where the text discusses it |
 | `names.collision` | two files have the same name without the extension (`intro.md`, `intro.html`) | rename or remove one of them |
+| `graph.cycle` | a figure or fragment is derived from itself through `derivedFrom` or `data-derived-from` | remove one link of the cycle the message names |
 | `artifacts.immutable` | a link to code or data can change | use a DOI, a SWHID or a URL with the full commit hash |
 
 The HTML report (`build/snark/check-report.html`) groups the problems with their places and hints; `snark preview`

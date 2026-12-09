@@ -248,6 +248,8 @@ in the journal part of the addresses.
 A fragment or a figure names what it was made from with `derived-from` links of its own: `derivedFrom` in the front
 matter of the fragment, `data-derived-from` (keys separated by spaces) on the `<figure>`. A key that is not a node of
 the object is left out and reported as `graph.target.unknown` in `graph.diagnostics`.
+A cycle over `derived-from`, `transcludes` and `layered-by` is reported by the check `graph.cycle`, which this module
+adds to the check catalog; `graph.cycles()` lists the cycles.
 
 ```markdown
 ---

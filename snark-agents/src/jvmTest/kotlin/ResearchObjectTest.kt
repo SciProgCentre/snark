@@ -162,4 +162,41 @@ class ResearchObjectTest {
         assertEquals(setOf(ResearchObject.PROFILE_LAYER), before.keys.filter { before[it] != after[it] }.toSet())
         assertTrue(before.getValue(ResearchObject.PROFILE_LAYER).hash!!.startsWith("sha256:"))
     }
+
+    @Test
+    fun aFigureDerivedFromItselfIsACycle(@TempDir root: Path) = runBlocking<Unit> {
+        // the figure is made from the data fragment, which is made from the figure; the two fragments also refer to
+        // each other, which is not a cycle
+        root.resolve("document.yaml").writeText(
+            """
+            id: cycle-2026
+            version: 1
+            fragments:
+              - { type: data, name: results }
+              - { type: data, name: data }
+            """.trimIndent()
+        )
+        root.resolve("results.md").writeText(
+            """
+            <figure data-derived-from="fragment/data">
+            <figcaption>Figure ${'$'}{label("figure", "fig-plot")}. A plot of Table ${'$'}{ref("tab-raw")}.</figcaption>
+            </figure>
+            """.trimIndent()
+        )
+        root.resolve("data.md").writeText(
+            """
+            ---
+            derivedFrom: [fig-plot]
+            ---
+            <table><caption>Table ${'$'}{label("table", "tab-raw")}. Values of Figure ${'$'}{ref("fig-plot")}.</caption></table>
+            """.trimIndent()
+        )
+        val context = Context { plugin(SnarkHtml); plugin(SnarkCite); plugin(SnarkAgents) }
+        val pkg = context.request(SnarkHtml).readPackage(root)
+        val report = SnarkCommands.check(context, pkg, pkg.findProfile(userProfiles = null).profile)
+        assertEquals(
+            listOf("The node 'fragment/data' is derived from itself: fragment/data -> fig-plot -> fragment/data."),
+            report.results.map { it.diagnostic }.filter { it.code == GraphCycleCheck.id }.map { it.message },
+        )
+    }
 }
