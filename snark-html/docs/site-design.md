@@ -107,6 +107,9 @@ The same `HtmlSite` can be rendered in two ways:
 | Dynamic | `Route.site` in [snark-ktor](../../snark-ktor) | Based on the request host | Rendered on each request |
 
 Static pages are written as `<route>.html`; the page with an empty route or `index` is written as `index.html`.
+The index page of a `route("blog")` block or a `site("blog")` sub-site is `blog/index.html`, and a link to page
+`blog` leads there unless the site also has a page `blog.html`. To find these files, a static site is traversed
+twice: the first pass only collects page files, so code of a site outside page bodies runs twice.
 Snark uses kotlinx-html as a template engine for page rendering. The page template is defined by `HtmlPage` functional interface:
 
 ```kotlin

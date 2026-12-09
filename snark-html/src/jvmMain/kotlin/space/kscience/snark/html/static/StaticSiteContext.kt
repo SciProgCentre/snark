@@ -23,6 +23,21 @@ import kotlin.reflect.typeOf
 
 
 /**
+ * Page files of a static site, as paths relative to the site root (`blog/index.html`). The first pass of
+ * [staticSite] fills it without writing anything, so a link can name a page that is rendered later.
+ */
+internal class StaticPageFiles(private val root: Path) {
+    val files: MutableSet<String> = mutableSetOf()
+
+    /** Set while the first pass only collects the page files. */
+    var collecting: Boolean = false
+
+    fun add(file: Path) {
+        files += root.relativize(file).joinToString("/")
+    }
+}
+
+/**
  * An implementation of [SiteContext] to render site as a static directory [outputPath]
  */
 internal class StaticSiteContext(
@@ -33,10 +48,12 @@ internal class StaticSiteContext(
     override val siteRoute: Name,
     override val parent: SiteContext?,
     private val outputPath: Path,
+    internal val pageFiles: StaticPageFiles = StaticPageFiles(outputPath),
 ) : SiteContext {
 
     @OptIn(ExperimentalPathApi::class)
     override fun static(route: Name, data: Data<Binary>) {
+        if (pageFiles.collecting) return
         //if data is a file, copy it
         data.meta[FileDataTree.FILE_PATH_KEY]?.string?.let {
             val file = Path.of(it)
@@ -65,21 +82,35 @@ internal class StaticSiteContext(
         override val pageMeta: Meta,
     ) : PageContext {
 
-        override fun resolvePageRef(pageName: Name, targetSite: SiteContext): String = resolveRef(
-            if (pageName.isEmpty()) "index.html" else pageName.toWebPath() + ".html",
-            targetSite
-        )
+        /**
+         * A page `n` is the file `n.html`; if there is no such page but there is `n/index.html` (the index page of a
+         * `route {}` block or a sub-site `n`), the link leads to that file.
+         */
+        override fun resolvePageRef(pageName: Name, targetSite: SiteContext): String {
+            if (pageName.isEmpty()) return resolveRef("index.html", targetSite)
+            val page = pageName.toWebPath()
+            val prefix = targetSite.path.joinToString("") { "$it/" }
+            val files = site.pageFiles.files
+            val file = if ("$prefix$page.html" !in files && "$prefix$page/index.html" in files) {
+                "$page/index.html"
+            } else "$page.html"
+            return resolveRef(file, targetSite)
+        }
     }
 
     override fun page(route: Name, data: DataTree<*>?, pageMeta: Meta, content: HtmlPage) {
-        val modifiedPageMeta = pageMeta.toMutableMeta().apply {
-            "name" put route.toString()
-        }
-
         val newPath = if (route.isEmpty()) {
             outputPath.resolve("index.html")
         } else {
             outputPath.resolve(route.toWebPath() + ".html")
+        }
+        if (pageFiles.collecting) {
+            pageFiles.add(newPath)
+            return
+        }
+
+        val modifiedPageMeta = pageMeta.toMutableMeta().apply {
+            "name" put route.toString()
         }
 
         newPath.parent.createDirectories()
@@ -98,7 +129,8 @@ internal class StaticSiteContext(
                 path = path,
                 siteRoute = route,
                 parent = parent,
-                outputPath = outputPath.resolve(route.toWebPath())
+                outputPath = outputPath.resolve(route.toWebPath()),
+                pageFiles = pageFiles,
             ),
             data ?: DataTree.EMPTY
         )
@@ -120,7 +152,8 @@ internal class StaticSiteContext(
                 // the path of a sub-site already holds its route, as in Ktor
                 siteRoute = Name.EMPTY,
                 parent = this,
-                outputPath = outputPath.resolve(route.toWebPath())
+                outputPath = outputPath.resolve(route.toWebPath()),
+                pageFiles = pageFiles,
             ),
             data ?: DataTree.EMPTY
         )
@@ -137,6 +170,9 @@ internal class StaticSiteContext(
  * Create a static site using given [content] in provided [outputPath].
  * Use [siteUri] as a base for all resolved URLs. By default, use [outputPath] absolute path as a base.
  *
+ * The site is traversed twice: the first pass only collects the files of all pages, so a link to the index page of
+ * a `route {}` block or a sub-site (`blog`) leads to the file the page is written to (`blog/index.html`). The code
+ * of [content] outside page bodies runs in both passes.
  */
 public fun SnarkHtml.staticSite(
     data: DataTree<*>?,
@@ -145,13 +181,17 @@ public fun SnarkHtml.staticSite(
     siteMeta: Meta = data?.meta ?: Meta.EMPTY,
     content: HtmlSite,
 ) {
+    val pageFiles = StaticPageFiles(outputPath)
     val siteContextWithData = SiteContextWithData(
-        StaticSiteContext(context, siteMeta, siteUri, emptyList(), Name.EMPTY, null, outputPath),
+        StaticSiteContext(context, siteMeta, siteUri, emptyList(), Name.EMPTY, null, outputPath, pageFiles),
         data ?: DataTree.EMPTY
     )
-    with(content) {
-        with(siteContextWithData) {
-            renderSite()
+    listOf(true, false).forEach { collecting ->
+        pageFiles.collecting = collecting
+        with(content) {
+            with(siteContextWithData) {
+                renderSite()
+            }
         }
     }
 }

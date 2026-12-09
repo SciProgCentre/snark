@@ -2864,3 +2864,27 @@ one online build on each machine until the JS target question is decided.
   "nested sub-sites statically incoherent".
 - Findings outside the task scope: none
 - Questions: none
+
+## R1-11 T6a — 2026-12-09
+
+- Status: done (option 1, owner decision 2026-12-09)
+- Changed: `snark-html` `StaticSiteContext.kt` (`StaticPageFiles`: the page files of the site relative to its root;
+  `staticSite` runs the site twice, the first pass only collects page files and writes nothing; static
+  `resolvePageRef(n)` gives `n/index.html` when the site has no page `n.html` but has `n/index.html`),
+  `snark-html/docs/site-design.md`, `TopologyConformanceTest.kt` (the root page added to `fixedPagesConform`; static
+  page records deduplicated, since the site is traversed twice), `CHANGELOG.md`
+- Tests: `fixedPagesConform` with the root page and the anchor of the index page `blog`: no mismatches, leaks or
+  violations. `./gradlew check`: passed (the example article golden test is unchanged).
+- Numbers after T6a: `mismatches` 2 on 1 page (`topology-value` 2: F4), `wrong-name` 0, `leaks` 10 (F5); static
+  violations 5 (F5), Ktor 5 (F5). The two topologies now have the same violations.
+- Deviations from the spec: the registry holds page files, not names of blocks and sub-sites: a link leads to the
+  file where the page was written, which is coherence in the sense of Definition 13 directly. A page `n.html` wins
+  over an index page `n/index.html` (Ktor would register both at `/n`).
+- Findings outside the task scope:
+  - The code of an `HtmlSite` outside page bodies now runs twice in a static site; `allDocuments()` logs
+    "Loading document" twice. Page bodies, where documents are rendered, run once.
+  - Nested `route {}` blocks (a block inside a block) are not covered: `siteRoute` of the inner block is its own
+    route only, in both topologies.
+  - For the manuscript, section 6.5: the static topology now maps n to `<base>/n.html`, or to `<base>/n/index.html`
+    when n is the index page of a block or a sub-site; the root page is `index.html`.
+- Questions: none

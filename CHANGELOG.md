@@ -292,6 +292,9 @@
   `sub/blog/…` instead of `blog/…`.
 - `snark-html`: the path of a static sub-site continues the path of its parent, so a sub-site of the second level
   (`sub/inner`) links to its own pages.
+- `snark-html`: in a static site a link to the index page of a `route {}` block or a sub-site (`blog`) leads to
+  `blog/index.html`, where the page is written, instead of `blog.html`. `staticSite` traverses the site twice: the
+  first pass collects the page files.
 - `snark-check`: `structure.images` and `structure.links.internal` compared with the files of the package as it
   was read, so the first check after a Mermaid diagram was added reported the SVG drawn during that check as "not
   a file of the package"; they now take the files as they are after rendering.

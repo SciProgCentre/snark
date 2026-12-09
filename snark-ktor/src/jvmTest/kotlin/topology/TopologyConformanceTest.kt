@@ -48,17 +48,16 @@ class TopologyConformanceTest {
     /** Pages whose defects are fixed: the same in both topologies (T2) and with working links (T3). */
     @Test
     fun fixedPagesConform() {
-        val agreeing = listOf(
+        val fixed = listOf(
             "blog", "blog/first", "blog/second", // T4: anchors and relative links in a `route {}` block
             "sub/blog/first", // T5: a `route {}` block in a sub-site
             "sub/inner", // T6: a sub-site of the second level
+            "", // T6a: links to the index pages of `route {}` blocks and sub-sites
         )
-        // the anchor of the index page `blog` leads to `blog.html` until T6a (F6)
-        val coherent = agreeing - "blog"
-        assertEquals(emptyList(), result.mismatches.filter { it.page in agreeing }, "Mismatches")
-        assertEquals(emptyList(), result.leaks.filter { it.page in agreeing }, "Leaks")
+        assertEquals(emptyList(), result.mismatches.filter { it.page in fixed }, "Mismatches")
+        assertEquals(emptyList(), result.leaks.filter { it.page in fixed }, "Leaks")
         val violations = result.static.violations + result.ktor.violations
-        assertEquals(emptyList(), violations.filter { it.page in coherent }, "Violations")
+        assertEquals(emptyList(), violations.filter { it.page in fixed }, "Violations")
     }
 
     @Test
@@ -69,7 +68,7 @@ class TopologyConformanceTest {
     }
 
     @Test
-    @Disabled("Known defects F5 and F6, fixed by R1-11 T6a and T7")
+    @Disabled("Known defect F5, fixed by R1-11 T7")
     fun staticSiteIsCoherent() {
         assertEquals(emptyList(), result.static.violations)
     }
@@ -307,7 +306,8 @@ class TopologyConformanceTest {
             val static = Topology(
                 id = "static",
                 base = STATIC_BASE,
-                pages = staticPages.toList(),
+                // the static site is traversed twice: the first pass collects the page files
+                pages = staticPages.distinct(),
                 documents = staticPages.associate { it.name to Jsoup.parse(output.resolve(staticFile(it)).readText()) },
                 pageUrls = staticPages.associate { it.name to "$STATIC_BASE/${staticFile(it)}" },
                 fetch = { address ->
