@@ -10,8 +10,9 @@ import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.types.path
 import space.kscience.snark.agents.BasisInput
+import space.kscience.snark.agents.GraphInput
+import space.kscience.snark.agents.GraphStats
 import space.kscience.snark.agents.ImpactInput
-import space.kscience.snark.agents.NoInput
 import space.kscience.snark.agents.ObjectClosure
 import space.kscience.snark.agents.ObjectGraph
 import space.kscience.snark.agents.toDot
@@ -22,12 +23,16 @@ import kotlin.io.path.Path
 
 private const val READ_SCOPE = "package.read"
 
-/** `snark graph [DIR] [--dot] [--json]`: the operation `object.graph`. */
+/**
+ * `snark graph [DIR] [--dot] [--stats] [--json]`: the operation `object.graph`. With `--stats` only the
+ * statistics are printed; with `--json` as the `stats` object of the graph document.
+ */
 internal class GraphCommand(private val terminal: Terminal) : CliktCommand(name = "graph") {
     val directory: Path by argument("DIR", help = "The package directory").path().default(Path("."))
     val profile: Path? by option("--profile", help = "The journal profile directory").path()
     val events: Path? by option("--events", help = "The event log, .snark/events.jsonl of the package by default").path()
     val dot: Boolean by option("--dot", help = "Print the graph in the DOT language of Graphviz").flag()
+    val stats: Boolean by option("--stats", help = "Print the counts of nodes and links and the sizes N, d, L").flag()
     val json: Boolean by option("--json", help = "Print one JSON document to stdout; messages go to stderr").flag()
 
     override fun help(context: Context): String =
@@ -35,9 +40,16 @@ internal class GraphCommand(private val terminal: Terminal) : CliktCommand(name 
 
     override fun run() {
         val session = PackageSession(terminal, directory, profile, setOf(READ_SCOPE), events)
-        val graph = session.run("object.graph", NoInput(), NoInput.serializer(), ObjectGraph.serializer())
+        val graph = session.run("object.graph", GraphInput(stats), GraphInput.serializer(), ObjectGraph.serializer())
         graph.diagnostics.forEach { session.report(it.severity, it.code, it.message, it.fragment, it.line, it.hint) }
+        val numbers = graph.stats
         when {
+            numbers != null && json -> terminal.out(cliJson.encodeToString(GraphStats.serializer(), numbers) + "\n")
+            numbers != null -> {
+                terminal.out("N = ${numbers.N}, d = ${numbers.d}, L = ${numbers.L ?: "none (a cycle)"}, cycles = ${numbers.cycles}\n")
+                numbers.nodes.forEach { (type, count) -> terminal.out("  nodes $type: $count\n") }
+                numbers.links.forEach { (type, count) -> terminal.out("  links $type: $count\n") }
+            }
             json -> terminal.out(cliJson.encodeToString(ObjectGraph.serializer(), graph) + "\n")
             dot -> terminal.out(graph.toDot())
             else -> graph.nodes.forEach { node ->

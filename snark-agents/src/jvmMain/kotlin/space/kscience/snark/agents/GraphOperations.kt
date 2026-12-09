@@ -4,6 +4,10 @@ import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.serializer
 import space.kscience.dataforge.context.Context
+import space.kscience.dataforge.data.asSequence
+import space.kscience.dataforge.names.Name
+import space.kscience.dataforge.names.NameToken
+import space.kscience.snark.pkg.ResearchPackage
 
 // LLM generated code: the derivation graph and its closures as operations of the catalog (R1-12 T5)
 
@@ -19,7 +23,54 @@ public data class ObjectGraph(
     val address: String,
     val nodes: List<ObjectNode>,
     val diagnostics: List<BuildDiagnostic> = emptyList(),
+    val stats: GraphStats? = null,
 )
+
+/**
+ * The size of a package and its graph, with the names of the paper (section 7.1).
+ *
+ * @param nodes number of nodes by type, types sorted
+ * @param links number of links by type, types sorted
+ * @param N leaves of the data tree of the package: data items as read, without `.snark/`, `build/` and the files
+ * that `.snarkignore` excludes
+ * @param d depth of the tree of names: the most tokens in the name of a leaf
+ * @param L the longest path over `derived-from` and `transcludes` links, in links; null if the graph has a cycle
+ * @param cycles cycles over `derived-from`, `transcludes` and `layered-by` links, as `graph.cycle` reports them
+ */
+@Serializable
+public data class GraphStats(
+    val nodes: Map<String, Int>,
+    val links: Map<String, Int>,
+    val N: Int,
+    val d: Int,
+    val L: Int?,
+    val cycles: Int,
+)
+
+/** The statistics of [graph], the research object of [pkg]. */
+public fun graphStats(pkg: ResearchPackage, graph: ResearchObject): GraphStats {
+    // a leaf counts if it is read from a file of the version: the data name of a file is its path without the extension
+    // (a file such as `.gitignore` has no name without the extension and is not data)
+    val fileNames = pkg.files.mapNotNull { file ->
+        val segments = file.path.split("/")
+        val last = segments.last().substringBeforeLast(".")
+        if (last.isEmpty()) null else Name(segments.dropLast(1).map(::NameToken) + NameToken(last))
+    }.toSet()
+    val leaves = pkg.content.asSequence().map { it.name }.filter { it in fileNames }.toList()
+    // the longest path over evidence links, by depth-first search with the length from each node remembered
+    val cycles = graph.cycles()
+    val longest = HashMap<String, Int>()
+    fun length(key: String): Int = longest[key] ?: (graph[key]?.links.orEmpty()
+        .filter { it.type in EVIDENCE_LINK_TYPES }.maxOfOrNull { 1 + length(it.target) } ?: 0).also { longest[key] = it }
+    return GraphStats(
+        nodes = graph.nodes.groupingBy { it.type }.eachCount().toSortedMap(),
+        links = graph.nodes.flatMap { it.links }.groupingBy { it.type }.eachCount().toSortedMap(),
+        N = leaves.size,
+        d = leaves.maxOfOrNull { it.tokens.size } ?: 0,
+        L = if (graph.cycles(EVIDENCE_LINK_TYPES).isEmpty()) graph.nodes.maxOfOrNull { length(it.key) } ?: 0 else null,
+        cycles = cycles.size,
+    )
+}
 
 /**
  * A node of a closure with the path that brings it in: keys from a node of the start to this node. A node of the
@@ -37,6 +88,10 @@ public data class ClosureNode(val node: ObjectSummary, val path: List<String>)
  */
 @Serializable
 public data class ObjectClosure(val from: List<String>, val linkTypes: List<String>, val nodes: List<ClosureNode>)
+
+/** @param stats add the statistics of the graph */
+@Serializable
+public data class GraphInput(val stats: Boolean = false)
 
 /** @param keys keys or addresses of the changed nodes, Δ */
 @Serializable
@@ -134,13 +189,14 @@ private inline fun <reified I, reified O> graphOperation(
  * @param context the context that renders the package
  */
 public fun graphOperations(context: Context): List<Operation<*, *>> = listOf(
-    graphOperation<NoInput, ObjectGraph>(
+    graphOperation<GraphInput, ObjectGraph>(
         "object.graph", "get_graph", Effect.READ,
         "The research object as a graph: every node with its links (transcludes, part-of, refers-to, cites, " +
-                "derived-from, layered-by). A link is stored at the node that depends on its target."
-    ) {
+                "derived-from, layered-by). A link is stored at the node that depends on its target. With stats, " +
+                "also the counts of nodes and links and the sizes N, d, L."
+    ) { input ->
         val graph = researchObject(context)
-        ObjectGraph(address(), graph.nodes, graph.diagnostics.map { it.toData() })
+        ObjectGraph(address(), graph.nodes, graph.diagnostics.map { it.toData() }, if (input.stats) graphStats(pkg, graph) else null)
     },
     graphOperation<ImpactInput, ObjectClosure>(
         "object.impact", "find_impact", Effect.DERIVE,

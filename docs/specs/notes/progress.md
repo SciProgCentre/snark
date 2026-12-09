@@ -3191,3 +3191,34 @@ three-topology comparison of reference targets in `ArticleGoldenTest`.
 - Findings outside the task scope: the table "Как читать результат" says that a strict build fails on
   `graph.cycle`. `package.build` does not run checks, so a cycle does not stop a build; T6 does not ask for it.
 - Questions: none
+
+## R1-12 T7 — 2026-12-09
+
+- Status: done (R1-12 complete)
+- Changed: `snark-agents` `GraphOperations.kt` (`GraphStats`, `graphStats`, `GraphInput`; `object.graph` takes
+  `stats` and returns `ObjectGraph.stats`), `snark-cli` `GraphCommands.kt` (`snark graph --stats [--json]`);
+  `docs/schemas/object-graph.schema.json` (regenerated); READMEs of `snark-agents` and `snark-cli` (templates and
+  regenerated), `SnarkCliTest.kt`, `CHANGELOG.md`
+- Tests: `SnarkCliTest.graphImpactAndBasisOfTheExampleArticle`: `snark graph --stats --json` of the example article
+  gives N = 10, d = 2, L = 1, no cycles, 2 `derived-from` links. `./gradlew check`: passed.
+- Numbers (`snark graph --stats`, 2026-12-09):
+
+  | Package | N | d | L | cycles | nodes | links |
+  |---------|---|---|---|--------|-------|-------|
+  | `examples/document/data/article` (G0) | 10 | 2 | 1 | 0 | 62 | 99 |
+  | `examples/packages/cache-note` (G0) | 6 | 2 | 1 | 0 | 20 | 25 |
+  | `examples/packages/trace-review` (G0) | 6 | 2 | 1 | 0 | 19 | 22 |
+  | `examples/packages/snark-model` (the paper) | 12 | 2 | 1 | 0 | 183 | 401 |
+
+  Links of the example article: `part-of` 47, `refers-to` 26, `cites` 13, `transcludes` 9, `derived-from` 2,
+  `layered-by` 2.
+- Deviations from the spec: the statistics are a part of the result of `object.graph` (with the input `stats`), so
+  `get_graph` gives them as well; `snark graph --stats --json` prints the `stats` object of the graph document. The
+  number of cycles is given as well (the table of quantities names it). L is null for a graph with a cycle.
+- Findings outside the task scope:
+  - N counts data items as the parser reads them: the manifest and the Markdown fragments. Images, drawn SVGs,
+    `references.bib` and scripts are files of the package but not data items of the tree (the example article has
+    22 files and N = 10). If |dom δ| of Definition 1 in the paper means every file, the paper should say which.
+  - L = 1 for every package: the only `derived-from` links are the automatic ones of diagrams, and `transcludes`
+    goes one level from the document. Longer derivations need explicit `derivedFrom` in the packages.
+- Questions: none

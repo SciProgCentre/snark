@@ -13,6 +13,7 @@ import space.kscience.dataforge.context.Context
 import space.kscience.snark.agents.BuildResult
 import space.kscience.snark.agents.FileEventLog
 import space.kscience.snark.agents.SnarkAgents
+import space.kscience.snark.agents.GraphStats
 import space.kscience.snark.agents.ObjectClosure
 import space.kscience.snark.agents.TraceMetrics
 import kotlin.io.path.isDirectory
@@ -192,6 +193,10 @@ class SnarkCliTest {
     fun graphImpactAndBasisOfTheExampleArticle(@TempDir directory: Path) {
         val article = "../examples/document/data/article"
         val events = directory.resolve("events.jsonl").toString()
+        // the manifest and nine Markdown fragments are the leaves; the two diagrams give the longest derivation
+        val stats = Json.decodeFromString(GraphStats.serializer(), run("graph", article, "--stats", "--json", "--events", events).second)
+        assertEquals(listOf(10, 2, 1, 0), listOf(stats.N, stats.d, stats.L, stats.cycles))
+        assertEquals(2, stats.links["derived-from"])
         val (graphCode, dot) = run("graph", article, "--dot", "--events", events)
         assertEquals(ExitCode.OK, graphCode)
         assertTrue(dot.startsWith("digraph ") && "\"document\" -> \"layer/profile\" [label=\"layered-by\"];" in dot, dot)

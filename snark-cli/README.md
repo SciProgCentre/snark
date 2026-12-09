@@ -149,12 +149,15 @@ A client configuration has the general form:
 ## Derivation graph
 
 ```text
-snark graph [DIR] [--dot] [--json]
+snark graph [DIR] [--dot] [--stats] [--json]
 snark impact <key>... [--dir DIR] [--json]
 snark basis <key> [--dir DIR] [--evidence-only] [--json]
 ```
 
 `graph` prints the nodes of the research object with the links each depends on; `--dot` gives Graphviz DOT.
+`--stats` prints the number of nodes and links by type and the sizes of the paper: N, the leaves of the data tree
+(data items as read, without `.snarkignore` files); d, the most tokens in the name of a leaf; L, the longest path
+over `derived-from` and `transcludes` links; and the number of cycles.
 `impact` prints what an edit of the given nodes may change, `basis` what a node stands on (`--evidence-only`: only
 `derived-from` and `transcludes` links), each node with the path that brings it in. `--json` documents:
 `object-graph.schema.json`, `object-closure.schema.json`.

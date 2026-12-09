@@ -105,6 +105,49 @@
           "message"
         ]
       }
+    },
+    "stats": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "nodes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "links": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "N": {
+          "type": "integer"
+        },
+        "d": {
+          "type": "integer"
+        },
+        "L": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "cycles": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "nodes",
+        "links",
+        "N",
+        "d",
+        "L",
+        "cycles"
+      ]
     }
   },
   "required": [
