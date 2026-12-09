@@ -364,7 +364,7 @@ scripts/g0.sh            # Git Bash или Linux; нужны node и perl
 | `docs/specs/` | спецификации релизов (R0, бэклог R1–R3) |
 | `docs/specs/notes/progress.md` | отчёты по задачам, решения владельца, найденные проблемы |
 | `docs/schemas/` | JSON-схемы: вывод `--json`, манифест агента, события, процессы |
-| `examples/` | статья-пример, пакеты-примеры, профиль журнала, манифесты агентов |
+| `examples/` | статья-пример, пакеты-примеры (среди них статья для MDPI Technologies, `packages/snark-model`), профили журналов (`snark-journal-se`, `mdpi-technologies`), манифесты агентов |
 | `benchmarks/` | пакеты с известными дефектами и `defects.yaml` |
 | `CHANGELOG.md` | изменения |
 

@@ -1,0 +1,83 @@
+# The paper "Typed Content Trees, Derivation Graphs and Late Link Binding" for MDPI Technologies as a SNARK package
+# (R1-14 T2), converted from the revised manuscript (rev2). Texts marked [AUTHORS: ...] are open in the manuscript.
+id: snark-2026-0004
+version: 1
+profile: mdpi-technologies
+type: research-article
+language: en
+license: CC-BY-4.0
+
+title:
+  en: "Typed Content Trees, Derivation Graphs and Late Link Binding: Architectural Principles for Publishing the Research Record"
+abstract:
+  en: >-
+    Scientific publishing tools are built around the final paper, whereas research also produces data, intermediate
+    and negative results, interpretations and versions that are compressed or discarded. We model a publishing
+    system whose subject is the whole research record and whose primary format is HTML. Eight requirements are
+    derived from nine problems of research practice. A project is a tree of named items; metadata layers are merged
+    by a fixed precedence rule, so a venue's requirements become one more layer; transformations form a derivation
+    graph; and links are stored as names and resolved to locators only at output time. Restating known results on
+    layered metadata and incremental builds, we prove that the impact of an edit and the explanation of a changed
+    result are closures of the derivation graph, which yields a classification of revisions, and that the output
+    does not depend on the delivery mode as long as fragments do not construct locators themselves. SNARK, an
+    open-source Kotlin framework, implements the content tree, metadata layering, journal profiles and late-bound
+    delivery; derivation-graph queries remain model-level. On three articles, rebuilds were byte-identical, and
+    numbers and link targets agreed across HTML, PDF, JATS and three delivery topologies.
+keywords:
+  en: [scientific publishing, research record, single-source publishing, HTML, late link binding, metadata lamination, data provenance, derivation graph, persistent identifiers, Kotlin]
+
+contributors:
+  - name: Serhii Terentiev
+    corresponding: true
+    email: terentev.serhii@sciprog.center
+    affiliations:
+      - name: { en: "Scientific Programming Centre, Moscow, Russia" }
+      - name: { en: "InterData LLC, Astana, Kazakhstan" }
+  - name: Alexander Nozik
+    affiliations:
+      - name: { en: "Scientific Programming Centre, Moscow, Russia" }
+
+# the back matter of the manuscript, in the order of the MDPI template
+declarations:
+  contributions: >-
+    [AUTHORS: specify each author's contribution with CRediT roles, for example: conceptualization, S.T. and A.N.;
+    methodology, ...; software, ...; formal analysis, ...; writing—original draft preparation, ...; writing—review
+    and editing, ...] All authors have read and agreed to the published version of the manuscript.
+  funding: "This research received no external funding."
+  ethics: >-
+    Not applicable. [AUTHORS: if the discussions of Section 2.1 involved participants other than the authors, state
+    whether ethical review was required.]
+  consent: "Not applicable."
+  dataAvailability: >-
+    The source code of SNARK is openly available at https://github.com/SciProgCentre/snark under the Apache License
+    2.0; this paper describes the journal branch at commit [AUTHORS: commit or tag] (version 0.3.0-dev-4). The
+    script of the acceptance gate (scripts/g0.sh), its record (docs/specs/notes/g0.md) and the three test packages of
+    Section 7 are part of the repository. [AUTHORS: publish the journal branch before submission and add the release
+    tag and the DOI of the archived release (Zenodo or Software Heritage).]
+  acknowledgments: >-
+    [AUTHORS: acknowledge colleagues and the participants of the discussions in Section 2.1, or delete this
+    section.]
+  ai:
+    statement: >-
+      [AUTHORS: if generative AI tools were used beyond editing grammar and formatting, add: "During the preparation
+      of this manuscript, the authors used [tool, version] for [purpose]. The authors have reviewed and edited the
+      output and take full responsibility for the content of this publication."]
+  conflicts: >-
+    The authors are developers of SNARK, the open-source framework described in this paper. [AUTHORS: state the
+    role of InterData LLC, for example whether it uses or distributes SNARK commercially.] The authors declare no
+    other conflicts of interest.
+
+bibliography: references.bib
+
+fragments:
+  - { type: data, name: sections.introduction }
+  - { type: data, name: sections.requirements }
+  - { type: data, name: sections.concept }
+  - { type: data, name: sections.related-work }
+  - { type: data, name: sections.model }
+  - { type: data, name: sections.architecture }
+  - { type: data, name: sections.evaluation }
+  - { type: data, name: sections.discussion }
+  - { type: data, name: sections.conclusions }
+  - { type: data, name: sections.abbreviations }
+  - { type: data, name: sections.references }

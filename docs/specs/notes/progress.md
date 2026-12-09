@@ -3025,3 +3025,36 @@ three-topology comparison of reference targets in `ArticleGoldenTest`.
 - Findings outside the task scope: JATS `Back.kt` writes only the declarations `conflicts`, `ai` and `funding`;
   `dataAvailability`, `contributions` and `ethics` are not exported.
 - Questions: none
+
+## R1-14 T2 — 2026-12-09
+
+- Status: done
+- Changed: `examples/packages/snark-model` (new: `document.yaml`, `sections/*.md` — nine sections, abbreviations,
+  references — `figures/*.png`, `references.bib` with the 89 sources in the order of the manuscript list,
+  `.gitattributes`, `.gitignore`, `.snarkignore`), `examples/document/src/jvmTest/kotlin/PaperPackageTest.kt`,
+  `docs/getting-started.md`, `CHANGELOG.md`
+- Tests: `PaperPackageTest` (external: needs a browser) renders the package under `mdpi-technologies`: no errors;
+  definitions 1–13, propositions 1–5, corollaries 1–2, assumption 1, figures 1–3, tables 1–6 in HTML; the same
+  numbers as JATS labels and in the PDF text; 89 bibliography entries. `snark build examples/packages/snark-model
+  --format html,pdf,jats --profile examples/profiles/mdpi-technologies`: 0 errors, 0 warnings. `snark check
+  --offline`: 0 errors, 5 warnings (below). `./gradlew check`: passed.
+- Deviations from the spec: the manuscript rev2 has six tables, not four, and an assumption; the test expects
+  them. Formulas stay in Unicode as in the manuscript (no TeX), so the package needs no Pandoc. The package was
+  converted once from `SNARK_article_MDPI_EN_rev2.docx` (Pandoc `gfm`, then a script that turns headings, statements,
+  captions, cross-references and citations into `section`, `caption`, `ref` and `cite`); the script is not kept,
+  the package is the source from now on (open decision P1). Texts marked `[AUTHORS: ...]` in the manuscript
+  (contributions, AI declaration, commit and DOI in data availability, acknowledgments, InterData LLC) are kept
+  verbatim; the AI declaration has only its `statement`, since the manuscript does not say whether AI was used.
+  Informed consent and acknowledgments are kept as `declarations.consent` and `declarations.acknowledgments`.
+- Findings outside the task scope:
+  - Section numbers run continuously through the document (by design, `snark-documents`), so the text that the
+    manuscript writes as "Section 6.5" shows "Section 23"; the hierarchical number is only in `data-snark-number`.
+    MDPI papers number sections hierarchically; no profile option gives that.
+  - A template expression quoted in plain text is evaluated even when its dollar is written as an entity
+    (`&#36;{resolvePageRef("name")}` printed `#` and warned `link.external.page`): the postprocessor decodes the
+    text before it looks for `${`. In inline code it is kept; the package uses inline code.
+  - Problems of the manuscript itself, reported by the check: Figure 1 is never referred to in the text
+    (`structure.unreferenced`); sources 20 (TeX4ht) and 88 (DOI Handbook) have no year, 47 and 89 (ISO standards)
+    no author (`cite.fields`).
+- Questions: should the profile of MDPI number sections hierarchically (6.5)? That needs a change of the counter
+  design that was rejected before (continuous counters), so it is left to the owner.

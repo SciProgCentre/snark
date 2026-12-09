@@ -269,6 +269,9 @@
 - `examples/profiles/mdpi-technologies`: journal profile of MDPI Technologies (English, required declarations,
   abstract of at most 200 words, 3 to 10 keywords as errors). The MDPI citation style is kept outside the repository,
   see `csl/MDPI.md`; until then the profile uses `snark-numeric.csl` with a small English locale.
+- `examples/packages/snark-model`: the paper "Typed Content Trees, Derivation Graphs and Late Link Binding" for MDPI
+  Technologies as a package of the `mdpi-technologies` profile (sections, figures, 89 sources, numbered statements);
+  `PaperPackageTest` checks that its numbers agree in HTML, JATS and PDF.
 
 ### Changed
 
