@@ -276,6 +276,9 @@
   `docs/schemas/object-graph.schema.json` and `object-closure.schema.json`.
 - `snark-agents`: the check `graph.cycle` (ERROR, group `structure`): a node derived from itself over `derived-from`,
   `transcludes` and `layered-by` links, with the path of the cycle. `snark-agents` adds it to the check catalog.
+- `snark-agents`, `snark-cli`: `snark graph --stats` (`object.graph` with `stats`, MCP `get_graph`): nodes and links
+  by type and the sizes N (leaves of the data tree), d (depth of the tree of names), L (longest derivation path)
+  and the number of cycles.
 - `snark-check`: check `manifest.keywords.count` (WARNING): the keywords in each language number from `min` to `max`
   of the profile.
 - `examples/profiles/mdpi-technologies`: journal profile of MDPI Technologies (English, required declarations,
