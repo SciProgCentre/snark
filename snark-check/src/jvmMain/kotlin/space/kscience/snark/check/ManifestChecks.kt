@@ -202,6 +202,33 @@ public object ManifestAbstractLengthCheck : PackageCheck {
     }
 }
 
+/**
+ * `manifest.keywords.count`: the keywords in each language number from `min` to `max` (WARNING). Without these
+ * parameters in the profile the check reports nothing.
+ */
+public object ManifestKeywordsCountCheck : PackageCheck {
+    override val id: String = "manifest.keywords.count"
+    override val group: String = "manifest"
+    override val network: Boolean = false
+
+    override suspend fun run(context: CheckContext, config: Meta): List<Diagnostic> {
+        val min = config["min"].int
+        val max = config["max"].int
+        if (min == null && max == null) return emptyList()
+        val keywords = context.pkg.descriptor.keywords ?: return emptyList()
+        return keywords.values.mapNotNull { (language, list) ->
+            val count = list.size
+            if ((min == null || count >= min) && (max == null || count <= max)) null else manifestProblem(
+                id, Severity.WARNING,
+                "The keywords" + (if (language.isEmpty()) "" else " in '$language'") + " are $count, not from ${min ?: 0} to ${max ?: "any"}.",
+                "Give from ${min ?: 0} to ${max ?: "any"} keywords.",
+            )
+        }
+    }
+}
+
 /** The checks of the `manifest` group. */
-public val manifestChecks: List<PackageCheck> =
-    listOf(ManifestRequiredCheck, ManifestFormatCheck, ManifestAuthorsAliasCheck, ManifestAbstractLengthCheck)
+public val manifestChecks: List<PackageCheck> = listOf(
+    ManifestRequiredCheck, ManifestFormatCheck, ManifestAuthorsAliasCheck, ManifestAbstractLengthCheck,
+    ManifestKeywordsCountCheck,
+)

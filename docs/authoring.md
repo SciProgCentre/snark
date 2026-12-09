@@ -164,6 +164,7 @@ Every cited key must be in the bibliography, and every source of the bibliograph
 | `diagram.missing` | a diagram has no SVG in the package | build once with mermaid-cli and commit `figures/generated/` |
 | `manifest.required` | the journal requires a field of `document.yaml` | fill the field named in the message |
 | `manifest.format` | a field has a wrong form | e.g. `CC-BY-4.0`, `0000-0002-1825-0097`, `name@example.org` |
+| `manifest.abstract.length`, `manifest.keywords.count` | the abstract is too long, or there are too few or too many keywords | shorten the abstract; add or remove keywords |
 | `declarations.present`, `declarations.ai` | a required declaration is missing or incomplete | add it under `declarations`; for AI, a `statement` and `tools` |
 | `structure.images`, `structure.links.internal` | a missing image or file, an image without `alt` | add the file or fix the path; describe the image |
 | `structure.unreferenced` | a figure, table or listing is never referred to | refer to it where the text discusses it |

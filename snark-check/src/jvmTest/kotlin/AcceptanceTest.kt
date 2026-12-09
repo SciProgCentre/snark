@@ -53,7 +53,7 @@ class AcceptanceTest {
     @Test
     fun theCatalogHasEveryCheckOnce() {
         val ids = context.packageChecks().map { it.id }
-        assertEquals(24, ids.size)
+        assertEquals(25, ids.size)
         assertEquals(builtInChecks.map { it.id }.sorted(), ids)
         // diagnostic.explain knows every check
         assertEquals(emptyList(), ids.filter { DiagnosticCatalog.explain(it) == null })

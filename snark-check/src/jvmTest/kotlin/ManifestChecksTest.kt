@@ -3,6 +3,7 @@ package space.kscience.snark.check
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
+import kotlin.io.path.readText
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -79,6 +80,23 @@ class ManifestChecksTest {
             ),
             messages(root, manifest).sorted(),
         )
+    }
+
+    @Test
+    fun mdpiProfileLimitsAbstractAndKeywords(@TempDir root: Path) = runBlocking {
+        val profile = Path.of("../examples/profiles/mdpi-technologies/profile.yaml").readText()
+        fun limits(words: Int, keywords: Int): List<String> = runBlocking {
+            val manifest = """
+                id: paper-$words
+                abstract: { en: "${List(words) { "word" }.joinToString(" ")}" }
+                keywords: { en: [${List(keywords) { "k$it" }.joinToString()}] }
+            """.trimIndent()
+            runChecks(checkContext(root.resolve("p$words"), manifest, profile), manifestChecks).results
+                .filter { it.check == "manifest.abstract.length" || it.check == "manifest.keywords.count" }
+                .map { "${it.check} ${it.diagnostic.severity}" }.sorted()
+        }
+        assertEquals(listOf("manifest.abstract.length ERROR", "manifest.keywords.count ERROR"), limits(254, 11))
+        assertEquals(emptyList(), limits(186, 10))
     }
 
     @Test

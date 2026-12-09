@@ -96,6 +96,7 @@ or archived as one file; text from the package is always shown as text.
 | `manifest.format` | error | SPDX license expression, ORCID with its check digit, ROR identifier, e-mail, language tags |
 | `manifest.authors.alias` | warning | The manifest has both `authors` and `contributors` |
 | `manifest.abstract.length` | warning | An abstract has at most `maxWords` words (250) |
+| `manifest.keywords.count` | warning | The keywords in each language number from `min` to `max` (only if the profile sets them) |
 | `structure.labels` | as rendered | Problems of labels, references and templates found while rendering |
 | `structure.math` | as rendered | Formulas that can't be rendered, missing or unused diagram files |
 | `structure.unreferenced` | warning | A figure, table or listing that the text never refers to |

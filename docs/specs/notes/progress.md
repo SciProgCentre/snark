@@ -3004,3 +3004,24 @@ three-topology comparison of reference targets in `ArticleGoldenTest`.
   it"). The JSON schema of the graph comes with `object.graph` in T5.
 - Findings outside the task scope: none
 - Questions: none
+
+## R1-14 T1 — 2026-12-09
+
+- Status: done
+- Changed: `examples/profiles/mdpi-technologies` (new: `profile.yaml`, `csl/MDPI.md`, `csl/snark-numeric.csl`,
+  `csl/locales-en-US.xml`), `snark-check` `ManifestChecks.kt` (`ManifestKeywordsCountCheck` with `min`, `max`),
+  `diagnostics.json`, `snark-check/docs/README-TEMPLATE.md`, `snark-package/docs/README-TEMPLATE.md` (declaration
+  keys `contributions`, `ethics`) and both `README.md` (regenerated), `docs/authoring.md`, `docs/authoring.ru.md`,
+  `CHANGELOG.md`
+- Tests: `ManifestChecksTest.mdpiProfileLimitsAbstractAndKeywords` reads the example profile: 254 words and 11
+  keywords give two errors (`manifest.abstract.length`, `manifest.keywords.count`), 186 words and 10 keywords none.
+  `AcceptanceTest`: 25 checks in the catalog. `./gradlew check`: passed.
+- Deviations from the spec: the check reports `WARNING` by default, like `manifest.abstract.length`; the profile
+  raises both to `error`, which gives the "two errors" of the acceptance. The MDPI CSL style (CC BY-SA 3.0) is kept
+  outside the repository like GOST (`csl/MDPI.md`); the profile uses `snark-numeric.csl` with a small English locale
+  of the project (Apache 2.0), since the citation engine needs `locales-en-US.xml` next to the style. The
+  declarations Author Contributions and Institutional Review Board have the new keys `contributions` and `ethics`;
+  they are only required by the profile, JATS export does not write them yet.
+- Findings outside the task scope: JATS `Back.kt` writes only the declarations `conflicts`, `ai` and `funding`;
+  `dataAvailability`, `contributions` and `ethics` are not exported.
+- Questions: none

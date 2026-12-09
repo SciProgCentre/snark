@@ -164,6 +164,7 @@ ${bibliography()}
 | `diagram.missing` | для диаграммы нет SVG в пакете | соберите один раз с mermaid-cli и закоммитьте `figures/generated/` |
 | `manifest.required` | журнал требует поле `document.yaml` | заполните поле, названное в сообщении |
 | `manifest.format` | поле записано в неверной форме | например, `CC-BY-4.0`, `0000-0002-1825-0097`, `name@example.org` |
+| `manifest.abstract.length`, `manifest.keywords.count` | аннотация слишком длинная, ключевых слов слишком мало или много | сократите аннотацию; добавьте или уберите ключевые слова |
 | `declarations.present`, `declarations.ai` | обязательного заявления нет или оно неполное | добавьте его в `declarations`; для ИИ — `statement` и `tools` |
 | `structure.images`, `structure.links.internal` | нет изображения или файла, у изображения нет `alt` | добавьте файл или исправьте путь; опишите изображение |
 | `structure.unreferenced` | на рисунок, таблицу или листинг нет ссылки в тексте | сошлитесь на него там, где о нём идёт речь |

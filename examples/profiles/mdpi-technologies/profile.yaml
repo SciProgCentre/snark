@@ -1,0 +1,50 @@
+# Journal profile of MDPI Technologies, as the journal of the SNARK paper (R1-14).
+# A package names it with `profile: mdpi-technologies`; see snark-package/README.md for the lookup order.
+id: mdpi-technologies
+version: 1
+
+journal:
+  title: { en: "Technologies" }
+  issn: { electronic: "2227-7080" }
+  publisher: { en: "MDPI" }
+  languages: [en]
+  defaultLicense: CC-BY-4.0
+
+articleTypes: [research-article]
+
+# manifest paths that must be non-empty
+required:
+  - title.en
+  - abstract.en
+  - keywords.en
+  - license
+  - contributors
+  - declarations.contributions
+  - declarations.funding
+  - declarations.dataAvailability
+  - declarations.conflicts
+  - declarations.ethics
+  - declarations.ai
+
+numbering:
+  counters:
+    figure:      { prefix: { en: "Figure" } }
+    table:       { prefix: { en: "Table" } }
+    equation:    { format: "({n})" }
+    definition:  { prefix: { en: "Definition" } }
+    proposition: { prefix: { en: "Proposition" } }
+    corollary:   { prefix: { en: "Corollary" } }
+    assumption:  { prefix: { en: "Assumption" } }
+  sections: { depth: 3 }
+
+citation:
+  # the MDPI style is not kept in the repository, see csl/MDPI.md
+  style: csl/snark-numeric.csl
+  locale: en-US
+
+# severity and parameters per check id
+checks:
+  "manifest.abstract.length": { severity: error, maxWords: 200 }
+  "manifest.keywords.count":  { severity: error, min: 3, max: 10 }
+  "declarations.present":     { severity: error }
+  "artifacts.immutable":      { severity: error }
