@@ -285,6 +285,9 @@
 
 ### Fixed
 
+- `snark-html`: in a static site the `pageRoute` of a page in a `route {}` block includes the block route, as on a
+  Ktor server, so `#anchor` links (`resolveSmartRef`) and `resolveRelativePageRef` in a `route {}` block lead to
+  the right page.
 - `snark-check`: `structure.images` and `structure.links.internal` compared with the files of the package as it
   was read, so the first check after a Mermaid diagram was added reported the SVG drawn during that check as "not
   a file of the package"; they now take the files as they are after rendering.

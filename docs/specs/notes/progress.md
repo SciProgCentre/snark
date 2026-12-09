@@ -2812,3 +2812,26 @@ one online build on each machine until the JS target question is decided.
     that tag throws `IllegalStateException` ("already passed to the downstream"). The test site passes all
     attributes when the tag is created. Relevant to T7.
 - Questions: should F6 be added to R1-11 (as T6a) so that the static site can reach 0 violations?
+
+## R1-11 T4 — 2026-12-09
+
+- Status: done
+- Owner decision 2026-12-09: F6 is added to the specification as T6a (commit `7d5c213`, options for the owner in
+  the task); T4 also takes into account the manuscript `SNARK_article_MDPI_EN_rev2.docx` (sections 6.5 and 7.3).
+- Changed: `snark-html` `StaticSiteContext.kt` (`StaticPageContext` gets `siteRoute + route`; a static sub-site has
+  an empty `siteRoute`), `snark-html/docs/site-design.md`, `TopologyConformanceTest.kt` (new test
+  `fixedPagesConform`), `CHANGELOG.md`
+- Tests: `fixedPagesConform`: the pages of the `route("blog")` block have no mismatches and no leaks, and
+  `blog/first`, `blog/second` have no violations in either topology. `./gradlew check`: passed (the example article
+  golden test is unchanged).
+- Numbers after T4: `mismatches` 6 on 3 pages (`wrong-name` 4: F2, F3; `topology-value` 2: F4), `leaks` 10 (F5);
+  static violations 13 (missing 11, wrong page 2), Ktor 5 (F5).
+- Deviations from the spec: a static sub-site now has `siteRoute = Name.EMPTY`, as in Ktor (`site()` passed its
+  route). Without it `siteRoute + route` would add the sub-site prefix twice, since the sub-site `path` already holds
+  it. The anchor link of the index page `blog` (`#top`) still leads to `blog.html#top`: it resolves through the page
+  name `blog`, so it is F6 and is fixed by T6a.
+- Findings outside the task scope:
+  - For the manuscript: section 6.5 says the static context "writes page r to r.html (the root page to
+    index.html)"; for index pages of `route {}` blocks and sub-sites it writes `r/index.html` while linking to
+    `r.html` (F6). The sentence should follow the choice made for T6a.
+- Questions: T6a needs the owner's choice between a registry of index names and the `name.index` convention.

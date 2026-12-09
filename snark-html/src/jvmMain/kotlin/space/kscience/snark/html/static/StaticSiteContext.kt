@@ -14,6 +14,7 @@ import space.kscience.dataforge.io.writeBinary
 import space.kscience.dataforge.meta.*
 import space.kscience.dataforge.names.Name
 import space.kscience.dataforge.names.isEmpty
+import space.kscience.dataforge.names.plus
 import space.kscience.dataforge.workspace.FileDataTree
 import space.kscience.snark.html.*
 import java.nio.file.Path
@@ -83,7 +84,7 @@ internal class StaticSiteContext(
 
         newPath.parent.createDirectories()
 
-        val pageContext = StaticPageContext(this, baseUri, route, Laminate(modifiedPageMeta, siteMeta))
+        val pageContext = StaticPageContext(this, baseUri, siteRoute + route, Laminate(modifiedPageMeta, siteMeta))
         newPath.writeText(HtmlPage.createHtmlString(pageContext, data, content))
     }
 
@@ -114,7 +115,8 @@ internal class StaticSiteContext(
                 siteMeta = Laminate(siteMeta, this@StaticSiteContext.siteMeta),
                 baseUri = baseUri,
                 path = route.tokens.map { it.toString() },
-                siteRoute = route,
+                // the path of a sub-site already holds its route, as in Ktor
+                siteRoute = Name.EMPTY,
                 parent = this,
                 outputPath = outputPath.resolve(route.toWebPath())
             ),

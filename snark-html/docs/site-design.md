@@ -118,7 +118,8 @@ public fun interface HtmlPage {
 
 It uses HTML tag as a root element and has contextual access to page data and page context. Page context allows the following actions:
 * Page metadata with `pageMeta` property.
-* Page route name with `pageRoute` property.
+* Page route name with `pageRoute` property: the page name in its site, including the enclosing `route {}` blocks
+  (`blog.first` for page `first` in `route("blog")`), the same in a static site and on a server.
 * Resolve link reference on page site: `resolveRef(ref: String, targetSite: SiteContext = site)`. Could reference other sites on the same server if `targetSite` is provided.
 * Resolve page reference by its name: `resolvePageRef(pageName: Name, targetSite: SiteContext = site)`. Uses absolute page name to resolve a link path for this page.
 * Resolve a relative page reference by its name: `resolveRelativePageRef(pageName: Name)`. Uses relative page name to resolve a link path for this page.

@@ -45,15 +45,28 @@ class TopologyConformanceTest {
         assertTrue(reportDirectory.resolve("coherence-ktor.json").exists())
     }
 
+    /** Pages whose defects are fixed: the same in both topologies (T2) and with working links (T3). */
     @Test
-    @Disabled("Known defects F1–F5, fixed by R1-11 T4–T8")
+    fun fixedPagesConform() {
+        // T4: anchors and relative links in a `route {}` block
+        val agreeing = listOf("blog", "blog/first", "blog/second")
+        // the anchor of the index page `blog` leads to `blog.html` until T6a (F6)
+        val coherent = listOf("blog/first", "blog/second")
+        assertEquals(emptyList(), result.mismatches.filter { it.page in agreeing }, "Mismatches")
+        assertEquals(emptyList(), result.leaks.filter { it.page in agreeing }, "Leaks")
+        val violations = result.static.violations + result.ktor.violations
+        assertEquals(emptyList(), violations.filter { it.page in coherent }, "Violations")
+    }
+
+    @Test
+    @Disabled("Known defects F2–F5, fixed by R1-11 T5–T8")
     fun topologiesAgree() {
         assertEquals(emptyList(), result.mismatches, "Mismatches")
         assertEquals(emptyList(), result.leaks, "Leaks")
     }
 
     @Test
-    @Disabled("Known defects F1–F3 and F5, fixed by R1-11 T4–T7")
+    @Disabled("Known defects F2, F3, F5 and F6, fixed by R1-11 T5, T6, T6a and T7")
     fun staticSiteIsCoherent() {
         assertEquals(emptyList(), result.static.violations)
     }
