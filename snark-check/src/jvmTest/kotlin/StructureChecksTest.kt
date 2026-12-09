@@ -55,6 +55,9 @@ class StructureChecksTest {
                 ImageIO.write(BufferedImage(200, 100, BufferedImage.TYPE_INT_RGB), "png", pkg.resolve("figures/a.png").toFile())
                 ImageIO.write(BufferedImage(10, 10, BufferedImage.TYPE_INT_RGB), "png", pkg.resolve("figures/small.png").toFile())
                 pkg.resolve("data").createDirectories().resolve("table.csv").writeText("a,b\n")
+                // two files with the same data name `sections.intro`
+                pkg.resolve("sections").createDirectories().resolve("intro.md").writeText("Intro")
+                pkg.resolve("sections/intro.html").writeText("<p>Intro</p>")
             },
             document = document(body, labels, listOf(ReferenceUse("fig-a", "intro")), diagnostics),
         )
@@ -65,6 +68,7 @@ class StructureChecksTest {
 
         assertEquals(
             listOf(
+                "names.collision ERROR sections.intro: The files 'sections/intro.html', 'sections/intro.md' have the same name 'sections.intro'; only 'sections/intro.html' is read.",
                 "structure.images ERROR intro: The image 'figures/missing.png' is not a file of the package.",
                 "structure.images WARNING intro: The image 'figures/small.png' is 10×10 pixels, smaller than the journal requires (100×any).",
                 "structure.images WARNING results: The image 'figures/a.png' has no text alternative.",

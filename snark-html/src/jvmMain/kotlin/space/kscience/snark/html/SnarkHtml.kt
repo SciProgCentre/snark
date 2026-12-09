@@ -67,13 +67,14 @@ public class SnarkHtml : WorkspacePlugin() {
         URLConnection.guessContentTypeFromName(filePath) ?: Path.of(filePath).extension
     }
 
-    internal val prepareHeaderAction: ReWrapAction<Any> = ReWrapAction(
+    internal fun prepareHeaderAction(onCollision: (NameCollision) -> Unit = {}): ReWrapAction<Any> = ReWrapAction(
         type = typeOf<Any>(),
         newMeta = { name ->
             val contentType = getContentType(name, this)
             set(FILE_NAME_KEY, name.last().toStringUnescaped())
             set(CONTENT_TYPE_KEY, contentType)
-        }
+        },
+        onCollision = { target, sources -> onCollision(NameCollision.of(target, sources)) },
     ) { name, _, type ->
         name.replaceLast { token ->
             val extension = token.body.substringAfterLast('.')
@@ -85,7 +86,12 @@ public class SnarkHtml : WorkspacePlugin() {
         }
     }
 
-    public val removeIndexAction: ReWrapAction<Any> = ReWrapAction(typeOf<Any>()) { name, _, _ ->
+    public val removeIndexAction: ReWrapAction<Any> = removeIndexAction {}
+
+    internal fun removeIndexAction(onCollision: (NameCollision) -> Unit): ReWrapAction<Any> = ReWrapAction(
+        typeOf<Any>(),
+        onCollision = { target, sources -> onCollision(NameCollision.of(target, sources)) },
+    ) { name, _, _ ->
         if (name.endsWith("index")) name.cutLast() else name
     }
 
@@ -188,7 +194,7 @@ public class SnarkHtml : WorkspacePlugin() {
     public companion object : PluginFactory<SnarkHtml> {
         override val tag: PluginTag = PluginTag("snark.html")
 
-        public val FILE_NAME_KEY: Name = Name.of("contentType")
+        public val FILE_NAME_KEY: Name = Name.of("fileName")
 
         public val CONTENT_TYPE_KEY: Name = Name.of("contentType")
 
@@ -222,11 +228,15 @@ private suspend fun <T : Any> DataSink<T>.launchWriteFrom(
 
 /**
  * Parse raw data tree into html primitives
+ *
+ * @param onCollision receives every group of items that got the same data name (`intro.md` and `intro.html` are both
+ * `intro`); the first item of a group by source name is kept
  */
 public fun SnarkHtml.parseDataTree(
     binaries: DataTree<Binary>,
     meta: Meta = Meta.EMPTY,
     observe: Boolean = true,
+    onCollision: (NameCollision) -> Unit = {},
 ): DataTree<Any> = DataTree<Any> {
     //put all binaries
     node(Name.EMPTY, binaries)
@@ -236,18 +246,20 @@ public fun SnarkHtml.parseDataTree(
     } else {
         node(Name.EMPTY, binaries.transform(parseAction, meta))
     }
-}.transform(prepareHeaderAction, meta).transform(removeIndexAction, meta)
+}.transform(prepareHeaderAction(onCollision), meta).transform(removeIndexAction(onCollision), meta)
 
 
 /**
  * Parse a raw data directory tree into html primitives
  *
  * @param skip names of top-level directories that are not read at all, such as caches and build outputs
+ * @param onCollision receives every group of files that got the same data name, see [parseDataTree]
  */
 public fun SnarkHtml.parseDirectory(
     path: Path,
     observe: Boolean = false,
     skip: Set<String> = emptySet(),
+    onCollision: (NameCollision) -> Unit = {},
 ): DataTree<Any>{
     val directoryTree = io.readDirectory(path, monitor = observe, includeExtensions = true)
     // a skipped directory is dropped from the file tree before parsing, so none of its files is parsed
@@ -263,7 +275,7 @@ public fun SnarkHtml.parseDirectory(
     }
 
     return try {
-        parseDataTree(rawDataTree)
+        parseDataTree(rawDataTree, onCollision = onCollision)
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {

@@ -258,6 +258,10 @@
 - `snark-html`, `snark-agents`: every page of a static site, of a Ktor server and the page of a package build has
   `<meta name="snark:page" content="<full page name>">` in `head` (`HtmlPage.PAGE_META_NAME`); the page of a package
   build is the root page, with an empty name.
+- `snark-check`: check `names.collision` (ERROR): two files of the package got the same data name (`intro.md` and
+  `intro.html`, `x.md` and `x/index.md`), so only one of them is read. `ReWrapAction` takes an `onCollision`
+  callback, `parseDirectory` and `parseDataTree` pass `NameCollision`s to theirs, and `ResearchPackage.nameCollisions`
+  lists those of a package.
 
 ### Changed
 
@@ -290,6 +294,8 @@
 
 ### Fixed
 
+- `snark-html`: `SnarkHtml.FILE_NAME_KEY` is `fileName`; it was `contentType`, so the file name was overwritten by
+  the content type. Of several items with the same data name, the first by source name is kept, not an arbitrary one.
 - `snark-html`: in a static site the `pageRoute` of a page in a `route {}` block includes the block route, as on a
   Ktor server, so `#anchor` links (`resolveSmartRef`) and `resolveRelativePageRef` in a `route {}` block lead to
   the right page.

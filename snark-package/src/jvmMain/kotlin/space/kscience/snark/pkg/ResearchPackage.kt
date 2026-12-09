@@ -6,6 +6,7 @@ import space.kscience.dataforge.data.await
 import space.kscience.dataforge.data.get
 import space.kscience.dataforge.meta.Meta
 import space.kscience.dataforge.meta.get
+import space.kscience.snark.html.NameCollision
 import space.kscience.snark.html.SnarkHtml
 import space.kscience.snark.html.document.DocumentDescriptor
 import space.kscience.snark.html.parseDirectory
@@ -33,6 +34,9 @@ public interface ResearchPackage {
 
     /** Files that make up the version, sorted by path. */
     public val files: List<PackageFile>
+
+    /** Files of the package that got the same data name when it was read; only the first file of each is in [content]. */
+    public val nameCollisions: List<NameCollision> get() = emptyList()
 }
 
 /**
@@ -46,6 +50,7 @@ private class DirectoryResearchPackage(
     override val document: DocumentDescriptor,
     override val content: DataTree<Any>,
     override val files: List<PackageFile>,
+    override val nameCollisions: List<NameCollision>,
 ) : ResearchPackage {
     override val versionHash: String = versionHash(files)
 }
@@ -66,7 +71,8 @@ public fun SnarkHtml.readPackage(root: Path): ResearchPackage {
     // the directories that are not a part of the version (build output, caches) are not a part of the content
     // either; they are not read at all: a formula cache has hundreds of files, and a filtered view of them made
     // every walk of the content many times slower
-    val content: DataTree<Any> = parseDirectory(root, skip = NON_CONTENT_DIRECTORIES)
+    val collisions = mutableListOf<NameCollision>()
+    val content: DataTree<Any> = parseDirectory(root, skip = NON_CONTENT_DIRECTORIES) { collisions += it }
     val manifest = content[MANIFEST_NAME]?.takeIf { it.type == typeOf<Meta>() } ?: throw PackageReadException(
         "No package manifest in '$root': a metadata file named `document` (for example `document.yaml`) is expected."
     )
@@ -76,6 +82,7 @@ public fun SnarkHtml.readPackage(root: Path): ResearchPackage {
         "The package manifest in '$root' has no `id`: add a line like `id: my-article-2026` to it."
     )
     return DirectoryResearchPackage(
-        root, PackageDescriptor.read(meta), DocumentDescriptor.read(meta), content, listPackageFiles(root)
+        root, PackageDescriptor.read(meta), DocumentDescriptor.read(meta), content, listPackageFiles(root),
+        collisions.sortedBy { it.name.toString() },
     )
 }

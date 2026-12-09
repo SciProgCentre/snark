@@ -12,6 +12,7 @@ import space.kscience.snark.html.document.Severity
 import java.net.URLDecoder
 import java.util.IdentityHashMap
 import javax.imageio.ImageIO
+import kotlin.io.path.Path
 
 // LLM generated code: the structure checks of R0-07 T3
 
@@ -163,9 +164,34 @@ public object StructureInternalLinksCheck : PackageCheck {
     }
 }
 
+/**
+ * `names.collision`: two files of the package got the same data name when it was read (`intro.md` and `intro.html`
+ * are both `intro`), so only one of them is in the package content (`ERROR`).
+ */
+public object NamesCollisionCheck : PackageCheck {
+    override val id: String = "names.collision"
+    override val group: String = "structure"
+    override val network: Boolean = false
+
+    override suspend fun run(context: CheckContext, config: Meta): List<Diagnostic> =
+        context.pkg.nameCollisions.map { collision ->
+            val root = context.pkg.root.toAbsolutePath().normalize()
+            val files = collision.files.map { file ->
+                runCatching { root.relativize(Path(file).toAbsolutePath().normalize()).joinToString("/") }.getOrDefault(file)
+            }
+            Diagnostic(
+                id, Severity.ERROR,
+                "The files ${files.joinToString { "'$it'" }} have the same name '${collision.name}'; only '${files.first()}' is read.",
+                Location(collision.name.toString()),
+                "Rename or remove all but one of the files.",
+            )
+        }
+}
+
 /** The checks of the `structure` group that work without the network. */
 public val structureChecks: List<PackageCheck> = listOf(
     StructureLabelsCheck, StructureMathCheck, StructureUnreferencedCheck, StructureImagesCheck, StructureInternalLinksCheck,
+    NamesCollisionCheck,
 )
 
 /**

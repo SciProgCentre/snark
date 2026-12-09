@@ -167,6 +167,7 @@ ${bibliography()}
 | `declarations.present`, `declarations.ai` | обязательного заявления нет или оно неполное | добавьте его в `declarations`; для ИИ — `statement` и `tools` |
 | `structure.images`, `structure.links.internal` | нет изображения или файла, у изображения нет `alt` | добавьте файл или исправьте путь; опишите изображение |
 | `structure.unreferenced` | на рисунок, таблицу или листинг нет ссылки в тексте | сошлитесь на него там, где о нём идёт речь |
+| `names.collision` | у двух файлов одно имя без расширения (`intro.md`, `intro.html`) | переименуйте или удалите один из них |
 | `artifacts.immutable` | ссылка на код или данные может измениться | используйте DOI, SWHID или URL с полным хешем коммита |
 
 HTML-отчёт (`build/snark/check-report.html`) группирует проблемы с местами и подсказками; `snark preview`

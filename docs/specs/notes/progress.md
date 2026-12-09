@@ -2966,3 +2966,26 @@ Test site: 10 pages, 30 locator positions in each topology (static, Ktor).
 On the parent state of `3eb0311` the coherence check finds 17 static violations, including the two defects that
 commit fixed. The export is not part of the site comparison (it renders one document); the example article keeps its
 three-topology comparison of reference targets in `ArticleGoldenTest`.
+
+## R1-12 T1 — 2026-12-09
+
+- Status: done
+- Owner decision 2026-12-09: the contradiction of T1 with the code (a DataForge action in `snark-core` can't report a
+  `Diagnostic`, which lives in `snark-documents`; SNARK has no strict mode that stops a build) is resolved by the
+  proposal: `ReWrapAction` reports collisions through a callback, `readPackage` collects them, and the check
+  `names.collision` (ERROR) in `snark-check` reports them, so `snark check` and `snark build` exit 1. No separate
+  stop in strict mode.
+- Changed: `snark-core` `ReWrapAction.kt` (`onCollision`; of the items with one new name, the first by source name
+  is kept), `snark-html` `NameCollision.kt` (new), `SnarkHtml.kt` (`FILE_NAME_KEY = fileName`; `prepareHeaderAction`
+  and `removeIndexAction(onCollision)`; `parseDataTree` and `parseDirectory` take `onCollision`), `snark-package`
+  `ResearchPackage.kt` (`nameCollisions`), `snark-check` `StructureChecks.kt` (`NamesCollisionCheck` in
+  `structureChecks`), `diagnostics.json`, `snark-check/docs/README-TEMPLATE.md` and `README.md` (regenerated),
+  `docs/authoring.md`, `docs/authoring.ru.md`, `CHANGELOG.md`
+- Tests: `NameCollisionTest` (snark-html: `intro.md` and `intro.html`, `x.md` and `x/index.md` are reported with both
+  files; `fileName` and `contentType` of `intro` differ), `StructureChecksTest` (the package has `sections/intro.md`
+  and `sections/intro.html`: one `names.collision` ERROR naming both files), `AcceptanceTest` (24 checks in the
+  catalog). `./gradlew check`: passed.
+- Deviations from the spec: as decided above; the check belongs to the `structure` group. Collisions are found when
+  the tree is parsed, not in later updates of an observed tree (`ReWrapAction.update`).
+- Findings outside the task scope: none
+- Questions: none

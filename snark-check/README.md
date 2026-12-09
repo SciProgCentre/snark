@@ -112,6 +112,7 @@ or archived as one file; text from the package is always shown as text.
 | `structure.unreferenced` | warning | A figure, table or listing that the text never refers to |
 | `structure.images` | error / warning | An image is a file of the package (error), has `alt` (warning), is at least `minWidth`×`minHeight` pixels (warning, if the profile sets them) |
 | `structure.links.internal` | error | A relative link leads to a file of the package |
+| `names.collision` | error | No two files of the package get the same data name (`intro.md` and `intro.html`, `x.md` and `x/index.md`) |
 | `artifacts.immutable` | error | `artifacts[].ref` is a DOI, a SWHID or a URL with a full commit hash, not a branch or tag |
 | `artifacts.license` | warning | Every artifact has a `license` |
 | `declarations.present` | error | The declarations in `required` of the check (by default the `declarations.*` paths of the profile `required`) are present |
