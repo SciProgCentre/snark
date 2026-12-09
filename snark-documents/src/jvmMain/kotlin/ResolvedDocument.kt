@@ -4,6 +4,7 @@ import kotlinx.html.div
 import kotlinx.html.stream.createHTML
 import kotlinx.serialization.json.JsonObject
 import org.jsoup.Jsoup
+import org.jsoup.nodes.Comment
 import org.jsoup.nodes.Element
 import space.kscience.dataforge.context.gather
 import space.kscience.dataforge.data.Data
@@ -14,6 +15,7 @@ import space.kscience.dataforge.meta.Laminate
 import space.kscience.dataforge.meta.Meta
 import space.kscience.dataforge.misc.DfType
 import space.kscience.dataforge.names.Name
+import space.kscience.dataforge.names.isEmpty
 import space.kscience.dataforge.workspace.filterByType
 import space.kscience.snark.TextProcessor
 import space.kscience.snark.html.PageContextWithData
@@ -102,6 +104,20 @@ public class ResolvedDocument(
     public val body: Element by lazy { Jsoup.parseBodyFragment(bodyHtml).body() }
 
     /**
+     * The rendered HTML of the data fragment [name]: what [renderDocument] put between the comments
+     * `<!--snark-fragment:name-->` and `<!--/snark-fragment:name-->` of the body; null if the body has no such
+     * fragment.
+     */
+    public fun fragmentHtml(name: String): String? {
+        val nodes = body.childNodes()
+        val start = nodes.indexOfFirst { it is Comment && it.data == FRAGMENT_MARKER + name }
+        if (start < 0) return null
+        val end = nodes.drop(start + 1).indexOfFirst { it is Comment && it.data == FRAGMENT_END_MARKER + name }
+        val inside = if (end < 0) nodes.drop(start + 1) else nodes.subList(start + 1, start + 1 + end)
+        return inside.joinToString("") { it.outerHtml() }
+    }
+
+    /**
      * The element that a label numbers: the element with the key of the label or its nearest ancestor that is a `figure`, `table`, `pre`,
      * display formula (`.math-block`), heading, `li` (for the `reference` counter) or `p` (for other counters).
      * A paragraph of a figure caption (`figcaption > p`, a caption written in Markdown) is not an owner: the label
@@ -148,6 +164,12 @@ public class DocumentErrorsException(public val errors: List<Diagnostic>) : Runt
         "  [${error.code}] ${error.message}" + (error.location?.let { " (fragment '${it.fragment}')" } ?: "")
     }
 )
+
+/** Text of the HTML comment before the output of a data fragment in the body, followed by its data name. */
+public const val FRAGMENT_MARKER: String = "snark-fragment:"
+
+/** Text of the HTML comment after the output of a data fragment, followed by its data name. */
+public const val FRAGMENT_END_MARKER: String = "/snark-fragment:"
 
 /**
  * @param strict a reference to an unknown label is an error instead of a warning; used by builds and checks,
@@ -196,7 +218,10 @@ public suspend fun renderDocument(
         postprocess(templates, TextProcessor { text -> links.process(templates.process(text)) }) {
             documentBuilder.fragments.forEach { (name, fragment) ->
                 templates.currentFragment = name.toString()
+                // the output of a data fragment is marked, so that its rendered HTML can be found (FRAGMENT_MARKER)
+                if (!name.isEmpty()) consumer.onTagComment(FRAGMENT_MARKER + name)
                 fragment(fragment)
+                if (!name.isEmpty()) consumer.onTagComment(FRAGMENT_END_MARKER + name)
             }
         }
     }.removePrefix("<div>").removeSuffix("</div>")

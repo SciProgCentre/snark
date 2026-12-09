@@ -286,6 +286,13 @@
 - `snark-agents`: the check `kind.against-evidence` (WARNING, group `structure`; a profile may raise it): a node
   rests on a node of a lower kind over a `derived-from` or `transcludes` link, such as a processed figure made from a
   claim.
+- `snark-agents`, `snark-cli`: the operation `version.compare` (`snark compare <old> [NEW]`, MCP `compare_versions`): Δ by
+  source hashes of nodes with their kinds, the class of the edit, ↑Δ, `kind.against-evidence` problems before and
+  after, and the nodes whose rendered HTML changed. `<old>` is a directory or a git reference. Schema
+  `docs/schemas/version-compare.schema.json`. A `tool_call` event has the new optional field `related` (the old
+  version).
+- `snark-documents`: `renderDocument` marks the output of each data fragment with the comments
+  `<!--snark-fragment:name-->` and `<!--/snark-fragment:name-->`; `ResolvedDocument.fragmentHtml(name)`.
 - `snark-check`: check `manifest.keywords.count` (WARNING): the keywords in each language number from `min` to `max`
   of the profile.
 - `examples/profiles/mdpi-technologies`: journal profile of MDPI Technologies (English, required declarations,

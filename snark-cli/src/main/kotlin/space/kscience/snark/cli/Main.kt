@@ -57,7 +57,7 @@ internal class SnarkCommand(private val terminal: Terminal) : CliktCommand(name 
         versionOption(SNARK_VERSION.ifEmpty { "unknown" }, names = setOf("--version"))
         subcommands(
             InitCommand(terminal), CheckCommand(terminal), BuildCommand(terminal), PreviewCommand(terminal), McpCommand(terminal),
-            AgentCommand(terminal), GraphCommand(terminal), ImpactCommand(terminal), BasisCommand(terminal),
+            AgentCommand(terminal), GraphCommand(terminal), ImpactCommand(terminal), BasisCommand(terminal), CompareCommand(terminal),
         )
     }
 

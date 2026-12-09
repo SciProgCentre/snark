@@ -28,7 +28,12 @@
       "description": "claim: node addresses or earlier events as event:<seq>"
     },
     "outputType": { "enum": ["review-report", "diagnostics", "summary", "reviewer-suggestions", "answer"] },
-    "ref": { "type": "string", "description": "output: an address, a path in build/ or a URL" }
+    "ref": { "type": "string", "description": "output: an address, a path in build/ or a URL" },
+    "related": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^snark://" },
+      "description": "tool_call: addresses of other package versions the operation read (the old version for version.compare)"
+    }
   },
   "allOf": [
     {

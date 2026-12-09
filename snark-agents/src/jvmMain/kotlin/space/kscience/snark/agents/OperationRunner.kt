@@ -52,7 +52,7 @@ public class OperationRunner(
      */
     public suspend fun <I, O> run(operation: Operation<I, O>, context: OperationContext, input: I): O {
         val started = clock()
-        fun record(outcome: String, output: JsonElement? = null, message: String? = null) = context.events.append(
+        fun record(outcome: String, output: JsonElement? = null, message: String? = null, related: List<String> = emptyList()) = context.events.append(
             Event(
                 type = Event.TOOL_CALL,
                 time = started.toString(),
@@ -65,6 +65,7 @@ public class OperationRunner(
                 durationMs = clock().toEpochMilli() - started.toEpochMilli(),
                 outcome = outcome,
                 message = message,
+                related = related.ifEmpty { null },
             )
         )
 
@@ -81,7 +82,7 @@ public class OperationRunner(
             record(Event.ERROR, message = e.message ?: e.toString())
             throw e
         }
-        record(Event.OK, json.encodeToJsonElement(operation.outputSerializer, output))
+        record(Event.OK, json.encodeToJsonElement(operation.outputSerializer, output), related = operation.relatedAddresses(input, output))
         return output
     }
 
@@ -131,7 +132,7 @@ public class SnarkAgents : AbstractPlugin() {
 
     // the operations of this module, and its checks for the check catalog; other plugins add theirs in the same way
     override fun content(target: String): Map<Name, Any> = when (target) {
-        Operation.DF_TYPE -> (readOperations(context) + graphOperations(context) + checkOperations(context) + buildOperation(context) + eventOperations(context)).associateBy { NameToken(it.id).asName() }
+        Operation.DF_TYPE -> (readOperations(context) + graphOperations(context) + checkOperations(context) + buildOperation(context) + compareOperation(context) + eventOperations(context)).associateBy { NameToken(it.id).asName() }
         PackageCheck.DF_TYPE -> graphChecks.associateBy { NameToken(it.id).asName() }
         else -> super.content(target)
     }

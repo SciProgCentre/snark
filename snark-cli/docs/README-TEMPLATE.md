@@ -170,6 +170,25 @@ fragment/model.intro (fragment)  fragment/model.intro
 sec-model (section)  fragment/model.intro -> sec-model
 ```
 
+## Comparing versions
+
+```text
+snark compare <old> [NEW] [--old-profile <dir>] [--json]
+```
+
+Compares an old version with the package in `NEW` (the current directory by default). `<old>` is a package
+directory or a git reference such as `HEAD~1`; a reference is taken from the repository of the package with
+`git archive`, with the journal profile if it is in the same repository. The command prints the class of the edit,
+the changed nodes and the size of the impact (`--json`: `version-compare.schema.json`).
+
+```text
+Class: claim
+Changed nodes (2):
+  changed fragment/results (fragment, surface)
+  changed def-rate (statement, claim)
+Impact: 4 nodes.
+```
+
 ## Agent manifests
 
 ```text

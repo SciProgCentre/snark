@@ -67,7 +67,8 @@ required right fails with `OperationDeniedException` and is written to the log a
 The event log v0 ([event.schema.json](../docs/schemas/event.schema.json)) is append-only JSON Lines, one event
 per line. Every event has `eventVersion`, its number `seq`, `type`, `time`, the actor and the address of the
 package version (`snark://<journal>/<package-id>@<versionHash>`). An operation call (`tool_call`) adds the
-operation, its arguments, the SHA-256 of the result, the duration and the outcome (`ok`, `denied`, `error`); a
+operation, its arguments, the SHA-256 of the result, the duration and the outcome (`ok`, `denied`, `error`) and, in
+`related`, the addresses of other package versions it read (the old version for `version.compare`); a
 `claim` adds its statement, the node addresses it is about and its evidence; an `output` adds its type and where
 it is. The types `run`, `model_call`, `human_action` and `error` are reserved for agents that write them.
 
@@ -105,6 +106,7 @@ The plugin loads `SnarkCheck`, the check catalog.
 | `object.graph` | `get_graph` | every node with its links, and the diagnostics of the graph; with `stats`, the counts of nodes and links and the sizes N, d, L |
 | `object.impact` | `find_impact` | ↑Δ: nodes an edit of the given `keys` may change, each with its path (effect DERIVE) |
 | `object.basis` | `find_basis` | ↓n: nodes a node `key` stands on, each with its path; `evidenceOnly` follows only `derived-from` and `transcludes` |
+| `version.compare` | `compare_versions` | Δ, the class of the edit, ↑Δ and evidence problems against an `old` version directory, see below (effect DERIVE) |
 | `bibliography.get` | `get_bibliography` | entries of the reference list, all or one by `key` |
 | `profile.requirements` | `profile_requirements` | required fields, caption rules, citation style, checks |
 | `package.check` | `check` | the check report of `snark-check` (`offline`, default `true`; `groups`, default all) |
@@ -267,6 +269,25 @@ val graph = ResearchObject.build(pkg, profile, document)
 graph.byType("figure")            // nodes in document order
 graph["fig-tree"]?.address
 graph.referencesTo("fig-tree")    // fragments that refer to the figure
+```
+
+### Comparing versions
+
+`version.compare` reads an `old` version of the package (a directory) next to the current one and compares their
+nodes by two hashes. The source hash is what the author wrote: the file of a fragment, of a figure with an image and
+of an artifact in the package; the metadata of a layer, a declaration or an artifact elsewhere; the Mermaid source of
+a diagram. A node without a source of its own (a section, a statement, an equation) has its rendered HTML with the
+numbers removed. The rendered hash is the HTML of the node as the reader sees it, numbers included.
+
+Δ is the nodes whose source hash changed, with the added and removed ones; the class of the edit is the highest
+kind in Δ (`observation` > `processed` > `claim` > `surface`). A new `kind.against-evidence` problem stands for the
+class: the result then has `newViolations` and no `revisionClass`. `rendered` lists the nodes whose rendered HTML
+changed, `numbersOnly` if only their numbers moved: at class k, no node of a higher kind should be in it.
+
+```kotlin
+val result = runner.call("version.compare", session, CompareInput(old = "../old"), CompareInput.serializer(), VersionComparison.serializer())
+result.revisionClass              // "claim"
+result.delta                      // fragment/results changed, def-rate changed
 ```
 
 The API is in the `space.kscience.snark.agents` package.

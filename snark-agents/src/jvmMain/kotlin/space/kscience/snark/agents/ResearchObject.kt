@@ -155,7 +155,7 @@ public class ResearchObject(
         }
 
         /** `sha256:` of [meta] as JSON with the keys of every object sorted, so that the order of a file does not matter. */
-        private fun metaHash(meta: Meta): String {
+        internal fun metaHash(meta: Meta): String {
             fun JsonElement.sorted(): JsonElement = when (this) {
                 is JsonObject -> JsonObject(entries.sortedBy { it.key }.associate { it.key to it.value.sorted() })
                 is JsonArray -> JsonArray(map { it.sorted() })

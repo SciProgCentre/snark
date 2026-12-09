@@ -28,6 +28,8 @@ import kotlin.io.path.createDirectories
  * @param actorKind `human`, `agent` or `service`
  * @param target address of the package version, with the version hash
  * @param anchors addresses of the nodes of the package a claim is about
+ * @param related for a tool call, addresses of other package versions the operation read: the old version for
+ * `version.compare`
  * @param evidence what supports a claim: addresses of nodes, or earlier events as `event:<seq>`
  * @param ref where an output is: an address, a path in `build/` or a URL
  */
@@ -51,6 +53,7 @@ public data class Event(
     val evidence: List<String>? = null,
     val outputType: String? = null,
     val ref: String? = null,
+    val related: List<String>? = null,
 ) {
     public companion object {
         /** The version of the event format. */

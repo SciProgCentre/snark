@@ -117,6 +117,8 @@ A `Label` has a key, a counter, a number and the name of the fragment that defin
 `resolved.ownerOf(label)` returns the element that the label numbers: the nearest `figure`, `table`, `pre`, display
 formula, heading, `li` (for the `reference` counter) or `p`. A label in a figure caption (`figcaption > p`, as
 Markdown writes it) numbers the whole figure. `resolved.body` is the body parsed with jsoup.
+The output of each data fragment is marked in the body by the comments `<!--snark-fragment:name-->` and
+`<!--/snark-fragment:name-->`; `resolved.fragmentHtml(name)` returns the HTML between them.
 
 ### Diagnostics
 

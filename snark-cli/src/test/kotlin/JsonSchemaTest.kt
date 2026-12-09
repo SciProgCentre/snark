@@ -9,6 +9,7 @@ import space.kscience.snark.agents.BuildResult
 import space.kscience.snark.agents.ObjectClosure
 import space.kscience.snark.agents.ObjectGraph
 import space.kscience.snark.agents.TraceMetrics
+import space.kscience.snark.agents.VersionComparison
 import space.kscience.snark.agents.jsonSchema
 import space.kscience.snark.check.CheckReportData
 import kotlin.io.path.Path
@@ -67,6 +68,11 @@ class JsonSchemaTest {
             "object-graph" to schema(
                 "object-graph", "snark graph --json", "The research object as a graph, as the MCP tool get_graph returns it.",
                 ObjectGraph.serializer(),
+            ),
+            "version-compare" to schema(
+                "version-compare", "snark compare --json",
+                "Two versions of a package compared: the changed nodes, the class of the edit, the impact, evidence problems and changed rendered nodes, as the MCP tool compare_versions returns them.",
+                VersionComparison.serializer(),
             ),
             "object-closure" to schema(
                 "object-closure", "snark impact --json, snark basis --json",

@@ -53,6 +53,12 @@ public interface Operation<I, O> {
 
     public suspend fun invoke(context: OperationContext, input: I): O
 
+    /**
+     * Addresses of other package versions that a call read, written to its event as [Event.related]:
+     * `version.compare` gives the old version. None by default.
+     */
+    public fun relatedAddresses(input: I, output: O): List<String> = emptyList()
+
     public companion object {
         public const val DF_TYPE: String = "snark.operation"
     }

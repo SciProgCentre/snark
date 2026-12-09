@@ -38,6 +38,7 @@ when its files change, so a call always sees the current version, and it writes 
 | `get_graph` | the whole graph of the article: nodes and their links |
 | `find_impact` | what an edit of some nodes may change, with the path to each |
 | `find_basis` | what a node stands on, with the path to each; optionally only what it is made from |
+| `compare_versions` | what changed against an older version of the package, the class of the edit and its impact |
 | `get_bibliography` | the reference list as it is shown |
 | `profile_requirements` | what the journal requires: fields, caption rules, citation style, checks |
 | `check` | the check report: errors and warnings with their place and hint, the reproducibility level |

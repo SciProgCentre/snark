@@ -3264,3 +3264,48 @@ three-topology comparison of reference targets in `ArticleGoldenTest`.
   `checks: { "kind.against-evidence": { severity: error } }`. Nodes without a kind are skipped.
 - Findings outside the task scope: none
 - Questions: none
+
+## R1-13 T3 — 2026-12-09
+
+- Status: done
+- Owner decision 2026-12-09: fragments have no element of their own in the rendered body, so there is nothing to
+  carry `data-snark-fragment`. `renderDocument` marks the output of each data fragment with the comments
+  `<!--snark-fragment:name-->` and `<!--/snark-fragment:name-->`; the structure, the CSS and JATS sections stay as
+  they were. The golden HTML of the example article differs only by these comments (checked with the comments
+  removed); JATS skips comments.
+- Changed: `snark-documents` `ResolvedDocument.kt` (markers, `FRAGMENT_MARKER`, `FRAGMENT_END_MARKER`,
+  `fragmentHtml`); `snark-agents` `VersionCompare.kt` (new: `nodeHashes`, `VersionComparison`, `CompareInput`,
+  `openOldVersion`, `compareOperation`), `GraphChecks.kt` (`ResearchObject.evidenceViolations`, shared by the check
+  and the comparison), `Operation.kt` (`relatedAddresses`), `EventLog.kt` and `OperationRunner.kt` (`Event.related`),
+  `ResearchObject.kt` (`metaHash` internal); `snark-cli` `CompareCommand.kt` (new), `Main.kt`;
+  `docs/schemas/version-compare.schema.json` (generated), `event.schema.json` (`related`); the golden HTML of
+  `examples/document`; READMEs of `snark-agents`, `snark-cli`, `snark-documents` (templates and regenerated),
+  `docs/agents.md`, `docs/getting-started.md`, tests, `CHANGELOG.md`
+- Tests: `VersionCompareTest.aReworkedDefinitionIsAClaimEdit`: two versions of a package differ by the text of a
+  definition; through the runner, Δ is `fragment/results` (surface) and `def-rate` (claim), the class is `claim`, ↑Δ
+  has the document, the figure and the data are not in `rendered`, the event has the new address as `target` and the
+  old one in `related`, and the result has the fields of `version-compare.schema.json` with every required one.
+  `McpToolsTest`: `compare_versions` is listed. `SnarkCliTest`: `snark compare` of a directory with itself gives no
+  change. By hand: `snark compare HEAD examples/document/data/article` (git reference) gives the same address on both
+  sides, Δ = 0 and no rendered change. `./gradlew check`: passed.
+- Deviations from the spec:
+  - Source hash: as the spec says for fragments (the file), figures with an image (the file), artifacts in the
+    package (the file; another artifact: its record in the manifest) and layers; declarations: their metadata;
+    a diagram: its source (the name of its file is its hash); the document: its links. A node without a source of
+    its own (section, statement, equation, table, reference, a figure without an image) gets its rendered HTML with
+    the numbers of labels, references and citations removed, so that a statement whose text changed is in Δ and a
+    renumbered one is not.
+  - The result also lists `rendered`: nodes whose rendered HTML changed, with `numbersOnly`; T5 needs it for
+    `guaranteeBreaches` and `numberShifts`. If Δ is empty, `revisionClass` is null.
+  - "The event has both addresses": the new address is the `target` of the event; the old one is in the new optional
+    field `related` (event format v0, schema updated), which an operation fills through `relatedAddresses`.
+  - "The schema validates the answer": no JSON Schema validator is among the dependencies; the schema is generated
+    from the serializer of the result, and the test checks that the fields of a real answer are those of the schema
+    and include every required one.
+  - The input of the operation is the directory of the old version (and optionally its profile); git references are
+    resolved by the CLI only, with `git archive` of the package directory and of the profile directory if it is in
+    the same repository. The old profile is the one its manifest names, or the profile of the new version if that is
+    not found.
+- Findings outside the task scope: through MCP, `compare_versions` reads and renders any directory the server can
+  read, and rendering writes generated files (diagrams, the formula cache) into it.
+- Questions: should MCP `compare_versions` accept only directories under the package or a configured root?

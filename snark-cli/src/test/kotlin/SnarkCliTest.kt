@@ -212,6 +212,11 @@ class SnarkCliTest {
         assertEquals(listOf("fragment/model.impact", "diagram/da490a5dfe866ac9"), basis.nodes.map { it.node.key })
 
         assertEquals(ExitCode.USAGE, run("basis", "no-such-key", "--dir", article, "--events", events).first)
+
+        // a version compared with itself has no changed node and no class
+        val (compareCode, compare) = run("compare", article, article, "--events", events)
+        assertEquals(ExitCode.OK, compareCode)
+        assertTrue("Class: none: no node changed\nChanged nodes (0):\n" in compare, compare)
     }
 
     @Test

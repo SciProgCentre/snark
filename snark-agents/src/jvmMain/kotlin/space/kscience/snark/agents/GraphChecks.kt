@@ -76,8 +76,14 @@ public object KindAgainstEvidenceCheck : PackageCheck {
     override val group: String = "structure"
     override val network: Boolean = false
 
-    override suspend fun run(context: CheckContext, config: Meta): List<Diagnostic> {
-        val graph = ResearchObject.build(context.pkg, context.profile, context.document)
+    override suspend fun run(context: CheckContext, config: Meta): List<Diagnostic> =
+        ResearchObject.build(context.pkg, context.profile, context.document).evidenceViolations()
+}
+
+/** The problems of [KindAgainstEvidenceCheck] in this graph, with its identifier as the code. */
+public fun ResearchObject.evidenceViolations(): List<Diagnostic> {
+        val graph = this
+        val id = KindAgainstEvidenceCheck.id
         fun rank(node: ObjectNode?) = node?.kind?.let { ResearchObject.KIND_RANKS[it] }
         return graph.nodes.flatMap { node ->
             val own = rank(node) ?: return@flatMap emptyList()
@@ -95,7 +101,6 @@ public object KindAgainstEvidenceCheck : PackageCheck {
                 )
             }
         }
-    }
 }
 
 /** The checks of this module, added to the check catalog by [SnarkAgents]. */

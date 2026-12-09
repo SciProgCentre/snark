@@ -31,6 +31,7 @@ SNARK Journal — набор инструментов научного журн�
 | `snark mcp` | открыть пакет ИИ-агенту по протоколу MCP |
 | `snark agent validate`, `snark agent trace-report` | проверить манифест агента, посчитать метрики трассы |
 | `snark graph`, `snark impact`, `snark basis` | граф статьи; что заденет правка; на чём стоит узел |
+| `snark compare` | что изменилось против прошлой версии и класс правки |
 
 ## 2. Установка
 
@@ -259,7 +260,7 @@ snark build article/ --profile profiles/my-journal --json > build.json
 ### 6.2. Что доступно агенту
 
 - Инструменты: `package_info`, `list_objects`, `get_object`, `find_references`, `get_graph`,
-  `find_impact`, `find_basis`, `get_bibliography`, `profile_requirements`, `check`, `explain_diagnostic`, `build`,
+  `find_impact`, `find_basis`, `compare_versions`, `get_bibliography`, `profile_requirements`, `check`, `explain_diagnostic`, `build`,
   `event_append`.
 - Ресурсы: манифест, фрагменты, метки, последний отчёт проверки.
 - Подсказки (prompts): `prepare-for-submission` и `fix-diagnostic`.
