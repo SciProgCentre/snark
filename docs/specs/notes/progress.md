@@ -3363,3 +3363,31 @@ three-topology comparison of reference targets in `ArticleGoldenTest`.
   `guaranteeBreaches` = 0): Table 3 "Vertex kinds, revision classes — Implemented over the research object". R1-14 T4
   steps 2–4 are no longer blocked.
 - Questions: none
+
+## R1-14 T4. Recomputation measurements (Table 6), steps 2–4
+
+- Status: done.
+- Changed: `scripts/paper-recompute.mjs` (new); `docs/specs/notes/paper-eval.md` (section "Recomputation" with the
+  numbers); `CHANGELOG.md`. Step 2 (the rendered hash of a node) is the one of R1-13 T3 and needed no code.
+- Tests: `./gradlew check` passes. The script ran twice; all columns except the times are equal, every edit got its
+  class, `outsideImpact`, `numberShifts` and `staleFormulas` are 0 for all four edits.
+- Deviations:
+  - Owner decision: the surface and claim edits are made in the paper, the processed and observation edits in the
+    R1-13 reference package (the paper has no data or code artifacts). The reference package is built with
+    `snark-journal-se`: without a journal its JATS fails `jats.schema` and the build exits with 1.
+  - The surface edit is a reworded paragraph, not "styling of the site layer".
+  - Changed outputs are compared like G0 (PDF structure-tree ids normalized); `table6.json` names the outputs that
+    differ only by the PDF `/ID`.
+- Findings:
+  - A stylesheet of a profile is not covered by the hash of `layer/profile` (only the profile metadata is), so a
+    styling edit gives Δ = 0 and no class; the "Styling of the site layer" row of Table 6 cannot be measured as written.
+  - The PDF `/ID` is derived from the version hash of the package, so an edit of a file the article does not show
+    (code, data) still changes the PDF.
+  - Neither package has TeX formulas, so `formulasChanged`, `formulasRendered` and `staleFormulas` are 0 trivially
+    and cold and warm builds take the same time; the cache effect is only seen on `cache-note`.
+  - |↑Δ| of the claim edit is 84 against 3 changed nodes: the estimate is correct but coarse at fragment granularity.
+  - The time spread exceeds 20 % of the median for two rows; the times must be given with their spread.
+- Questions:
+  - Should Table 6 keep the "styling" row (then the profile layer hash must cover its stylesheets) or name the row
+    "reworded paragraph"?
+  - Should a fifth row on `cache-note` show the formula cache (formula columns are 0 otherwise)?

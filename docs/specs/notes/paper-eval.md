@@ -36,3 +36,49 @@ How to read them:
   removed that difference, so it was the load of the machine.
 - **The cost of a journal is paid once.** Comparing with the 14 hours per manuscript of [11] makes sense only so:
   a profile is written once per journal, and retargeting a manuscript does not edit its source.
+
+## Recomputation (section 7.4, Table 6, T4)
+
+`node scripts/paper-recompute.mjs` makes one edit of each revision class, builds the old version once (its formula
+cache is then warm) and the new version as HTML, PDF and JATS with an empty cache and with the warm cache of the old
+version, two warm-up builds and five measured ones each, taking turns, and compares the two versions with
+`snark compare`. It writes `build/paper-eval/table6.csv` (the columns of Table 6 and the checks `outsideImpact`,
+`numberShifts`, `staleFormulas`) and `table6.json` (the nodes and files behind the numbers) and exits with 1 if an
+edit does not get its class or a check is not 0.
+
+Owner decision 2026-12-09: the surface and claim edits are made in the paper; the paper has no data or code
+artifacts, so the processed and observation edits are made in the reference package of R1-13
+(`snark-agents/src/jvmTest/resources/revisions`, built with the profile `snark-journal-se`).
+
+Second run of 2026-12-10 (Windows 11, Java 23, Chromium 158); the first run gave the same numbers except the times:
+
+| Edit | Package | Class | \|Δ\| | \|↑Δ\| | Changed nodes | Formulas rendered again | Changed outputs | Cold build, s | Warm build, s |
+|------|---------|-------|-----|------|---------------|-------------------------|-----------------|---------------|---------------|
+| Reworded paragraph (introduction) | paper | surface | 1 | 4 | 2 | 0 | 3 | 6.6 (6.3–7.2) | 6.8 (6.5–7.5) |
+| Reworded claim (Definition of the revision class) | paper | claim (interpretive) | 2 | 84 | 3 | 0 | 3 | 7.3 (6.7–8.2) | 7.5 (6.7–8.2) |
+| Corrected processing parameter (`code/fit.py`) | reference | processed (computational) | 1 | 2 | 1 | 0 | 2 | 3.9 (3.7–4.8) | 3.8 (3.7–4.5) |
+| Replaced measurement (`data/values.csv`) | reference | observation (empirical) | 1 | 2 | 1 | 0 | 2 | 3.8 (3.8–3.9) | 3.8 (3.7–4.0) |
+
+Times: median of five builds with the minimum and the maximum.
+
+Checks: `outsideImpact` = 0, `numberShifts` = 0, `staleFormulas` = 0 for all four edits; every edit got the intended
+class. By the table "Что писать в статье" of R1-14 the first row applies: "In every edit the nodes that changed lay
+within ↑Δ, and only formulas whose source changed were rendered again".
+
+How to read the numbers:
+
+- No formula is rendered again because neither package has a TeX formula (the paper writes its formulas in Unicode);
+  cold and warm builds therefore take the same time. The formula cache is shown by `cache-note`: a cold build has
+  5 misses, a warm one 5 hits (R1-14 T4 step 1).
+- The spread of the times is above 20 % of the median for the claim edit (cold 20.5 %) and the processing edit
+  (cold 28 %, warm 21 %): the times are given with their spread and not compared. In the first run one warm build
+  of the processing edit took 583 s, most likely a sleep of the machine; the second run repeats the measurement.
+- Changed outputs: for the two edits of the paper the page, the PDF and the JATS; for the code and data edits the
+  copied file itself and the PDF, which differs only by its identifier `/ID`, derived from the version hash of the
+  package. The HTML page and the JATS of these two edits are unchanged: the article does not show the code or the
+  data.
+- |↑Δ| of the claim edit is 84: the definition is in the fragment `sections.model`, and every item of that fragment
+  and every fragment that refers to them is in ↑Δ, while only 3 nodes change. The estimate is correct but coarse at
+  the granularity of a fragment (Proposition 3(c)).
+- The surface edit is a reworded paragraph, not "styling of the site layer" as the row of Table 6 says: a stylesheet
+  of a profile is not covered by the hash of the profile layer (only its metadata is), so a styling edit gives Δ = 0.
