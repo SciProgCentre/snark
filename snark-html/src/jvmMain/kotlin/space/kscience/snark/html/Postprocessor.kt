@@ -68,8 +68,35 @@ public class WebPageTextProcessor(private val page: PageContext) : TextProcessor
 
     public companion object {
         internal val functionRegex = """\$\{(?<target>[\w.]*)(?:\((?:"|&quot;)(?<name>.*)(?:"|&quot;)\))?\}""".toRegex()
-        private val attributeRegex = """(?<uri>snark://([^"]*))""".toRegex()
+        // a link ends at a quote or a space, so each candidate of a `srcset` is a separate link
+        private val attributeRegex = """(?<uri>snark://([^"'\s<>]*))""".toRegex()
     }
+}
+
+/**
+ * Locator attributes by tag: links in them are resolved by the link processor of [Postprocessor].
+ */
+internal val LOCATOR_ATTRIBUTES: Map<String, Set<String>> = mapOf(
+    "a" to setOf("href"), "area" to setOf("href"), "link" to setOf("href"),
+    "img" to setOf("src", "srcset"), "script" to setOf("src"), "iframe" to setOf("src"),
+    "source" to setOf("src", "srcset"), "audio" to setOf("src"), "video" to setOf("src", "poster"),
+    "track" to setOf("src"), "embed" to setOf("src"), "form" to setOf("action"), "object" to setOf("data"),
+)
+
+/**
+ * A view of [tag] in which `snark:` links and `${…}` templates in locator attributes are processed. Attributes are
+ * read when the tag is written, so an attribute set in the block of the tag is processed too.
+ */
+private class LocatorTag(private val tag: Tag, private val linkProcessor: TextProcessor) : Tag by tag {
+    private val locators = LOCATOR_ATTRIBUTES.getValue(tag.tagName)
+
+    private fun process(key: String, value: String): String =
+        if (key in locators && ("snark://" in value || "\${" in value)) linkProcessor.process(value) else value
+
+    override val attributes: MutableMap<String, String>
+        get() = tag.attributes.mapValuesTo(LinkedHashMap()) { (key, value) -> process(key, value) }
+
+    override val attributesEntries: Collection<Map.Entry<String, String>> get() = attributes.entries
 }
 
 /**
@@ -83,26 +110,23 @@ public class Postprocessor<out R>(
     private val linkProcessor: TextProcessor = textProcessor,
 ) : TagConsumer<R> by consumer {
 
+    // the views of open tags with locator attributes; later changes of a tag are passed on as changes of its view
+    private val views = java.util.IdentityHashMap<Tag, Tag>()
+
+    private fun viewOf(tag: Tag): Tag = views[tag] ?: tag
+
     override fun onTagStart(tag: Tag) {
         if (tag.tagName == "code") codeDepth++
-        val processedTag = when (tag.tagName) {
-            "a" if tag.attributes["href"]?.startsWith("snark") == true -> {
-                A(
-                    initialAttributes = tag.attributes + ("href" to linkProcessor.process(tag.attributes["href"]!!)),
-                    consumer = tag.consumer
-                )
-            }
-            "img" if tag.attributes["src"]?.startsWith("snark") == true -> {
-                IMG(
-                    initialAttributes = tag.attributes + ("src" to linkProcessor.process(tag.attributes["src"]!!)),
-                    consumer = tag.consumer
-                )
-            }
-            else -> {
-                tag
-            }
-        }
-        consumer.onTagStart(processedTag)
+        val view = if (tag.tagName in LOCATOR_ATTRIBUTES) LocatorTag(tag, linkProcessor).also { views[tag] = it } else tag
+        consumer.onTagStart(view)
+    }
+
+    override fun onTagAttributeChange(tag: Tag, attribute: String, value: String?) {
+        consumer.onTagAttributeChange(viewOf(tag), attribute, value)
+    }
+
+    override fun onTagEvent(tag: Tag, event: String, value: (kotlinx.html.org.w3c.dom.events.Event) -> Unit) {
+        consumer.onTagEvent(viewOf(tag), event, value)
     }
 
     // text inside <code> (code blocks and inline code) is left as is
@@ -110,7 +134,7 @@ public class Postprocessor<out R>(
 
     override fun onTagEnd(tag: Tag) {
         if (tag.tagName == "code") codeDepth--
-        consumer.onTagEnd(tag)
+        consumer.onTagEnd(views.remove(tag) ?: tag)
     }
 
     /**
@@ -143,7 +167,8 @@ public class Postprocessor<out R>(
 //TODO replace postprocessor with markdown render plugin?
 
 /**
- * Applies [processor] to text rendered in [block] and [linkProcessor] to `snark:` links in `href` and `src` attributes.
+ * Applies [processor] to text rendered in [block] and [linkProcessor] to `snark:` links and `${…}` templates in locator
+ * attributes (`href`, `src`, `srcset`, `poster`, `action`, `data` of the tags that have them).
  */
 context(page: PageContext)
 public fun FlowContent.postprocess(

@@ -53,6 +53,7 @@ class TopologyConformanceTest {
             "sub/blog/first", // T5: a `route {}` block in a sub-site
             "sub/inner", // T6: a sub-site of the second level
             "", // T6a: links to the index pages of `route {}` blocks and sub-sites
+            "assets", // T7: locators in every position
         )
         assertEquals(emptyList(), result.mismatches.filter { it.page in fixed }, "Mismatches")
         assertEquals(emptyList(), result.leaks.filter { it.page in fixed }, "Leaks")
@@ -61,20 +62,18 @@ class TopologyConformanceTest {
     }
 
     @Test
-    @Disabled("Known defects F4 and F5, fixed by R1-11 T7 and T8")
+    @Disabled("Known defect F4, fixed by R1-11 T8")
     fun topologiesAgree() {
         assertEquals(emptyList(), result.mismatches, "Mismatches")
         assertEquals(emptyList(), result.leaks, "Leaks")
     }
 
     @Test
-    @Disabled("Known defect F5, fixed by R1-11 T7")
     fun staticSiteIsCoherent() {
         assertEquals(emptyList(), result.static.violations)
     }
 
     @Test
-    @Disabled("Known defect F5, fixed by R1-11 T7")
     fun ktorSiteIsCoherent() {
         assertEquals(emptyList(), result.ktor.violations)
     }

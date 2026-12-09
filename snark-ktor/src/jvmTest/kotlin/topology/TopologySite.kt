@@ -97,9 +97,7 @@ internal val topologySite = HtmlSite {
         script(src = "\${resolveRef(\"files/app.js\")}") { attributes["data-target"] = "files/app.js" }
         picture {
             source { attributes["srcset"] = "snark://ref/files/pic.svg"; attributes["data-target"] = "files/pic.svg" }
-            // attributes of a tag with a `snark:` link can't be changed in its block: the postprocessor replaces the tag
-            IMG(attributesMapOf("src", "snark://ref/files/pic.svg", "alt", "picture", "data-target", "files/pic.svg"), consumer)
-                .visit {}
+            img(src = "snark://ref/files/pic.svg", alt = "picture") { attributes["data-target"] = "files/pic.svg" }
         }
         video { poster = "snark://ref/files/pic.svg"; attributes["data-target"] = "files/pic.svg" }
     }

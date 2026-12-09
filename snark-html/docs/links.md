@@ -31,7 +31,7 @@ expressions:
 | `${pageMeta.get("key")}`     | Page meta value                |
 | `${siteMeta.get("key")}`     | Site meta value                |
 
-In `href` and `src` attributes, `snark://` URIs are resolved as well:
+In link attributes (`href`, `src`, `srcset`, `poster`, `action`, `data`), `snark://` URIs are resolved as well:
 
 | URI                    | Result          |
 |------------------------|-----------------|
@@ -63,7 +63,7 @@ them.
 
 ### Custom postprocessing
 
-`postprocess` accepts any `TextProcessor`. It is applied to text content and to `snark:` links in `href` and `src`
+`postprocess` accepts any `TextProcessor`. It is applied to text content and to `snark:` links and templates in link
 attributes (a separate `linkProcessor` can be given for links). Text is HTML-escaped before processing, so a
 processor may return HTML. Text inside `<code>` is not processed:
 

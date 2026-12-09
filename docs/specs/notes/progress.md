@@ -2888,3 +2888,24 @@ one online build on each machine until the JS target question is decided.
   - For the manuscript, section 6.5: the static topology now maps n to `<base>/n.html`, or to `<base>/n/index.html`
     when n is the index page of a block or a sub-site; the root page is `index.html`.
 - Questions: none
+
+## R1-11 T7 — 2026-12-09
+
+- Status: done (with the owner-approved fix of the attribute-in-block error found in T1–T3)
+- Changed: `snark-html` `Postprocessor.kt` (every tag with locator attributes is passed on as a view whose locator
+  attributes are processed when the tag is written; attribute changes and the end of a tag are passed on for its
+  view; `snark://` links end at a quote, space or angle bracket, so each `srcset` candidate is resolved),
+  `snark-html/docs/links.md`, `PostprocessorTest.kt` (a `link@href` template and an attribute set in the block of an
+  `a` with a `snark:` link), `TopologySite.kt` (the `img` workaround removed), `TopologyConformanceTest.kt` (`assets`
+  added to `fixedPagesConform`; `staticSiteIsCoherent` and `ktorSiteIsCoherent` enabled), `CHANGELOG.md`
+- Tests: `snarkLinksAreResolvedInAttributes`, `fixedPagesConform`, `staticSiteIsCoherent`, `ktorSiteIsCoherent`.
+  `./gradlew check`: passed (the example article golden test is unchanged).
+- Numbers after T7: `mismatches` 2 on 1 page (`topology-value` 2: F4), `leaks` 0; violations 0 in both topologies
+  (30 locator positions each).
+- Deviations from the spec: the positions are processed for `snark://` and `${…}` in the tags rendered through
+  `postprocess`; raw HTML fragments were already processed as text (`onTagContentUnsafe`).
+- Findings outside the task scope:
+  - Not verified: `WebPageTextProcessor.functionRegex` captures the argument with a greedy `.*`, so two templates
+    in one line (`${resolveRef("a")} ${resolveRef("b")}`) may be read as one.
+  - A `snark://` link with a comma and no space in a `srcset` (`a.png,b.png`) is still read as one link.
+- Questions: none
