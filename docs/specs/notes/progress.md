@@ -3554,3 +3554,11 @@ three-topology comparison of reference targets in `ArticleGoldenTest`.
 - Findings: build times of this run differ from those in the paper (Table 6 cold/warm about 5–9 s instead of 7.6–10.8 s;
   retargeting 9.0 s MDPI and 8.7 s example instead of 11.0 and 12.4 s, maxima up to 20 s). The paper's statement that
   the difference is smaller than the spread still holds; its times were not replaced.
+
+## R1-14 follow-up. Times and commit of the run at 812edea in the paper
+
+- Status: done (owner decision 2026-12-10).
+- Changed: Table 6 and the build times of Section 7.5 come from the run at `812edea`; the paper (Section 6 and the
+  Data Availability Statement) names commit `812edea`; `paper-eval.md` and `paper-brief.md` updated (spreads 10–348 %
+  of the median from single slow builds; MDPI 9.0 s and example 8.7 s, a difference below either spread).
+- Tests: `./gradlew check` passes; the DOCX checks pass.

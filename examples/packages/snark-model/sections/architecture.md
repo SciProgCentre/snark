@@ -2,7 +2,7 @@
 
 ## ${section(1, "sec-snark-architecture")} SNARK Architecture
 
-SNARK is an open-source Kotlin ${cite("jetbrains2026a")} framework that realises the content tree, lamination, journal profiles and late-bound delivery of the model (Table ${ref("tab-conformance")}); it is built on DataForge ${cite("nozik2018")}, a Kotlin library for scientific data processing. We describe the journal branch at commit f67d209 (version 0.3.0-dev-4), which passed the acceptance gate of its first release (Section ${ref("sec-evaluation")}); commit 3eb0311 of the dev branch, to which Section ${ref("sec-topologies-static-requesttime")} refers, is its ancestor.
+SNARK is an open-source Kotlin ${cite("jetbrains2026a")} framework that realises the content tree, lamination, journal profiles and late-bound delivery of the model (Table ${ref("tab-conformance")}); it is built on DataForge ${cite("nozik2018")}, a Kotlin library for scientific data processing. We describe the journal branch at commit 812edea (version 0.3.0-dev-4), which passed the acceptance gate of its first release (Section ${ref("sec-evaluation")}); commit 3eb0311 of the dev branch, to which Section ${ref("sec-topologies-static-requesttime")} refers, is its ancestor.
 
 ### ${section(2, "sec-modules-dataforge-foundations")} Modules and DataForge Foundations
 

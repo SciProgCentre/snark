@@ -75,14 +75,14 @@ In every edit the nodes that changed lay within ↑Δ, and only formulas whose s
 
 | **Edit** | **Package** | **Class** | **\|Δ\|** | **\|↑Δ\|** | **Changed nodes** | **Formulas rendered again** | **Changed outputs** | **Cold build, s** | **Warm build, s** |
 |:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|
-| Reworded paragraph | This paper | Surface | 1 | 4 | 2 | 0 | 3 | 10.8 (10.4–11.2) | 10.6 (8.3–11.1) |
-| Reworded claim | This paper | Interpretive | 2 | 84 | 3 | 0 | 3 | 10.8 (10.2–10.9) | 10.7 (10.2–11.4) |
-| Corrected processing parameter | Test package | Computational | 1 | 2 | 1 | 0 | 2 | 6.0 (6.0–6.3) | 6.2 (5.9–6.2) |
-| Replaced measurement | Test package | Empirical | 1 | 2 | 1 | 0 | 2 | 5.9 (5.8–6.1) | 5.8 (5.8–5.9) |
-| Edited formula | cache-note | Surface | 2 | 5 | 3 | 1 | 3 | 7.6 (7.5–9.1) | 7.6 (7.4–8.8) |
+| Reworded paragraph | This paper | Surface | 1 | 4 | 2 | 0 | 3 | 8.8 (8.0–14.2) | 9.1 (8.7–16.4) |
+| Reworded claim | This paper | Interpretive | 2 | 84 | 3 | 0 | 3 | 8.8 (8.6–11.5) | 8.8 (8.2–10.7) |
+| Corrected processing parameter | Test package | Computational | 1 | 2 | 1 | 0 | 2 | 5.0 (3.4–5.3) | 4.8 (3.3–20.0) |
+| Replaced measurement | Test package | Empirical | 1 | 2 | 1 | 0 | 2 | 5.6 (4.6–7.4) | 4.9 (4.6–5.1) |
+| Edited formula | cache-note | Surface | 2 | 5 | 3 | 1 | 3 | 6.0 (5.8–8.3) | 6.1 (5.6–8.2) |
 
 </figure>
 
 ### ${section(2, "sec-retargeting")} Retargeting
 
-A package names its journal profile, and the command line can replace it: the same package is built for another venue without changing its sources. The package of this paper was built five times under its MDPI Technologies profile and five times under the example profile, in turn, and checked under each. Retargeting the paper from one profile to the other changed no line of its sources. The MDPI profile has 382 lines (the profile 50, the MDPI citation style 270, its locale 62) and took 14 hours to write, once per venue; the example profile has 629 lines, 402 of them stylesheets. The median build took 11.0 s (10.1–13.0 s) under the MDPI profile and 12.4 s (10.4–13.3 s) under the example profile; the difference is smaller than the spread of either. The only diagnostics that differ are requirements of a venue on content: the example profile requires a Russian title, abstract and keywords, which a profile cannot write; the author adds them, and the check names them. Formatting is thus moved by the profile, while content is checked. The comparison with the median of 14 hours per manuscript reported in ${cite("leblanc2019")} holds only in this form: a profile is written once per venue, and retargeting a manuscript does not edit its source.
+A package names its journal profile, and the command line can replace it: the same package is built for another venue without changing its sources. The package of this paper was built five times under its MDPI Technologies profile and five times under the example profile, in turn, and checked under each. Retargeting the paper from one profile to the other changed no line of its sources. The MDPI profile has 382 lines (the profile 50, the MDPI citation style 270, its locale 62) and took 14 hours to write, once per venue; the example profile has 629 lines, 402 of them stylesheets. The median build took 9.0 s (8.3–15.3 s) under the MDPI profile and 8.7 s (8.3–14.1 s) under the example profile; the difference is smaller than the spread of either. The only diagnostics that differ are requirements of a venue on content: the example profile requires a Russian title, abstract and keywords, which a profile cannot write; the author adds them, and the check names them. Formatting is thus moved by the profile, while content is checked. The comparison with the median of 14 hours per manuscript reported in ${cite("leblanc2019")} holds only in this form: a profile is written once per venue, and retargeting a manuscript does not edit its source.

@@ -86,8 +86,8 @@ Keep this markup when editing; SNARK resolves it into numbers and links in HTML,
 
 ## Numbers of the evaluation (Section 7) — do not change by hand
 
-They come from `scripts/paper-eval.sh` (run of 2026-12-10 at commit `f67d209`, Windows 11, OpenJDK 23.0.2,
-Pandoc 3.14, Chromium 158, mermaid-cli 12.2.0); retargeting was measured again after the MDPI citation style was added.
+They come from `scripts/paper-eval.sh` (run of 2026-12-10 at commit `812edea`, Windows 11, OpenJDK 23.0.2,
+Pandoc 3.14, Chromium 158, mermaid-cli 12.2.0).
 
 - **7.1 Graphs:** the paper's research object has 185 nodes, 405 links, N = 12, d = 2, L = 1; the test records have
   N = 10, 6 and 6; no cycles.
@@ -99,10 +99,10 @@ Pandoc 3.14, Chromium 158, mermaid-cli 12.2.0); retargeting was measured again a
   processing parameter and replaced measurement (a test package with data and code), edited formula (`cache-note`).
   |Δ| = 1, 2, 1, 1, 2; |↑Δ| = 4, 84, 2, 2, 5; changed nodes 2, 3, 1, 1, 3; formulas rendered again 0, 0, 0, 0, 1;
   changed outputs 3, 3, 2, 2, 3. Every changed node lies within ↑Δ; only the edited formula is rendered again; times
-  are medians of five builds with min–max (about 6–11 s; cold ≈ warm).
+  are medians of five builds with min–max (about 5–9 s; cold ≈ warm; single builds up to 20 s).
 - **7.5 Retargeting:** 0 source lines changed between the MDPI and the example profile; the MDPI profile has 382 lines
   (profile 50, MDPI citation style 270, locale 62) and took 14 hours to write; the example profile 629 lines; median
-  build 11.0 s (10.1–13.0) and 12.4 s (10.4–13.3); the only different diagnostics are 3 content requirements (a
+  build 9.0 s (8.3–15.3) and 8.7 s (8.3–14.1); the only different diagnostics are 3 content requirements (a
   Russian title, abstract and keywords) of the example journal.
 
 What the evaluation allows the text to say, and what it does not:
@@ -125,7 +125,7 @@ What the evaluation allows the text to say, and what it does not:
   2.1 involved other participants (ethics); acknowledgements; the generative-AI statement; the role of InterData LLC
   (conflicts); publishing the branch, the release tag and the archive DOI (Zenodo or Software Heritage) in the Data
   Availability Statement. `scripts/paper-docx.sh` lists the placeholders that remain.
-- The paper names commit `f67d209` (version 0.3.0-dev-4); replace it with the release tag once it exists.
+- The paper names commit `812edea` (version 0.3.0-dev-4); replace it with the release tag once it exists.
 - Section numbers: SNARK's HTML, PDF and JATS count subsections through the whole paper; the DOCX numbers them within
   their parent (2.1, 2.2) as MDPI requires.
 - References: MDPI style; organisations as authors have no period after the name, books carry no ISBN.

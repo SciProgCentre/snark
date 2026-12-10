@@ -3,7 +3,7 @@
 The numbers of section 7 of the paper "Typed Content Trees, Derivation Graphs and Late Link Binding" (MDPI
 Technologies) and the source for answers to reviewers.
 
-Run: 2026-12-10, `scripts/paper-eval.sh` on branch `journal` at `f67d209`. Machine: Windows 11 (10.0.26300),
+Run: 2026-12-10, `scripts/paper-eval.sh` on branch `journal` at `812edea`. Machine: Windows 11 (10.0.26300),
 OpenJDK 23.0.2, Pandoc 3.14, Chromium 158 for the PDF, mermaid-cli 12.2.0. `snark` 0.3.0-dev-4. The run took
 15 minutes.
 
@@ -57,11 +57,11 @@ N counts the files of the version that are data items, d the most tokens in a na
 
 | Edit | Package | Class | \|Δ\| | \|↑Δ\| | Changed nodes | Formulas rendered again | Changed outputs | Cold build, s | Warm build, s |
 |------|---------|-------|-----|------|---------------|-------------------------|-----------------|---------------|---------------|
-| Reworded paragraph (introduction) | paper | surface | 1 | 4 | 2 | 0 | 3 | 10.8 (10.4–11.2) | 10.6 (8.3–11.1) |
-| Reworded claim (Definition of the revision class) | paper | interpretive | 2 | 84 | 3 | 0 | 3 | 10.8 (10.2–10.9) | 10.7 (10.2–11.4) |
-| Corrected processing parameter (`code/fit.py`) | reference | computational | 1 | 2 | 1 | 0 | 2 | 6.0 (6.0–6.3) | 6.2 (5.9–6.2) |
-| Replaced measurement (`data/values.csv`) | reference | empirical | 1 | 2 | 1 | 0 | 2 | 5.9 (5.8–6.1) | 5.8 (5.8–5.9) |
-| Edited formula (`eq-cost`) | `cache-note` | surface | 2 | 5 | 3 | 1 | 3 | 7.6 (7.5–9.1) | 7.6 (7.4–8.8) |
+| Reworded paragraph (introduction) | paper | surface | 1 | 4 | 2 | 0 | 3 | 8.8 (8.0–14.2) | 9.1 (8.7–16.4) |
+| Reworded claim (Definition of the revision class) | paper | interpretive | 2 | 84 | 3 | 0 | 3 | 8.8 (8.6–11.5) | 8.8 (8.2–10.7) |
+| Corrected processing parameter (`code/fit.py`) | reference | computational | 1 | 2 | 1 | 0 | 2 | 5.0 (3.4–5.3) | 4.8 (3.3–20.0) |
+| Replaced measurement (`data/values.csv`) | reference | empirical | 1 | 2 | 1 | 0 | 2 | 5.6 (4.6–7.4) | 4.9 (4.6–5.1) |
+| Edited formula (`eq-cost`) | `cache-note` | surface | 2 | 5 | 3 | 1 | 3 | 6.0 (5.8–8.3) | 6.1 (5.6–8.2) |
 
 Times: median of five builds after two warm-up builds, with the minimum and the maximum. Each edit was made in a copy
 of its package; the old version was built once, and the new one with an empty formula cache and with the cache of the
@@ -94,7 +94,7 @@ CSL file of the CSL style repository with the three changes marked in it.
 | Profile lines (profile, citation style, theme) | 382 (`profile.yaml` 50, MDPI CSL style 270, locale 62; no theme) | 629 (`profile.yaml` 83, CSL style 68, locale 60, stylesheets 402, Mermaid 16) |
 | Hours to write the profile | 14 (owner, 2026-12-10) | — |
 | Diagnostics only under this profile | none | 3 errors `manifest.required`: no `title.ru`, `abstract.ru`, `keywords.ru` |
-| Build, s, median of 5 (min–max) | 11.0 (10.1–13.0) | 12.4 (10.4–13.3) |
+| Build, s, median of 5 (min–max) | 9.0 (8.3–15.3) | 8.7 (8.3–14.1) |
 
 - **The source is not edited.** Moving the paper from one journal to the other changes no line of the package: the
   journal is a layer (problem P6).
@@ -104,8 +104,8 @@ CSL file of the CSL style repository with the three changes marked in it.
 - **Gaps of a profile show in the output, not in a diagnostic.** `snark-journal-se` has no caption prefix for
   `corollary` and `assumption`, so three captions are the bare number (`captionsWithoutPrefix` in `retarget.json`).
   It is the profile that is incomplete, not the package.
-- **Build time does not depend on the profile.** The medians differ by 1.4 s, less than the spread of either profile
-  (26 % and 23 % of the median), so the times are given with their spread and not compared.
+- **Build time does not depend on the profile.** The medians differ by 0.3 s, less than the spread of either profile
+  (78 % and 67 % of the median, from single slow builds), so the times are given with their spread and not compared.
 - **The cost of a journal is paid once.** Comparing with the 14 hours per manuscript of [11] makes sense only so: a
   profile is written once per journal, and retargeting a manuscript does not edit its source.
 
@@ -116,8 +116,9 @@ every edit. Section 7.4 may say: "In every edit the nodes that changed lay withi
 changed were rendered again". Section 7.5 may say: "Retargeting the paper from one profile to the other changed no
 line of its sources; the MDPI profile has 382 lines and took 14 hours to write, once per venue".
 
-The spread of the build times is above 20 % of the median for the warm builds of the reworded paragraph (26 %) and
-the cold builds of the formula edit (21 %): the times are given with their spread and not compared.
+The spread of the build times is above 20 % of the median in every cell but the warm builds of the replaced
+measurement (10 %); it comes from single slow builds (up to 20 s against a median of 4.8 s): the times are given with
+their spread and not compared.
 
 ## Notes and limits
 
