@@ -3496,3 +3496,16 @@ three-topology comparison of reference targets in `ArticleGoldenTest`.
     DOI link.
   - Books have no ISBN in the bibliography; MDPI's guide lists an ISBN when there is one.
 - Questions: none.
+
+## R1-14 follow-up. `snark-numeric.csl` removed from the MDPI profile; profile numbers updated
+
+- Status: done (owner request 2026-12-10).
+- Changed: `examples/profiles/mdpi-technologies/csl/snark-numeric.csl` (removed), `csl/MDPI.md`,
+  `csl/locales-en-US.xml` (comments); the paper's section 7.5 and `docs/specs/notes/paper-eval.md` with the numbers of
+  a new run of `scripts/paper-retarget.mjs`; `CHANGELOG.md`.
+- Result: the MDPI profile has 382 lines (`profile.yaml` 50, MDPI style 270, locale 62; it was 178 with
+  `snark-numeric.csl`); 0 source lines changed; the same 3 content diagnostics under `snark-journal-se`; median build
+  11.0 s (10.1–13.0) under MDPI and 12.4 s (10.4–13.3) under the example profile, both spreads above 20 % of the
+  median, so the paper gives the times with their spread instead of calling them equal.
+- Tests: `./gradlew check` passes; `PaperPackageTest` passes; the DOCX is rebuilt.
+- Deviations: none. Findings: none. Questions: none.

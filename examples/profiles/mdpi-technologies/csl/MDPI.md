@@ -9,7 +9,7 @@ The copy here is changed, as its first comment says, so that the references matc
 their parts, a book ends with its year, and the title of a web page ends with a period.
 
 The style takes its terms from `locales-en-US.xml` next to it, a small locale of this project with the terms of this
-style and of `snark-numeric.csl`.
+style.
 
 For the style to give "Available online: … (accessed on …)", a web resource is an `@online` entry of BibTeX with
 `url` and `urldate`; a conference paper has the name of the conference in `booktitle` without "Proceedings of the",

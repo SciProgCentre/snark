@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- LLM generated code: a small English CSL locale of the SNARK project with the terms that its numeric style and the
-     MDPI style use -->
+<!-- LLM generated code: a small English CSL locale of the SNARK project with the terms that the MDPI style uses -->
 <locale xmlns="http://purl.org/net/xbiblio/csl" version="1.0" xml:lang="en-US">
   <info>
     <rights license="http://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</rights>

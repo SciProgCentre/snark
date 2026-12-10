@@ -84,15 +84,17 @@ old version, taking turns.
 ### 7.5 Retargeting
 
 The paper was built five times under `mdpi-technologies` and five times under `snark-journal-se`, the profiles taking
-turns, and checked offline under each.
+turns, and checked offline under each. The numbers are those of a run of `scripts/paper-retarget.mjs` on 2026-12-10 after the
+MDPI citation style replaced `snark-numeric.csl` in the profile (owner decision 2026-12-10); the citation style is the
+CSL file of the CSL style repository with the three changes marked in it.
 
 | Metric | `mdpi-technologies` | `snark-journal-se` |
 |--------|---------------------|--------------------|
 | Source lines changed | 0 | 0 |
-| Profile lines (profile, citation style, theme) | 178 (`profile.yaml` 50, CSL style 68, locale 60; no theme) | 629 (`profile.yaml` 83, CSL style 68, locale 60, stylesheets 402, Mermaid 16) |
+| Profile lines (profile, citation style, theme) | 382 (`profile.yaml` 50, MDPI CSL style 270, locale 62; no theme) | 629 (`profile.yaml` 83, CSL style 68, locale 60, stylesheets 402, Mermaid 16) |
 | Hours to write the profile | [OWNER: hours spent on the MDPI profile] | — |
 | Diagnostics only under this profile | none | 3 errors `manifest.required`: no `title.ru`, `abstract.ru`, `keywords.ru` |
-| Build, s, median of 5 (min–max) | 11.2 (10.0–11.5) | 11.2 (10.0–11.3) |
+| Build, s, median of 5 (min–max) | 11.0 (10.1–13.0) | 12.4 (10.4–13.3) |
 
 - **The source is not edited.** Moving the paper from one journal to the other changes no line of the package: the
   journal is a layer (problem P6).
@@ -102,7 +104,8 @@ turns, and checked offline under each.
 - **Gaps of a profile show in the output, not in a diagnostic.** `snark-journal-se` has no caption prefix for
   `corollary` and `assumption`, so three captions are the bare number (`captionsWithoutPrefix` in `retarget.json`).
   It is the profile that is incomplete, not the package.
-- **Build time does not depend on the profile.** The medians are equal.
+- **Build time does not depend on the profile.** The medians differ by 1.4 s, less than the spread of either profile
+  (26 % and 23 % of the median), so the times are given with their spread and not compared.
 - **The cost of a journal is paid once.** Comparing with the 14 hours per manuscript of [11] makes sense only so: a
   profile is written once per journal, and retargeting a manuscript does not edit its source.
 
@@ -111,7 +114,7 @@ turns, and checked offline under each.
 By the table "Что писать в статье" of R1-14 the first row applies: `outsideImpact` = 0 and `staleFormulas` = 0 for
 every edit. Section 7.4 may say: "In every edit the nodes that changed lay within ↑Δ, and only formulas whose source
 changed were rendered again". Section 7.5 may say: "Retargeting the paper from one profile to the other changed no
-line of its sources; the MDPI profile has 178 lines and took H hours to write, once per venue", once the owner gives H.
+line of its sources; the MDPI profile has 382 lines and took H hours to write, once per venue", once the owner gives H.
 
 The spread of the build times is above 20 % of the median for the warm builds of the reworded paragraph (26 %) and
 the cold builds of the formula edit (21 %): the times are given with their spread and not compared.
