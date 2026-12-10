@@ -3391,3 +3391,21 @@ three-topology comparison of reference targets in `ArticleGoldenTest`.
   - Should Table 6 keep the "styling" row (then the profile layer hash must cover its stylesheets) or name the row
     "reworded paragraph"?
   - Should a fifth row on `cache-note` show the formula cache (formula columns are 0 otherwise)?
+
+## R1-14 T5. Summary script `scripts/paper-eval.sh`
+
+- Status: done.
+- Changed: `scripts/paper-eval.sh` (new); `scripts/paper-retarget.mjs` (deletes only its own outputs, not all of
+  `build/paper-eval`); `docs/specs/notes/paper-eval.md`; `CHANGELOG.md`.
+- Tests: `./gradlew check` passes. `scripts/paper-eval.sh` exits with 0 on 2026-12-10: topology tests rerun with 0
+  mismatches, leaks and violations; graphs of the paper and the G0 articles without cycles; two builds of the paper
+  equal (the PDF byte-equal too); retargeting with 0 source lines changed; recomputation with every check at 0.
+- Deviations:
+  - The paper has no TeX formula and its diagrams come from the cache, so its manifest has no Pandoc or mermaid-cli
+    version: the script takes Pandoc's from a build of `cache-note` and asks `mmdc --version`.
+  - The topology tests are the conformance tests of R1-11 (`TopologyConformanceTest`); the three-topology test of the
+    example article stays in G0.
+- Findings:
+  - One build of the processing edit stalled for 829 s inside `package.build` (583 s in the T4 run, same row); cause
+    unknown. The times of such a run are not publishable; a timeout per build would make the script fail instead.
+- Questions: none new (the two of T4 stand).

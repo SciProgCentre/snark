@@ -46,7 +46,8 @@ if (run(path.join(ROOT, windows ? 'gradlew.bat' : 'gradlew'), ['--offline', '-q'
   process.exit(100);
 }
 const SNARK = path.join(ROOT, 'snark-cli', 'build', 'install', 'snark', 'bin', windows ? 'snark.bat' : 'snark');
-fs.rmSync(WORK, { recursive: true, force: true });
+// only the outputs of this script: build/paper-eval also holds those of the other evaluation scripts
+for (const id of PROFILES) fs.rmSync(path.join(WORK, id), { recursive: true, force: true });
 fs.mkdirSync(WORK, { recursive: true });
 
 // the package as it is before any build: the builds must not change it

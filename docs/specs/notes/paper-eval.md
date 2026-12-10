@@ -3,6 +3,18 @@
 The numbers of section 7 of the paper "Typed Content Trees, Derivation Graphs and Late Link Binding" (MDPI
 Technologies), measured on the package `examples/packages/snark-model`.
 
+## The whole evaluation (T5)
+
+`scripts/paper-eval.sh [runs]` runs everything below in one go and writes `build/paper-eval/result.md` (a header with
+the commit and the versions of the JDK, Pandoc, the PDF browser and mermaid-cli, the conditions, and the tables for
+sections 7.2–7.5) and `result.json`. Its exit code is the number of failed conditions:
+
+1. the topology tests of R1-11 (run again): no mismatches, leaks or violations;
+2. graph statistics of the paper and the three G0 articles: no cycles;
+3. two builds of the paper: HTML and JATS byte-equal, PDF equal after normalizing its structure-tree ids;
+4. retargeting: no source line changed, every build succeeds;
+5. recomputation: every edit gets its class, `outsideImpact` and `staleFormulas` are 0.
+
 ## Retargeting (section 7.5, T3)
 
 `node scripts/paper-retarget.mjs` builds the package as HTML, PDF and JATS five times under `mdpi-technologies` and
@@ -82,3 +94,13 @@ How to read the numbers:
   the granularity of a fragment (Proposition 3(c)).
 - The surface edit is a reworded paragraph, not "styling of the site layer" as the row of Table 6 says: a stylesheet
   of a profile is not covered by the hash of the profile layer (only its metadata is), so a styling edit gives Δ = 0.
+
+## Run of `scripts/paper-eval.sh` of 2026-12-10
+
+Commit `6eb45a2` with the T5 changes, snark 0.3.0-dev-4, OpenJDK 23.0.2, Pandoc 3.14, Chromium 158, mermaid-cli
+12.2.0, Windows 11 (10.0.26300). Exit code 0: all five conditions passed. The numbers other than the times are the same
+as those of the T3 and T4 runs above (topologies 0/0/0, graphs as in R1-12 T7, 0 source lines changed, Table 6).
+
+One cold build of the processing edit took 829 s inside `package.build` (the other builds of the row took 2.9–5.0 s);
+the T4 run had a stall of 583 s in the same row. The cause is not known (the machine sleeping at night or a stalled
+browser); the times of a run with such a build are not published.
