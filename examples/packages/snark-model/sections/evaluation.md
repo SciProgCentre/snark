@@ -6,7 +6,7 @@ We evaluate SNARK with the acceptance gate of its first release, G0 "Articles bu
 
 ### ${section(2, "sec-test-records")} Test Records
 
-Table ${ref("tab-g0-articles")} lists the three articles of the gate. The first is the formal-model section of an earlier, Russian-language version of this paper; it contains every kind of numbered object that SNARK supports. The other two are new packages created with snark init from the example journal profile; their manifests declare that an AI assistant prepared them. Computed by snark graph, the research objects of the three records have N = 10, 6 and 6 leaves, and the object of this paper has N = 12; no name is deeper than d = 2, the longest derivation path has length L = 1, and no graph has a cycle. The object of this paper has 185 nodes and 401 links.
+Table ${ref("tab-g0-articles")} lists the three articles of the gate. The first is the formal-model section of an earlier, Russian-language version of this paper; it contains every kind of numbered object that SNARK supports. The other two are new packages created with snark init from the example journal profile; their manifests declare that an AI assistant prepared them. Computed by snark graph, the research objects of the three records have N = 10, 6 and 6 leaves, and the object of this paper has N = 12; no name is deeper than d = 2, the longest derivation path has length L = 1, and no graph has a cycle. The object of this paper has 185 nodes and 405 links.
 
 <figure class="table">
 

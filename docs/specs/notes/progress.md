@@ -3544,3 +3544,13 @@ three-topology comparison of reference targets in `ArticleGoldenTest`.
   `sections/conclusions.md` (the same claim as the abstract), `docs/specs/notes/paper-brief.md`.
 - Tests: `PaperPackageTest` passes; `snark check` 0 errors (the same 5 warnings); the DOCX checks pass.
 - Deviations: none. Findings: none. Questions: none.
+
+## R1-14 follow-up. Evaluation rerun at 812edea
+
+- Status: done (owner request 2026-12-10). `scripts/paper-eval.sh`: all 5 conditions pass; `result.md` refreshed.
+- Changed: the paper's research object has 405 links instead of 401 (the new paragraph of Section 6.7 adds four
+  references); `sections/evaluation.md`, `paper-eval.md` and `paper-brief.md` updated. Classes, |Δ|, |↑Δ|, changed
+  nodes and outputs, formulas and retargeting lines are unchanged.
+- Findings: build times of this run differ from those in the paper (Table 6 cold/warm about 5–9 s instead of 7.6–10.8 s;
+  retargeting 9.0 s MDPI and 8.7 s example instead of 11.0 and 12.4 s, maxima up to 20 s). The paper's statement that
+  the difference is smaller than the spread still holds; its times were not replaced.

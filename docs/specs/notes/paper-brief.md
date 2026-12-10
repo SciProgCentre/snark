@@ -89,7 +89,7 @@ Keep this markup when editing; SNARK resolves it into numbers and links in HTML,
 They come from `scripts/paper-eval.sh` (run of 2026-12-10 at commit `f67d209`, Windows 11, OpenJDK 23.0.2,
 Pandoc 3.14, Chromium 158, mermaid-cli 12.2.0); retargeting was measured again after the MDPI citation style was added.
 
-- **7.1 Graphs:** the paper's research object has 185 nodes, 401 links, N = 12, d = 2, L = 1; the test records have
+- **7.1 Graphs:** the paper's research object has 185 nodes, 405 links, N = 12, d = 2, L = 1; the test records have
   N = 10, 6 and 6; no cycles.
 - **7.2 Determinism:** two builds byte-identical in HTML, JATS and PDF. The G0 gate (17 November 2026, `scripts/g0.sh`)
   passed all 8 conditions on three articles.

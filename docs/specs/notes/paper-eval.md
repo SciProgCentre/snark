@@ -36,7 +36,7 @@ The choice of packages for Table 6 is the owner's (2026-12-09, 2026-12-10).
 
 | Package | Nodes | Links | N | d | L | Cycles |
 |---------|-------|-------|---|---|---|--------|
-| the paper | 185 | 401 | 12 | 2 | 1 | 0 |
+| the paper | 185 | 405 | 12 | 2 | 1 | 0 |
 | example article | 62 | 99 | 10 | 2 | 1 | 0 |
 | `cache-note` | 21 | 25 | 6 | 2 | 1 | 0 |
 | `trace-review` | 19 | 22 | 6 | 2 | 1 | 0 |
