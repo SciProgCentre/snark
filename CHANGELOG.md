@@ -321,6 +321,9 @@
 - `scripts/paper-docx.sh <template.docx>`: the paper package as a DOCX manuscript in the MDPI Word template, made with
   Pandoc from the built HTML; a Lua filter gives every paragraph its `MDPI_*` style, numbers sections within their
   parent and adds the front and back matter from `document.yaml`.
+- `examples/profiles/mdpi-technologies`: cites by the MDPI style of the CSL style repository (CC BY-SA 3.0), changed
+  so that citeproc-java gives the format of MDPI's reference guide; the paper's web sources are `@online` entries.
+- `snark-cite`: no `https://doi.org/…` link after an entry whose style prints the DOI itself.
 
 ### Changed
 

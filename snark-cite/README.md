@@ -75,7 +75,8 @@ document.labels["ref-peng2011"] // every entry is a label of the counter `refere
 Another profile with another `citation.style` changes the citations and the list without a change in the package.
 
 A citation becomes a link to its entry (`[3]`); the list is an `<ol>` of entries with the id `ref-<key>`, a
-`https://doi.org/…` link for a source with a DOI and links back to the citations. Problems are diagnostics:
+`https://doi.org/…` link for a source with a DOI (unless the style prints the DOI itself) and links back to the
+citations. Problems are diagnostics:
 
 | Code | Severity | Meaning |
 |------|----------|---------|

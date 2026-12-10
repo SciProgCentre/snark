@@ -3474,3 +3474,25 @@ three-topology comparison of reference targets in `ArticleGoldenTest`.
     `mdpi-technologies` uses `snark-numeric.csl` because the MDPI style is kept outside the repository. MDPI expects
     its own style ("Psychol. Bull. 1979, 86, 638–641.").
 - Questions: may the MDPI CSL style be added to the profile, so that the references of every format follow MDPI?
+
+## R1-14 follow-up. MDPI citation style in the profile
+
+- Status: done (owner decision 2026-12-10, reversing the earlier choice to keep the style outside the repository).
+- Changed: `examples/profiles/mdpi-technologies/csl/multidisciplinary-digital-publishing-institute.csl` (new, from the
+  CSL style repository, CC BY-SA 3.0, with three changes marked in its first comment: spaced date parts, a book ends
+  with its year, a web page title ends with a period), `csl/locales-en-US.xml` (terms `in`, `presented at`),
+  `profile.yaml`, `csl/MDPI.md`; `examples/packages/snark-model/references.bib` (22 `@misc` entries with a URL are
+  `@online`; 10 `booktitle` lose "Proceedings of the", which the style adds); `snark-cite` `CitePass.kt` (no DOI link
+  when the entry text already has the DOI) and its README; `PaperPackageTest` (the first reference in MDPI format, no
+  second DOI link); `scripts/paper-docx/mdpi.lua` (italics and bold of the citation style); `CHANGELOG.md`.
+- Tests: `./gradlew check` passes; `PaperPackageTest` passes; `snark check` of the paper gives 0 errors and the same 5
+  warnings as before the change. All 89 references end with a period; the DOCX shows them in the MDPI format.
+- Deviations: the style is modified (allowed by CC BY-SA 3.0, marked in the file).
+- Findings:
+  - citeproc-java ignores the `delimiter` of a non-localized `cs:date`, so dates of the upstream style ran together.
+  - An organisation as author has no period after its name ("Project Jupyter; Executable Books Community Jupyter
+    Book 2…"): the behaviour of the MDPI style itself.
+  - Two `@misc` entries without a URL (`allaire2026`, `jupyterbook2020`) print no "Available online"; Quarto keeps its
+    DOI link.
+  - Books have no ISBN in the bibliography; MDPI's guide lists an ISBN when there is one.
+- Questions: none.

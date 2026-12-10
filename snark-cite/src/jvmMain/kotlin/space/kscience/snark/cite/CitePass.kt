@@ -143,7 +143,8 @@ public class CitePass(
                 .attr("data-snark-counter", REFERENCE_COUNTER)
                 .attr("data-snark-number", (entry.number ?: (result.entries.indexOf(entry) + 1)).toString())
             item.appendElement("span").addClass("snark-bib-entry").html(entry.html)
-            entry.item["DOI"]?.let { doi ->
+            // a DOI link unless the style has already printed the DOI, as the MDPI style does for journal articles
+            entry.item["DOI"]?.takeUnless { item.text().contains(it, ignoreCase = true) }?.let { doi ->
                 val url = "https://doi.org/$doi"
                 item.appendText(" ").appendElement("a").addClass("snark-doi").attr("href", url).text(url)
             }

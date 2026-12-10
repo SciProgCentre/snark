@@ -74,6 +74,12 @@ local function inline_links(inlines)
     end,
     Span = function(span)
       if has_class(span, 'snark-backrefs') then return {} end
+      -- the citation style marks italics and bold with inline styles, which Pandoc does not read
+      local style = span.attributes.style or ''
+      local content = span.content
+      if style:match('font%-style:%s*italic') then content = { pandoc.Emph(content) } end
+      if style:match('font%-weight:%s*bold') then content = { pandoc.Strong(content) } end
+      if style ~= '' then return content end
       return nil
     end,
   }

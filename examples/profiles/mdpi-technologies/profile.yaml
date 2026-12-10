@@ -38,8 +38,8 @@ numbering:
   sections: { depth: 3 }
 
 citation:
-  # the MDPI style is not kept in the repository, see csl/MDPI.md
-  style: csl/snark-numeric.csl
+  # the MDPI style of the CSL style repository (CC BY-SA 3.0), see csl/MDPI.md
+  style: csl/multidisciplinary-digital-publishing-institute.csl
   locale: en-US
 
 # severity and parameters per check id

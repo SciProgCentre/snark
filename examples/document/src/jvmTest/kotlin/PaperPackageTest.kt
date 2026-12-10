@@ -58,6 +58,14 @@ class PaperPackageTest {
             assertEquals((1..count).map { it.toString() }, document.labels.byCounter(counter).map { it.number }, counter)
         }
         assertEquals(89, document.bibliography.size)
+        // the MDPI style prints the DOI of a journal article itself, so no second DOI link follows it
+        val first = document.body.selectFirst("li#ref-rosenthal1979")!!
+        assertEquals(
+            "Rosenthal, R. The File Drawer Problem and Tolerance for Null Results. Psychol. Bull. 1979, 86, 638–641, " +
+                "doi:10.1037/0033-2909.86.3.638.",
+            first.selectFirst(".snark-bib-entry")!!.text(),
+        )
+        assertEquals(null, first.selectFirst("a.snark-doi"))
 
         // JATS: the label of each object is its number
         val jats = directory.resolve("article.xml")
