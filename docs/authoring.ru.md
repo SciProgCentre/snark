@@ -50,7 +50,8 @@ snark build my-article                              # HTML, PDF и JATS в my-ar
 - `preview` перезагружает страницу при каждом сохранении файла и показывает проблемы текста на панели.
 - `check` пишет `check-report.json` и `check-report.html` в `build/snark/` и выводит каждую ошибку и предупреждение
   с местом и подсказкой. Без `--offline` он также сверяет источники с Crossref и doi.org.
-- `build` пишет `html/index.html` с файлами, `article.pdf`, `article.xml` (JATS), `MANIFEST.sha256` и
+- `build` пишет `html/index.html` (название, авторы, аннотация и ключевые слова, затем текст) с файлами,
+  `article.pdf`, `article.xml` (JATS), `MANIFEST.sha256` и
   `build-manifest.json`. Форматы выбираются флагом `--format html,jats`.
 
 Коды возврата: 0 — ошибок нет, 1 — найдены ошибки, 2 — неверные аргументы, 3 — нет нужного инструмента. Профиль

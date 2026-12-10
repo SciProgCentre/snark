@@ -42,6 +42,10 @@ citation:
   style: csl/multidisciplinary-digital-publishing-institute.csl
   locale: en-US
 
+theme:
+  stylesheets: [theme/article.css]
+  print: theme/print.css
+
 # severity and parameters per check id
 checks:
   "manifest.abstract.length": { severity: error, maxWords: 200 }

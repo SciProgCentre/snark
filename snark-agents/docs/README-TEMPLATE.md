@@ -169,7 +169,8 @@ strict mode by default:
 
 ```text
 build/snark/
-  html/index.html, figures/…, theme/…   # the static article with its files and the profile stylesheets
+  html/index.html, figures/…, theme/…   # the static article (title block from the manifest, then the text),
+                                        # its files and the profile stylesheets
   article.pdf                           # the reader PDF (BuildOptions.pdf, by default Chromium headless)
   article.xml                           # JATS 1.4; graphics link the files in html/
   MANIFEST.sha256                       # canonical file list of the package version

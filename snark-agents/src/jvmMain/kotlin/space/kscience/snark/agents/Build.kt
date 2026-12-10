@@ -6,11 +6,18 @@ import kotlinx.html.body
 import kotlinx.html.div
 import kotlinx.html.h1
 import kotlinx.html.head
+import kotlinx.html.header
 import kotlinx.html.html
 import kotlinx.html.lang
+import kotlinx.html.li
 import kotlinx.html.link
 import kotlinx.html.meta
+import kotlinx.html.ol
+import kotlinx.html.p
 import kotlinx.html.script
+import kotlinx.html.span
+import kotlinx.html.strong
+import kotlinx.html.sup
 import kotlinx.html.stream.createHTML
 import kotlinx.html.title
 import kotlinx.html.unsafe
@@ -255,11 +262,56 @@ internal fun articlePage(
                     it.affiliation?.let { affiliation -> div("author-affiliation") { +affiliation } }
                 }
             }
+            titleBlock(pkg)
             unsafe { +document.bodyHtml }
             extraBody()
         }
     }
     return "<!DOCTYPE html>\n$page\n"
+}
+
+/** Labels of the title block by language; other languages use English. */
+private val TITLE_BLOCK_LABELS = mapOf(
+    "ru" to ("Аннотация" to "Ключевые слова"),
+    "en" to ("Abstract" to "Keywords"),
+)
+
+/**
+ * The title block of the article page in the package language, from the manifest: authors with numbered
+ * affiliations, the abstract and the keywords, with the classes of the print HTML (`snark-title-block`). The page
+ * of a package without contributors, abstract and keywords gets no block.
+ */
+private fun BODY.titleBlock(pkg: ResearchPackage) {
+    val manifest = pkg.descriptor
+    val main = manifest.language ?: "en"
+    val (abstractLabel, keywordsLabel) = TITLE_BLOCK_LABELS[main] ?: TITLE_BLOCK_LABELS.getValue("en")
+    val abstract = manifest.abstract?.resolve(main)
+    val keywords = manifest.keywords?.resolve(main).orEmpty()
+    if (manifest.contributors.isEmpty() && abstract == null && keywords.isEmpty()) return
+    val affiliations = manifest.contributors.flatMap { contributor ->
+        contributor.affiliations.mapNotNull { it.name?.resolve(main) }
+    }.distinct()
+    header("snark-title-block") {
+        if (manifest.contributors.isNotEmpty()) p("snark-authors") {
+            manifest.contributors.forEachIndexed { index, contributor ->
+                if (index > 0) +", "
+                span("snark-author") { +contributor.name.resolve(main).orEmpty() }
+                val marks = contributor.affiliations.mapNotNull { it.name?.resolve(main) }.map { affiliations.indexOf(it) + 1 }
+                if (marks.isNotEmpty()) sup { +marks.joinToString(",") }
+            }
+        }
+        if (affiliations.isNotEmpty()) ol("snark-affiliations") { affiliations.forEach { li { +it } } }
+        abstract?.let {
+            p("snark-abstract") {
+                strong { +"$abstractLabel. " }
+                +it
+            }
+        }
+        if (keywords.isNotEmpty()) p("snark-keywords") {
+            strong { +"$keywordsLabel: " }
+            +keywords.joinToString(", ")
+        }
+    }
 }
 
 /**

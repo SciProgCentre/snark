@@ -49,7 +49,8 @@ snark build my-article                              # HTML, PDF and JATS in my-a
 - `preview` reloads the page whenever you save a file and shows the problems of the text in a panel.
 - `check` writes `check-report.json` and `check-report.html` into `build/snark/` and prints every error and warning
   with its place and a hint. Without `--offline` it also asks Crossref and doi.org about your sources.
-- `build` writes `html/index.html` with its files, `article.pdf`, `article.xml` (JATS), `MANIFEST.sha256` and
+- `build` writes `html/index.html` (title, authors, abstract and keywords, then the text) with its files,
+  `article.pdf`, `article.xml` (JATS), `MANIFEST.sha256` and
   `build-manifest.json`. Choose formats with `--format html,jats`.
 
 Exit codes: 0 — no errors, 1 — errors found, 2 — wrong arguments, 3 — a required tool is missing. Give the journal

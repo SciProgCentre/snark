@@ -4,6 +4,10 @@
 
 ### Added
 
+- `snark build` and `snark preview`: the HTML article page starts with a title block from the manifest (authors with
+  numbered affiliations, abstract and keywords in the package language), with the classes of the print HTML.
+- `examples/profiles/mdpi-technologies`: screen and print stylesheets (`theme/`), self-contained, with system fonts
+  only; the paper package `examples/packages/snark-model` is the example article of the SNARK landing.
 - Documentation of the journal branch: `docs/journal.md` (what the branch adds, where to start for each role, map
   of the repository) and `docs/developing.md` (developer manual). The author manual (`docs/authoring.md`, Russian
   copy) gained a workflow overview and sections on revising an article (`impact`, `basis`, `compare`), retargeting
