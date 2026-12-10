@@ -7,6 +7,14 @@ An article is a **package**: a directory with a manifest, the text in Markdown f
 bibliography. The `snark` command creates it from the template of the journal, checks it against the journal's
 requirements, builds HTML, PDF and JATS from it and shows it while you write.
 
+From the first line to submission:
+
+1. create the package from the template of the journal (`snark init`) and write with `snark preview` open;
+2. number sections, figures and statements with labels, cite sources by key, say where results come from;
+3. fix what `snark check` reports until it shows no errors;
+4. build (`snark build`) and submit the PDF, the JATS or, for an MDPI journal, a Word manuscript;
+5. when reviewers ask for changes, see what an edit affects before making it and report the class of the revision.
+
 ## Installation
 
 `snark` needs Java 23 or newer. Until a distribution is published, build it from the SNARK repository:
@@ -167,6 +175,50 @@ ${bibliography()}
 
 The style of citations and of the reference list comes from the journal profile; you do not format them yourself.
 Every cited key must be in the bibliography, and every source of the bibliography should be cited.
+
+## Revising an article
+
+Before an edit, ask what it may change; after it, compare with the submitted version. Keys are those of
+`snark graph` (`fragment/sections.results`, `fig-plot`, `artifact/1`):
+
+```shell
+snark impact fragment/sections.results --dir my-article   # what an edit of this fragment may change, with paths
+snark basis fig-plot --dir my-article --evidence-only     # what a figure is made from
+snark compare HEAD~1 my-article --format md               # the edit against the last commit, as a report
+```
+
+`snark compare` takes an older package directory or a git reference and names the **class** of the edit by the
+highest kind of node it changed: `surface` (wording, layout: no observation, processing or claim changed), `claim`
+(an interpretation changed, the data and processing did not), `processed` (processing changed, observations did
+not), `observation` (data changed). The Markdown report lists the changed nodes and what they may affect; quote it
+in the answer to reviewers.
+
+## Another journal
+
+The journal is a layer over the package: its profile sets required fields, caption prefixes, the citation style and
+the stylesheets. To submit the same article elsewhere, name another profile; the sources stay as they are:
+
+```shell
+snark check my-article --profile examples/profiles/mdpi-technologies --offline
+snark build my-article --profile examples/profiles/mdpi-technologies
+```
+
+Set `profile:` in `document.yaml` to make the change permanent. What a profile cannot write for you is reported by
+the check: a journal that wants a title or an abstract in another language names the missing fields.
+
+## A Word manuscript for MDPI
+
+MDPI journals take a Word file in their template. The SNARK repository converts a package into it (Pandoc 3.1 or
+newer; the template is the one the journal publishes):
+
+```shell
+scripts/paper-docx.sh MDPI-template.docx my-article            # build/paper-docx/my-article.docx
+```
+
+The script gives every paragraph an MDPI style, numbers sections 1, 1.1, 2…, takes the front and back matter from
+`document.yaml`, then checks the file: styles, section numbers and the counts of references, tables and figures
+against the HTML. It lists the texts `[AUTHORS: …]` that are still in the manuscript. Close the file in Word before
+running it again.
 
 ## Typical problems of the check report
 

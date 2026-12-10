@@ -4,6 +4,10 @@
 
 ### Added
 
+- Documentation of the journal branch: `docs/journal.md` (what the branch adds, where to start for each role, map
+  of the repository) and `docs/developing.md` (developer manual). The author manual (`docs/authoring.md`, Russian
+  copy) gained a workflow overview and sections on revising an article (`impact`, `basis`, `compare`), retargeting
+  to another journal and the Word manuscript for MDPI.
 - `snark-documents`: `renderDocument()` renders a document without registering a page and returns a
   `ResolvedDocument`: body HTML, `LabelIndex`, references, files of the document directory and diagnostics.
   `document()` is built on it.

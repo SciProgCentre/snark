@@ -54,6 +54,17 @@ To serve the same site with Ktor, see [snark-ktor](snark-ktor).
 SNARK subsystems are DataForge plugins. A `Context` is used for dependency injection, lifecycle and discovery of
 readers and processors: load a plugin with `plugin(SnarkHtml)` and get it with `context.request(SnarkHtml)`.
 
+## Journal
+
+The branch `journal` builds the tool set of a scientific journal on SNARK: article packages, journal profiles, checks,
+HTML, PDF and JATS, the `snark` command and an MCP server for AI agents.
+
+* [The journal branch](docs/journal.md) — what it adds, where to start for each role, map of the repository
+* [Author manual](docs/authoring.md) ([по-русски](docs/authoring.ru.md)) — writing, checking, revising and
+  submitting an article
+* [Developer manual](docs/developing.md) — build, architecture, adding operations and checks, rules of the outputs
+* [AI agents](docs/agents.md) — connecting an agent to a package
+
 ## Guides
 
 * [Site design](snark-html/docs/site-design.md) — data layout, page layout, static and dynamic rendering
@@ -72,8 +83,6 @@ readers and processors: load a plugin with `plugin(SnarkHtml)` and get it with `
 * [Getting started](docs/getting-started.md) (по-русски) — how to install and work with the platform: authors,
   editors, agents, Gradle, CI, the journal site and development
 * [AI agents](docs/agents.md) — connecting an agent to a package, fixing diagnostics, agent manifests and traces
-* [Writing an article](docs/authoring.md) ([по-русски](docs/authoring.ru.md)) — the author guide: installation,
-  the four commands, the package, labels and references, formulas, citations, typical problems
 * [Serving with Ktor](snark-ktor) and the [MCP server](snark-ktor/docs/mcp.md)
 * [Gradle plugin](snark-gradle-plugin) — distribution, MCP task and deployment
 
