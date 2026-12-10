@@ -3453,3 +3453,24 @@ three-topology comparison of reference targets in `ArticleGoldenTest`.
   (section 7.5), whether the archaeology example is illustrative (section 2), and in `document.yaml` the CRediT roles,
   participants and ethics, the publication of the branch and a release tag, acknowledgements, the use of AI tools and
   the conflicts of interest. The commit `f67d209` may be replaced by the release tag (decision P2).
+
+## R1-14 follow-up. DOCX in the MDPI template (decision P1)
+
+- Status: done (owner request 2026-12-10).
+- Changed: `scripts/paper-docx.sh`, `scripts/paper-docx/mdpi.lua` (Pandoc filter), `scripts/paper-docx/tables.lua`
+  (table styles, run with `pandoc lua`); `CHANGELOG.md`. The template is the owner's `docs/TemplateArticle.docx`,
+  which is not in the repository; the script takes it as an argument.
+- Result: `build/paper-docx/snark-model.docx`, 30 pages in Word: the MDPI header, article type, title, authors with
+  affiliations, abstract and keywords in their `MDPI_1.*` styles; headings `MDPI_2.*` numbered within their parent
+  (2.1., 2.2.); text, statements, proofs, lists, figures and captions in their styles; six three-line tables; the back
+  matter of `document.yaml` in the order of the template; abbreviations; references in `MDPI_8.1_references`.
+- Tests: checked by exporting the DOCX to PDF with Word and rendering pages 1, 4, 10, 23, 26 and 27. `./gradlew
+  check` was not run again: no Gradle source changed.
+- Findings:
+  - SNARK's `data-snark-number` of a subsection is the parent's number with the continuous subsection counter (2.2 for
+    the first subsection of section 2); the filter numbers headings itself. This is the open question of hierarchical
+    section numbers.
+  - The references keep the SNARK numeric style ("// Psychol. Bull. 1979. Vol. 86."): the profile
+    `mdpi-technologies` uses `snark-numeric.csl` because the MDPI style is kept outside the repository. MDPI expects
+    its own style ("Psychol. Bull. 1979, 86, 638–641.").
+- Questions: may the MDPI CSL style be added to the profile, so that the references of every format follow MDPI?

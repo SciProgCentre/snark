@@ -318,6 +318,9 @@
   two builds of the paper, retargeting, recomputation); writes `build/paper-eval/result.md` with the tables for the paper
   and `result.json`, and exits with the number of conditions that failed. `paper-retarget.mjs` no longer deletes the
   outputs of the other scripts.
+- `scripts/paper-docx.sh <template.docx>`: the paper package as a DOCX manuscript in the MDPI Word template, made with
+  Pandoc from the built HTML; a Lua filter gives every paragraph its `MDPI_*` style, numbers sections within their
+  parent and adds the front and back matter from `document.yaml`.
 
 ### Changed
 
