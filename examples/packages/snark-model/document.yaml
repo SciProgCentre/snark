@@ -16,13 +16,13 @@ abstract:
     system whose subject is the whole research record and whose primary format is HTML. Eight requirements are
     derived from nine problems of research practice. A project is a tree of named items; metadata layers are merged
     by a fixed precedence rule, so a venue's requirements become one more layer; transformations form a derivation
-    graph; and links are stored as names and resolved to locators only at output time. Restating known results on
-    layered metadata and incremental builds, we prove that the impact of an edit and the explanation of a changed
-    result are closures of the derivation graph, which yields a classification of revisions, and that the output
+    graph; and links are stored as names and resolved to locators only at output time. Restating known results, we prove that the impact of an edit and the explanation of a result are
+    closures of the derivation graph, which yields a classification of revisions, and that the output
     does not depend on the delivery mode as long as fragments do not construct locators themselves. SNARK, an
-    open-source Kotlin framework, implements the content tree, metadata layering, journal profiles and late-bound
-    delivery; derivation-graph queries remain model-level. On three articles, rebuilds were byte-identical, and
-    numbers and link targets agreed across HTML, PDF, JATS and three delivery topologies.
+    open-source Kotlin framework, implements the content tree, metadata layering, journal profiles, late-bound
+    delivery and impact queries. On three articles, rebuilds were byte-identical and numbers and link targets
+    agreed across HTML, PDF, JATS and three delivery topologies; in five edits, every changed node lay within the
+    computed impact.
 keywords:
   en: [scientific publishing, research record, single-source publishing, HTML, late link binding, metadata lamination, data provenance, derivation graph, persistent identifiers, Kotlin]
 

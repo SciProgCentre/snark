@@ -3533,3 +3533,14 @@ three-topology comparison of reference targets in `ArticleGoldenTest`.
   and Table 3 ("no derived-from edges yet"; impact and explanation "Model only") predate R1-12 and R1-13, which added
   derived-from links, impact and basis queries and version comparison, used for Table 6.
 - Questions: should the abstract, Table 3 and Sections 6–7 be updated to the implemented graph queries?
+
+## R1-14 follow-up. The paper describes the implemented graph queries
+
+- Status: done (owner decision 2026-12-10 on the question of the previous report).
+- Changed: `document.yaml` (abstract: impact queries implemented, five edits within the computed impact; 196 words),
+  `sections/architecture.md` (6.7: a paragraph on the graph of the research object, kind rules and the operations
+  graph, impact, basis and compare; 6.8 and Table 3: derivation graph, impact and explanation, vertex kinds and
+  revision classes implemented), `sections/evaluation.md` (7.1 and 7.4 name the operations that gave the numbers),
+  `sections/conclusions.md` (the same claim as the abstract), `docs/specs/notes/paper-brief.md`.
+- Tests: `PaperPackageTest` passes; `snark check` 0 errors (the same 5 warnings); the DOCX checks pass.
+- Deviations: none. Findings: none. Questions: none.

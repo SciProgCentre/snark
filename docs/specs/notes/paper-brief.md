@@ -18,9 +18,9 @@ self-contained. Details are in `docs/specs/notes/paper-eval.md` (the evaluation)
   (↑Δ) and the explanation of a result are closures of the derivation graph, which classifies revisions, and that
   the output does not depend on the delivery topology while fragments do not build locators themselves. SNARK, an
   open-source Kotlin framework on DataForge, implements the tree, lamination, journal profiles and late-bound
-  delivery; the abstract still calls derivation-graph queries model-level (see Open items).
+  delivery and the queries over the derivation graph (graph, impact, basis, comparison of versions).
 - **Language and style:** English with British spelling (realise, organisation, minimise); MDPI conventions.
-  Abstract 194 words (limit 200), 10 keywords (limit 10).
+  Abstract 196 words (limit 200), 10 keywords (limit 10).
 
 ## Structure
 
@@ -109,6 +109,8 @@ What the evaluation allows the text to say, and what it does not:
 
 - Allowed: "In every edit the nodes that changed lay within ↑Δ, and only formulas whose source changed were rendered
   again." "Retargeting the paper from one profile to the other changed no line of its sources."
+- Section 6.7 describes the graph of the research object (vertices, edges, kind rules) and the operations snark
+  graph, impact, basis and compare; Table 3 marks them implemented. Build goals of DataForge are not in the graph.
 - Keep: the Package column of Table 6 (three packages); ↑Δ is an upper bound but coarse at fragment granularity
   (84 against 3 for the claim); the formula cache does not shorten builds (SNARK renders the whole page; most time is
   the PDF); times vary between runs and are given with their spread, not compared; a styling edit of a profile is not
@@ -119,12 +121,6 @@ What the evaluation allows the text to say, and what it does not:
 
 ## Open items
 
-- **The paper understates the implementation.** The abstract says "derivation-graph queries remain model-level", and
-  Table 3 (`tab-conformance`, Section 6.8) lists the derivation graph as "Computed view; no derived-from edges yet"
-  and impact and explanation (Proposition 3) as "Model only". SNARK now has `derived-from` links, computes ↑Δ and the
-  basis of a node (`snark impact`, `snark basis`, MCP `find_impact`, `find_basis`), classifies an edit between two
-  versions (`snark compare`) and warns when a node's kind contradicts its evidence; Table 6 is measured with these.
-  The abstract, Table 3 and Sections 6–7 should be brought in line (an owner decision).
 - Back matter in `document.yaml` still has `[AUTHORS: …]`: CRediT contributions; whether the discussions of Section
   2.1 involved other participants (ethics); acknowledgements; the generative-AI statement; the role of InterData LLC
   (conflicts); publishing the branch, the release tag and the archive DOI (Zenodo or Software Heritage) in the Data
