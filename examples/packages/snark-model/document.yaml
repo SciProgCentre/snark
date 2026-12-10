@@ -50,7 +50,7 @@ declarations:
   consent: "Not applicable."
   dataAvailability: >-
     The source code of SNARK is openly available at https://github.com/SciProgCentre/snark under the Apache License
-    2.0; this paper describes the journal branch at commit [AUTHORS: commit or tag] (version 0.3.0-dev-4). The
+    2.0; this paper describes the journal branch at commit f67d209 (version 0.3.0-dev-4). The
     script of the acceptance gate (scripts/g0.sh), its record (docs/specs/notes/g0.md) and the three test packages of
     Section 7 are part of the repository. [AUTHORS: publish the journal branch before submission and add the release
     tag and the DOI of the archived release (Zenodo or Software Heritage).]

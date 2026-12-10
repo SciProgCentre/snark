@@ -3437,3 +3437,19 @@ three-topology comparison of reference targets in `ArticleGoldenTest`.
   times are given with their spread.
 - Questions: `profileHours` stays a placeholder until the owner gives it. The release tag (P2) and the code archive
   with a DOI (P3) of R1-14 are open.
+
+## R1-14 follow-up. Placeholders of section 7 filled in the paper
+
+- Status: done (owner request 2026-12-10).
+- Changed: `examples/packages/snark-model/sections/evaluation.md` (graph statistics of the records, the topology
+  numbers before and after R1-11, Table 6 with its text and caption, retargeting), `sections/architecture.md` and
+  `document.yaml` (the commit `f67d209` at which the numbers were obtained). The numbers are those of
+  `docs/specs/notes/paper-eval.md`.
+- Tests: `./gradlew check` passes; the paper builds with 0 errors and 0 warnings.
+- Deviations: Table 6 in the paper got two columns, `Package` (the table mixes three packages) and `Changed nodes`
+  (the evidence that the changed nodes lie within ↑Δ).
+- Findings: none.
+- Questions: the placeholders that only the authors can fill remain: the hours spent on the MDPI profile
+  (section 7.5), whether the archaeology example is illustrative (section 2), and in `document.yaml` the CRediT roles,
+  participants and ethics, the publication of the branch and a release tag, acknowledgements, the use of AI tools and
+  the conflicts of interest. The commit `f67d209` may be replaced by the release tag (decision P2).
