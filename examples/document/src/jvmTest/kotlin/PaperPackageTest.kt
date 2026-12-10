@@ -31,16 +31,14 @@ import kotlin.test.assertEquals
 
 /**
  * The paper for MDPI Technologies builds under the journal profile without errors, and its numbered statements,
- * figures and tables have the same numbers in HTML, JATS and PDF. Needs Chrome, Chromium or Edge (printing).
+ * figures and tables have the same numbers in HTML, JATS and PDF. The HTML and JATS part runs everywhere; the PDF part
+ * needs Chrome, Chromium or Edge and is skipped without one.
  */
 class PaperPackageTest {
 
     @Test
     @Tag("external")
     fun numbersOfThePaperAgreeInEveryFormat(@TempDir directory: Path) = runBlocking<Unit> {
-        val browser = ChromiumPdfExporter.find()
-        assumeTrue(browser != null, "No Chrome, Chromium or Edge")
-
         val context = Context { plugin(SnarkHtml); examplePlugins(renderDiagrams = false) }
         val pkg = context.request(SnarkHtml).readPackage(Path("../packages/snark-model"))
         val profile = pkg.findProfile(explicit = Path("../profiles/mdpi-technologies"), userProfiles = null).profile
@@ -76,8 +74,10 @@ class PaperPackageTest {
         }
 
         // PDF: a numbered item is printed with the numbers of its labels only; a caption has a no-break space
+        val browser = ChromiumPdfExporter.find()
+        assumeTrue(browser != null, "No Chrome, Chromium or Edge: the PDF part is skipped")
         val pdf = directory.resolve("article.pdf")
-        assertEquals(emptyList(), ChromiumPdfExporter(browser).export(PdfRequest(document, pkg, profile), pdf))
+        assertEquals(emptyList(), ChromiumPdfExporter(browser!!).export(PdfRequest(document, pkg, profile), pdf))
         val text = Loader.loadPDF(pdf.toFile()).use { PDFTextStripper().getText(it) }
         prefixes.forEach { (counter, prefix) ->
             val printed = Regex("""\b$prefix[\s ]+(\d+)\b""").findAll(text).map { it.groupValues[1] }.toSortedSet(compareBy { it.toInt() })

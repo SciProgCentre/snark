@@ -3509,3 +3509,14 @@ three-topology comparison of reference targets in `ArticleGoldenTest`.
   median, so the paper gives the times with their spread instead of calling them equal.
 - Tests: `./gradlew check` passes; `PaperPackageTest` passes; the DOCX is rebuilt.
 - Deviations: none. Findings: none. Questions: none.
+
+## R1-14 follow-up. Checks of the paper and of its DOCX
+
+- Status: done (owner request 2026-12-10).
+- Changed: `PaperPackageTest` (the browser is required only for the PDF part, so the HTML, JATS and reference checks
+  run without one); `scripts/paper-docx/check.lua` (new) run at the end of `scripts/paper-docx.sh`;
+  `CHANGELOG.md`.
+- Tests: `PaperPackageTest` passes with a browser and, without one, runs the HTML and JATS part and skips the PDF
+  part. `check.lua` gives 0 errors and 8 placeholders on the paper's DOCX, and 22 errors (section numbers, counts) when
+  given the template manuscript instead. `./gradlew check` passes.
+- Deviations: none. Findings: none. Questions: none.
