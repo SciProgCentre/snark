@@ -3,6 +3,8 @@ plugins {
     `maven-publish`
 }
 
+description = "HTML rendering and static site generation from data trees"
+
 val ktorVersion = space.kscience.gradle.KScienceVersions.ktorVersion
 
 kscience {

@@ -3,6 +3,8 @@ plugins {
     alias(spclibs.plugins.ktor)
 }
 
+description = "A Ktor application rendering scientific documents from a data directory"
+
 kscience {
     jvm{
         binaries {

@@ -5,6 +5,8 @@ plugins {
     `maven-publish`
 }
 
+description = "Gradle plugin for SNARK-based sites"
+
 repositories {
     gradlePluginPortal()
 }

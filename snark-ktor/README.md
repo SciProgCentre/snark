@@ -6,7 +6,7 @@ Serving SNARK sites with Ktor and exposing site data via an MCP server
 
 ## Artifact:
 
-The Maven coordinates of this project are `space.kscience:snark-ktor:0.3.0-dev-3`.
+The Maven coordinates of this project are `space.kscience:snark-ktor:0.3.0-dev-4`.
 
 **Gradle Kotlin DSL:**
 ```kotlin
@@ -16,7 +16,7 @@ repositories {
 }
 
 dependencies {
-    implementation("space.kscience:snark-ktor:0.3.0-dev-3")
+    implementation("space.kscience:snark-ktor:0.3.0-dev-4")
 }
 ```
 

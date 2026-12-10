@@ -24,7 +24,7 @@ repositories {
 }
 
 dependencies {
-    implementation("space.kscience:snark-html:0.3.0-dev-3")
+    implementation("space.kscience:snark-html:0.3.0-dev-4")
 }
 ```
 

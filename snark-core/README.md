@@ -10,7 +10,7 @@ repositories {
 }
 
 dependencies {
-    implementation("space.kscience:snark-core:0.3.0-dev-3")
+    implementation("space.kscience:snark-core:0.3.0-dev-4")
 }
 ```
 
@@ -53,6 +53,25 @@ Wrap any `IOReader` with content type metadata:
 ```kotlin
 import space.kscience.snark.SnarkReader
 import space.kscience.dataforge.io.IOReader
+
+// From an existing IOReader
+val myReader: SnarkReader<MyType> = SnarkReader(
+    reader = myIOReader,
+    "text/x-myformat", "myformat"  // content types
+)
+
+// With explicit type and priority
+val priorityReader = SnarkReader<MyType>(
+    reader = myIOReader,
+    outputType = typeOf<MyType>(),
+    "text/x-myformat",
+    priority = 20  // higher = preferred (default is 10)
+)
+```
+
+snark-core includes only a raw binary passthrough reader. Format-specific readers (Markdown, HTML, YAML) are in
+[snark-html](../snark-html).
+
 ## TextProcessor
 
 Interface for text transformations like template expansion and link resolution.

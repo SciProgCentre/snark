@@ -3,6 +3,8 @@ plugins {
     `maven-publish`
 }
 
+description = "Core SNARK abstractions: readers, text processors and data tree utilities"
+
 kscience {
     jvm()
     js()

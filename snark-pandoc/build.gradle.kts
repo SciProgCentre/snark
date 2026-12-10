@@ -2,6 +2,8 @@ plugins {
     id("space.kscience.gradle.mpp")
 }
 
+description = "Document conversion with Pandoc"
+
 
 kscience {
     useSerialization {

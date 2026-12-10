@@ -3,6 +3,8 @@ plugins {
     `maven-publish`
 }
 
+description = "Serving SNARK sites with Ktor and exposing site data via an MCP server"
+
 
 kscience{
     jvm()
