@@ -312,7 +312,7 @@
   in the formula cache and rendered; `MathCache` takes an `onLookup` callback and `SnarkMath.mathCacheLookups` counts
   the lookups. The outputs of a build do not change; the manifest of a warm build differs only in these counts.
 - `scripts/paper-recompute.mjs`: one edit of each revision class (two in the paper, two in the reference package of
-  R1-13), builds with an empty and a warm formula cache and `snark compare`; writes `build/paper-eval/table6.csv` with
+  R1-13) and a formula edit in `cache-note`, builds with an empty and a warm formula cache and `snark compare`; writes `build/paper-eval/table6.csv` with
   the columns of Table 6 and the checks `outsideImpact`, `numberShifts` and `staleFormulas`.
 - `scripts/paper-eval.sh`: the evaluation of section 7 of the paper in one run (topology tests, graph statistics,
   two builds of the paper, retargeting, recomputation); writes `build/paper-eval/result.md` with the tables for the paper

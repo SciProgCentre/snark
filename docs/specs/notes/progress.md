@@ -3409,3 +3409,18 @@ three-topology comparison of reference targets in `ArticleGoldenTest`.
   - One build of the processing edit stalled for 829 s inside `package.build` (583 s in the T4 run, same row); cause
     unknown. The times of such a run are not publishable; a timeout per build would make the script fail instead.
 - Questions: none new (the two of T4 stand).
+
+## R1-14 T4 follow-up. Table 6: formula row, renamed surface row
+
+- Status: done (owner decisions 2026-12-10 on the two questions of T4).
+- Changed: `scripts/paper-recompute.mjs` (a fifth edit: the formula `eq-cost` of `cache-note`; `cache-note` is built
+  with its profile given as a directory, since a copy outside `examples/` does not find it by name);
+  `scripts/paper-eval.sh` (five edits); `examples/packages/snark-model/sections/evaluation.md` (Table 6: "Styling of
+  the site layer" is now "Reworded paragraph", a row "Edited formula" added, the text before the table says so);
+  `docs/specs/notes/paper-eval.md`; `CHANGELOG.md`.
+- Tests: `./gradlew check` passes. `paper-recompute.mjs` exits with 0: all checks 0 for five edits; the formula edit
+  renders 1 formula with a warm cache (5 with an empty one), `formulasChanged` = 1, `staleFormulas` = 0.
+- Deviations: none.
+- Findings: the builds of this run took about 1.5 times as long as those of the earlier runs on the same machine;
+  only the spread within one run is meaningful.
+- Questions: none.

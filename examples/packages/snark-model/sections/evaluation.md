@@ -61,7 +61,7 @@ Checking the static context against Definition ${ref("def-coherence")} had earli
 
 ### ${section(2, "sec-recomputation")} Recomputation
 
-SNARK keeps no persistent cache of rendered pages; it caches rendered formulas by the identifier of the renderer and the source of the formula, and the build manifest records the versions of the external tools and the hash of every output. For one edit of each revision class (Definition ${ref("def-revision-class")})—a change of styling in the site layer, a reworded claim, a corrected processing parameter and a replaced measurement—Table ${ref("tab-recomputation")} compares the size of Δ, the forward closure ↑Δ, the formulas rendered again and the outputs whose hash changed, together with the times of a build with an empty and with a warm cache. \[AUTHORS: fill in Table ${ref("tab-recomputation")} from the evaluation script.\]
+SNARK keeps no persistent cache of rendered pages; it caches rendered formulas by the identifier of the renderer and the source of the formula, and the build manifest records the versions of the external tools and the hash of every output. For one edit of each revision class (Definition ${ref("def-revision-class")})—a reworded paragraph, a reworded claim, a corrected processing parameter and a replaced measurement—and for an edited formula, Table ${ref("tab-recomputation")} compares the size of Δ, the forward closure ↑Δ, the formulas rendered again and the outputs whose hash changed, together with the times of a build with an empty and with a warm cache. \[AUTHORS: fill in Table ${ref("tab-recomputation")} from the evaluation script.\]
 
 <figure class="table">
 
@@ -73,10 +73,11 @@ SNARK keeps no persistent cache of rendered pages; it caches rendered formulas b
 
 | **Edit** | **Class** | **\|Δ\|** | **\|↑Δ\|** | **Formulas rendered again** | **Changed outputs** | **Cold build, s** | **Warm build, s** |
 |:---|:---|:---|:---|:---|:---|:---|:---|
-| Styling of the site layer | Surface |  |  |  |  |  |  |
+| Reworded paragraph | Surface |  |  |  |  |  |  |
 | Reworded claim | Interpretive |  |  |  |  |  |  |
 | Corrected processing parameter | Computational |  |  |  |  |  |  |
 | Replaced measurement | Empirical |  |  |  |  |  |  |
+| Edited formula | Surface |  |  |  |  |  |  |
 
 </figure>
 

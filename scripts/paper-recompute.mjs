@@ -7,8 +7,9 @@
 // old version (its formula cache is then warm), builds the new version `runs` times (default 5, after two warm-up
 // builds that are not counted) with an empty cache and with the warm cache of the old version, taking turns, and
 // compares the versions with `snark compare`. Writes build/paper-eval/table6.csv and table6.json.
-// Owner decision 2026-12-09: the surface and claim edits are made in the paper, the processed and observation edits
-// in the reference package of R1-13 (the paper has no data or code artifacts).
+// Owner decisions 2026-12-09 and 2026-12-10: the surface and claim edits are made in the paper, the processed and
+// observation edits in the reference package of R1-13 (the paper has no data or code artifacts) and a formula edit in
+// cache-note (the paper has no TeX formula).
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,8 +23,9 @@ const windows = process.platform === 'win32';
 const PAPER = 'examples/packages/snark-model';
 const PAPER_PROFILE = 'examples/profiles/mdpi-technologies';
 const REVISIONS = 'snark-agents/src/jvmTest/resources/revisions';
-// the reference package names no journal; a journal profile makes its JATS valid (the kinds are the SNARK defaults)
-const REVISIONS_PROFILE = 'examples/profiles/snark-journal-se';
+// the profile of cache-note; the reference package names no journal, and this profile makes its JATS valid. A copy
+// outside examples/ does not find a profile by its name, so the profile is given as a directory
+const JOURNAL_PROFILE = 'examples/profiles/snark-journal-se';
 const CACHE = path.join('.snark', 'cache', 'math');
 
 /** The edits: a package, its profile and either text replacements in files of the package or a patch directory. */
@@ -37,8 +39,13 @@ const EDITS = [
     edit: 'Reworded claim', intended: 'claim', package: PAPER, profile: PAPER_PROFILE,
     replace: [['sections/model.md', 'The affected claims of the edit are the set', 'The claims affected by the edit are the set']],
   },
-  { edit: 'Corrected processing parameter', intended: 'processed', package: `${REVISIONS}/base`, profile: REVISIONS_PROFILE, patch: `${REVISIONS}/patches/processed` },
-  { edit: 'Replaced measurement', intended: 'observation', package: `${REVISIONS}/base`, profile: REVISIONS_PROFILE, patch: `${REVISIONS}/patches/observation` },
+  { edit: 'Corrected processing parameter', intended: 'processed', package: `${REVISIONS}/base`, profile: JOURNAL_PROFILE, patch: `${REVISIONS}/patches/processed` },
+  { edit: 'Replaced measurement', intended: 'observation', package: `${REVISIONS}/base`, profile: JOURNAL_PROFILE, patch: `${REVISIONS}/patches/observation` },
+  {
+    // the paper has no TeX formula: this edit shows the formula cache (owner decision 2026-12-10)
+    edit: 'Edited formula', intended: 'surface', package: 'examples/packages/cache-note', profile: JOURNAL_PROFILE,
+    replace: [['sections/cause.md', 'T \\sim B \\cdot N', 'T \\propto B \\cdot N']],
+  },
 ];
 const PAPER_CLASS = { surface: 'Surface', claim: 'Interpretive', processed: 'Computational', observation: 'Empirical' };
 

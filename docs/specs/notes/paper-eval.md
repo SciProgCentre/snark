@@ -58,42 +58,49 @@ version, two warm-up builds and five measured ones each, taking turns, and compa
 `numberShifts`, `staleFormulas`) and `table6.json` (the nodes and files behind the numbers) and exits with 1 if an
 edit does not get its class or a check is not 0.
 
-Owner decision 2026-12-09: the surface and claim edits are made in the paper; the paper has no data or code
-artifacts, so the processed and observation edits are made in the reference package of R1-13
-(`snark-agents/src/jvmTest/resources/revisions`, built with the profile `snark-journal-se`).
+Owner decisions: the surface and claim edits are made in the paper; the paper has no data or code artifacts, so the
+processed and observation edits are made in the reference package of R1-13
+(`snark-agents/src/jvmTest/resources/revisions`) (2026-12-09). The paper has no TeX formula, so a fifth edit changes
+the formula `eq-cost` of `cache-note`; the surface row of Table 6 is a reworded paragraph, not "styling of the site
+layer" (2026-12-10). Both other packages are built with the profile `snark-journal-se`.
 
-Second run of 2026-12-10 (Windows 11, Java 23, Chromium 158); the first run gave the same numbers except the times:
+Run of 2026-12-10 (Windows 11, Java 23, Chromium 158, Pandoc 3.14); earlier runs with four edits gave the same
+numbers except the times:
 
-| Edit | Package | Class | \|Δ\| | \|↑Δ\| | Changed nodes | Formulas rendered again | Changed outputs | Cold build, s | Warm build, s |
+| Edit | Package | Class | |Δ| | |↑Δ| | Changed nodes | Formulas rendered again | Changed outputs | Cold build, s | Warm build, s |
 |------|---------|-------|-----|------|---------------|-------------------------|-----------------|---------------|---------------|
-| Reworded paragraph (introduction) | paper | surface | 1 | 4 | 2 | 0 | 3 | 6.6 (6.3–7.2) | 6.8 (6.5–7.5) |
-| Reworded claim (Definition of the revision class) | paper | claim (interpretive) | 2 | 84 | 3 | 0 | 3 | 7.3 (6.7–8.2) | 7.5 (6.7–8.2) |
-| Corrected processing parameter (`code/fit.py`) | reference | processed (computational) | 1 | 2 | 1 | 0 | 2 | 3.9 (3.7–4.8) | 3.8 (3.7–4.5) |
-| Replaced measurement (`data/values.csv`) | reference | observation (empirical) | 1 | 2 | 1 | 0 | 2 | 3.8 (3.8–3.9) | 3.8 (3.7–4.0) |
+| Reworded paragraph (introduction) | paper | surface | 1 | 4 | 2 | 0 | 3 | 11.1 (10.5–11.2) | 10.9 (10.8–11.2) |
+| Reworded claim (Definition of the revision class) | paper | claim (interpretive) | 2 | 84 | 3 | 0 | 3 | 11.1 (10.9–11.4) | 11.0 (10.6–11.1) |
+| Corrected processing parameter (`code/fit.py`) | reference | processed (computational) | 1 | 2 | 1 | 0 | 2 | 6.3 (6.2–7.0) | 6.3 (6.2–7.2) |
+| Replaced measurement (`data/values.csv`) | reference | observation (empirical) | 1 | 2 | 1 | 0 | 2 | 6.1 (5.2–6.3) | 6.0 (3.4–6.4) |
+| Edited formula (`eq-cost`) | cache-note | surface | 2 | 5 | 3 | 1 | 3 | 8.0 (7.7–8.3) | 7.8 (7.8–8.0) |
 
 Times: median of five builds with the minimum and the maximum.
 
-Checks: `outsideImpact` = 0, `numberShifts` = 0, `staleFormulas` = 0 for all four edits; every edit got the intended
-class. By the table "Что писать в статье" of R1-14 the first row applies: "In every edit the nodes that changed lay
-within ↑Δ, and only formulas whose source changed were rendered again".
+Checks: `outsideImpact` = 0, `numberShifts` = 0, `staleFormulas` = 0 for all five edits; every edit got the intended
+class; for the formula edit `formulasRendered` = `formulasChanged` = 1. By the table "Что писать в статье" of R1-14
+the first row applies: "In every edit the nodes that changed lay within ↑Δ, and only formulas whose source changed were
+rendered again".
 
 How to read the numbers:
 
-- No formula is rendered again because neither package has a TeX formula (the paper writes its formulas in Unicode);
-  cold and warm builds therefore take the same time. The formula cache is shown by `cache-note`: a cold build has
-  5 misses, a warm one 5 hits (R1-14 T4 step 1).
-- The spread of the times is above 20 % of the median for the claim edit (cold 20.5 %) and the processing edit
-  (cold 28 %, warm 21 %): the times are given with their spread and not compared. In the first run one warm build
-  of the processing edit took 583 s, most likely a sleep of the machine; the second run repeats the measurement.
-- Changed outputs: for the two edits of the paper the page, the PDF and the JATS; for the code and data edits the
-  copied file itself and the PDF, which differs only by its identifier `/ID`, derived from the version hash of the
-  package. The HTML page and the JATS of these two edits are unchanged: the article does not show the code or the
-  data.
+- The formula cache: a cold build of the formula edit renders all 5 formulas of `cache-note`, a warm one only the
+  edited formula. The paper and the reference package have no TeX formula, so their builds render none.
+- Cold and warm builds take nearly the same time even for the formula edit: four formulas from the cache save about
+  0.2 s against a build of 8 s, most of which is the PDF.
+- The times of this run are higher than those of the earlier runs (11 s against 7 s for the paper) on the same
+  machine; only the spread within one run is meaningful. The spread is above 20 % of the median only for the warm
+  builds of the measurement edit (one build of 3.4 s). In the T4 and T5 runs one build of the processing edit stalled
+  for 583 s and 829 s; the cause is not known.
+- Changed outputs: for the edits of the paper and of `cache-note` the page, the PDF and the JATS; for the code and
+  data edits the copied file itself and the PDF, which differs only by its identifier `/ID`, derived from the version
+  hash of the package. The HTML page and the JATS of these two edits are unchanged: the article does not show the code
+  or the data.
 - |↑Δ| of the claim edit is 84: the definition is in the fragment `sections.model`, and every item of that fragment
   and every fragment that refers to them is in ↑Δ, while only 3 nodes change. The estimate is correct but coarse at
   the granularity of a fragment (Proposition 3(c)).
-- The surface edit is a reworded paragraph, not "styling of the site layer" as the row of Table 6 says: a stylesheet
-  of a profile is not covered by the hash of the profile layer (only its metadata is), so a styling edit gives Δ = 0.
+- A styling edit cannot be measured: a stylesheet of a profile is not covered by the hash of the profile layer (only
+  its metadata is), so it gives Δ = 0.
 
 ## Run of `scripts/paper-eval.sh` of 2026-12-10
 

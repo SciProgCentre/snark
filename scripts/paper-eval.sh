@@ -82,7 +82,7 @@ if [[ "$r" == ok* ]]; then pass 4 "${r#ok }"; else fail 4 "${r#bad }"; fi
 # 5. recomputation (T4, section 7.4): every edit gets its class, outsideImpact and staleFormulas are 0
 echo "== recomputation"
 if node scripts/paper-recompute.mjs "$RUNS" > "$WORK/recompute.log" 2>&1; then
-  pass 5 "4 edits: classes as intended, outsideImpact 0, staleFormulas 0"
+  pass 5 "5 edits: classes as intended, outsideImpact 0, staleFormulas 0"
 else fail 5 "see build/paper-eval/recompute.log"; fi
 
 {
