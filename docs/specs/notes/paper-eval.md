@@ -1,113 +1,143 @@
-# Measurements for section 7 of the paper (R1-14)
+# Evaluation of section 7 of the paper (R1-14) — result
 
 The numbers of section 7 of the paper "Typed Content Trees, Derivation Graphs and Late Link Binding" (MDPI
-Technologies), measured on the package `examples/packages/snark-model`.
+Technologies) and the source for answers to reviewers.
 
-## The whole evaluation (T5)
+Run: 2026-12-10, `scripts/paper-eval.sh` on branch `journal` at `f67d209`. Machine: Windows 11 (10.0.26300),
+OpenJDK 23.0.2, Pandoc 3.14, Chromium 158 for the PDF, mermaid-cli 12.2.0. `snark` 0.3.0-dev-4. The run took
+15 minutes.
 
-`scripts/paper-eval.sh [runs]` runs everything below in one go and writes `build/paper-eval/result.md` (a header with
-the commit and the versions of the JDK, Pandoc, the PDF browser and mermaid-cli, the conditions, and the tables for
-sections 7.2–7.5) and `result.json`. Its exit code is the number of failed conditions:
+**Result: all five conditions pass.** The script exits with the number of failed conditions: 0.
 
-1. the topology tests of R1-11 (run again): no mismatches, leaks or violations;
-2. graph statistics of the paper and the three G0 articles: no cycles;
-3. two builds of the paper: HTML and JATS byte-equal, PDF equal after normalizing its structure-tree ids;
-4. retargeting: no source line changed, every build succeeds;
-5. recomputation: every edit gets its class, `outsideImpact` and `staleFormulas` are 0.
+## Packages
 
-## Retargeting (section 7.5, T3)
+| Package | Path | Used for |
+|---------|------|----------|
+| the paper | `examples/packages/snark-model` (profile `mdpi-technologies`) | graphs, byte comparison, retargeting, two edits of Table 6 |
+| reference package of R1-13 | `snark-agents/src/jvmTest/resources/revisions/base` (profile `snark-journal-se`) | the processing and measurement edits of Table 6: it has a data file and a code file, the paper has neither |
+| `cache-note` | `examples/packages/cache-note` (profile `snark-journal-se`) | the formula edit of Table 6 (the paper writes its formulas in Unicode and has no TeX formula); graphs |
+| example article, `trace-review` | the other two G0 articles | graphs |
 
-`node scripts/paper-retarget.mjs` builds the package as HTML, PDF and JATS five times under `mdpi-technologies` and
-five times under `snark-journal-se`, the profiles taking turns, checks it offline under each and writes
-`build/paper-eval/retarget.json`. The profile is chosen with `--profile`; the package names `mdpi-technologies`.
+The choice of packages for Table 6 is the owner's (2026-12-09, 2026-12-10).
 
-Run of 2026-12-09 (commit after `39358a5`, Windows 11, Java 23, Chromium 158):
+## Conditions
+
+| # | Condition | Result | Evidence |
+|---|-----------|--------|----------|
+| 1 | Topologies (R1-11): the static site and the Ktor server agree | PASS | `TopologyConformanceTest` run again: 10 pages, 30 locator positions; 0 mismatches, 0 leaks, 0 violations in either topology |
+| 2 | Every graph is acyclic | PASS | the paper and the three G0 articles: 0 cycles |
+| 3 | Two builds of the paper are byte-equal | PASS | HTML, JATS and PDF equal (the PDF without normalizing its structure-tree ids) |
+| 4 | Retargeting changes no source line | PASS | 0 lines changed; every build under both profiles exits with 0 |
+| 5 | Recomputation: the changed nodes lie within ↑Δ; formulas are rendered again only when their source changed | PASS | five edits, each of the intended class; `outsideImpact` 0, `numberShifts` 0, `staleFormulas` 0 |
+
+## Result by section of the paper
+
+### 7.2 Graphs
+
+| Package | Nodes | Links | N | d | L | Cycles |
+|---------|-------|-------|---|---|---|--------|
+| the paper | 185 | 401 | 12 | 2 | 1 | 0 |
+| example article | 62 | 99 | 10 | 2 | 1 | 0 |
+| `cache-note` | 21 | 25 | 6 | 2 | 1 | 0 |
+| `trace-review` | 19 | 22 | 6 | 2 | 1 | 0 |
+
+N counts the files of the version that are data items, d the most tokens in a name, L the longest path over
+`derived-from` and `transcludes`.
+
+### 7.3 Topologies
+
+| Metric | Before R1-11 (`8edd512`) | Now |
+|--------|--------------------------|-----|
+| mismatches (pages / nodes) | 5 / 9 | 0 / 0 |
+| leaks | 10 | 0 |
+| violations, static (missing / wrong page / missing anchor) | 13 / 2 / 0 | 0 / 0 / 0 |
+| violations, Ktor | 5 / 0 / 0 | 0 / 0 / 0 |
+
+### 7.4 Recomputation (Table 6)
+
+| Edit | Package | Class | \|Δ\| | \|↑Δ\| | Changed nodes | Formulas rendered again | Changed outputs | Cold build, s | Warm build, s |
+|------|---------|-------|-----|------|---------------|-------------------------|-----------------|---------------|---------------|
+| Reworded paragraph (introduction) | paper | surface | 1 | 4 | 2 | 0 | 3 | 10.8 (10.4–11.2) | 10.6 (8.3–11.1) |
+| Reworded claim (Definition of the revision class) | paper | interpretive | 2 | 84 | 3 | 0 | 3 | 10.8 (10.2–10.9) | 10.7 (10.2–11.4) |
+| Corrected processing parameter (`code/fit.py`) | reference | computational | 1 | 2 | 1 | 0 | 2 | 6.0 (6.0–6.3) | 6.2 (5.9–6.2) |
+| Replaced measurement (`data/values.csv`) | reference | empirical | 1 | 2 | 1 | 0 | 2 | 5.9 (5.8–6.1) | 5.8 (5.8–5.9) |
+| Edited formula (`eq-cost`) | `cache-note` | surface | 2 | 5 | 3 | 1 | 3 | 7.6 (7.5–9.1) | 7.6 (7.4–8.8) |
+
+Times: median of five builds after two warm-up builds, with the minimum and the maximum. Each edit was made in a copy
+of its package; the old version was built once, and the new one with an empty formula cache and with the cache of the
+old version, taking turns.
+
+- **↑Δ is an upper bound.** In every edit the nodes whose rendered HTML changed lie within ↑Δ; no node outside it
+  changed, not even by a number.
+- **↑Δ is coarse at the granularity of a fragment.** The claim edit has |↑Δ| = 84 against 3 changed nodes: the
+  definition lies in the fragment `sections.model`, and every item of that fragment and every fragment that refers
+  to them is in ↑Δ (Proposition 3(c)).
+- **The formula cache is exact.** A cold build of the formula edit renders all 5 formulas of `cache-note`, a warm
+  one only the edited formula (`formulasRendered` = `formulasChanged` = 1), and its MathML is the same as with an
+  empty cache (`staleFormulas` = 0).
+- **The cache does not make the build faster here.** Cold and warm builds take the same time: SNARK renders the whole
+  page again and caches only formulas, and most of a build is the PDF. The paper must say so.
+- **Changed outputs.** For edits of the text the page, the PDF and the JATS change. For the code and data edits the
+  copied file and the PDF change; the PDF differs only by its identifier `/ID`, which is derived from the version
+  hash of the package. The page and the JATS do not change: the article does not show the code or the data.
+
+### 7.5 Retargeting
+
+The paper was built five times under `mdpi-technologies` and five times under `snark-journal-se`, the profiles taking
+turns, and checked offline under each.
 
 | Metric | `mdpi-technologies` | `snark-journal-se` |
 |--------|---------------------|--------------------|
-| `sourceLinesChanged` | 0 | 0 |
-| `profileLines` (profile, citation style, theme) | 178 (`profile.yaml` 50, CSL style 68, locale 60; no theme) | 629 (`profile.yaml` 83, CSL style 68, locale 60, stylesheets 402, Mermaid 16) |
-| `profileHours` | [OWNER: hours spent on the MDPI profile] | — |
-| `diagnosticsDiff` | none | 3 errors `manifest.required`: no `title.ru`, `abstract.ru`, `keywords.ru` |
-| `buildTime`, median of 5 (min–max) | 7.2 s (4.3–8.1) | 7.4 s (7.2–9.1) |
-| Build exit codes | 0 in all runs | 0 in all runs |
-
-How to read them:
+| Source lines changed | 0 | 0 |
+| Profile lines (profile, citation style, theme) | 178 (`profile.yaml` 50, CSL style 68, locale 60; no theme) | 629 (`profile.yaml` 83, CSL style 68, locale 60, stylesheets 402, Mermaid 16) |
+| Hours to write the profile | [OWNER: hours spent on the MDPI profile] | — |
+| Diagnostics only under this profile | none | 3 errors `manifest.required`: no `title.ru`, `abstract.ru`, `keywords.ru` |
+| Build, s, median of 5 (min–max) | 11.2 (10.0–11.5) | 11.2 (10.0–11.3) |
 
 - **The source is not edited.** Moving the paper from one journal to the other changes no line of the package: the
   journal is a layer (problem P6).
-- **Formatting moves with the profile; content is checked.** The only diagnostics that differ are requirements of the
-  journal to the *content*: `snark-journal-se` wants a Russian title, abstract and keywords. A profile can't write
-  them; the author does, and `snark check` says which ones. The build itself has no diagnostics under either profile;
-  the errors come from the check.
-- **Gaps of a profile are visible in the output, not in a diagnostic.** `snark-journal-se` has no caption prefix for
-  `corollary` and `assumption`, so those three captions are the bare number (`captionsWithoutPrefix` in the JSON).
-  Nothing reports this; the script counts it. It is the profile that is incomplete, not the package.
-- **Build time does not depend on the profile.** The medians differ by 0.2 s, less than the spread of one profile.
-  An earlier run that built all five `mdpi-technologies` builds first gave 10.2 s against 7.5 s; taking turns
-  removed that difference, so it was the load of the machine.
-- **The cost of a journal is paid once.** Comparing with the 14 hours per manuscript of [11] makes sense only so:
-  a profile is written once per journal, and retargeting a manuscript does not edit its source.
+- **Formatting moves with the profile; content is checked.** The only diagnostics that differ are requirements of
+  the journal to the *content*: `snark-journal-se` wants a Russian title, abstract and keywords. A profile can't
+  write them; the author does, and `snark check` says which ones.
+- **Gaps of a profile show in the output, not in a diagnostic.** `snark-journal-se` has no caption prefix for
+  `corollary` and `assumption`, so three captions are the bare number (`captionsWithoutPrefix` in `retarget.json`).
+  It is the profile that is incomplete, not the package.
+- **Build time does not depend on the profile.** The medians are equal.
+- **The cost of a journal is paid once.** Comparing with the 14 hours per manuscript of [11] makes sense only so: a
+  profile is written once per journal, and retargeting a manuscript does not edit its source.
 
-## Recomputation (section 7.4, Table 6, T4)
+## What the paper may say
 
-`node scripts/paper-recompute.mjs` makes one edit of each revision class, builds the old version once (its formula
-cache is then warm) and the new version as HTML, PDF and JATS with an empty cache and with the warm cache of the old
-version, two warm-up builds and five measured ones each, taking turns, and compares the two versions with
-`snark compare`. It writes `build/paper-eval/table6.csv` (the columns of Table 6 and the checks `outsideImpact`,
-`numberShifts`, `staleFormulas`) and `table6.json` (the nodes and files behind the numbers) and exits with 1 if an
-edit does not get its class or a check is not 0.
+By the table "Что писать в статье" of R1-14 the first row applies: `outsideImpact` = 0 and `staleFormulas` = 0 for
+every edit. Section 7.4 may say: "In every edit the nodes that changed lay within ↑Δ, and only formulas whose source
+changed were rendered again". Section 7.5 may say: "Retargeting the paper from one profile to the other changed no
+line of its sources; the MDPI profile has 178 lines and took H hours to write, once per venue", once the owner gives H.
 
-Owner decisions: the surface and claim edits are made in the paper; the paper has no data or code artifacts, so the
-processed and observation edits are made in the reference package of R1-13
-(`snark-agents/src/jvmTest/resources/revisions`) (2026-12-09). The paper has no TeX formula, so a fifth edit changes
-the formula `eq-cost` of `cache-note`; the surface row of Table 6 is a reworded paragraph, not "styling of the site
-layer" (2026-12-10). Both other packages are built with the profile `snark-journal-se`.
+The spread of the build times is above 20 % of the median for the warm builds of the reworded paragraph (26 %) and
+the cold builds of the formula edit (21 %): the times are given with their spread and not compared.
 
-Run of 2026-12-10 (Windows 11, Java 23, Chromium 158, Pandoc 3.14); earlier runs with four edits gave the same
-numbers except the times:
+## Notes and limits
 
-| Edit | Package | Class | |Δ| | |↑Δ| | Changed nodes | Formulas rendered again | Changed outputs | Cold build, s | Warm build, s |
-|------|---------|-------|-----|------|---------------|-------------------------|-----------------|---------------|---------------|
-| Reworded paragraph (introduction) | paper | surface | 1 | 4 | 2 | 0 | 3 | 11.1 (10.5–11.2) | 10.9 (10.8–11.2) |
-| Reworded claim (Definition of the revision class) | paper | claim (interpretive) | 2 | 84 | 3 | 0 | 3 | 11.1 (10.9–11.4) | 11.0 (10.6–11.1) |
-| Corrected processing parameter (`code/fit.py`) | reference | processed (computational) | 1 | 2 | 1 | 0 | 2 | 6.3 (6.2–7.0) | 6.3 (6.2–7.2) |
-| Replaced measurement (`data/values.csv`) | reference | observation (empirical) | 1 | 2 | 1 | 0 | 2 | 6.1 (5.2–6.3) | 6.0 (3.4–6.4) |
-| Edited formula (`eq-cost`) | cache-note | surface | 2 | 5 | 3 | 1 | 3 | 8.0 (7.7–8.3) | 7.8 (7.8–8.0) |
+- **Three packages for one table.** Table 6 is measured on the paper and two smaller packages; the paper alone has
+  no data, no code and no TeX formula. The `Package` column must stay in the published table.
+- **No styling row.** A stylesheet of a profile is not covered by the hash of `layer/profile` (only the profile
+  metadata is), so a styling edit gives Δ = 0 and no class. The surface row is a reworded paragraph instead.
+- **Times depend on the machine and its state.** The builds of the paper took about 7 s in the earlier runs and 11 s
+  in this one on the same machine, so only the times of one run are compared. In two earlier runs one build of the
+  processing edit stalled for 583 s and 829 s inside `package.build`; the cause is not known (the machine sleeping or
+  a stalled browser). The times of such a run are not published.
+- **L = 1 everywhere.** No package has a derivation chain longer than one link, so deep closures are not exercised.
+- **Repeated runs.** Three runs of the whole script and three of the recomputation alone (2026-12-09, 2026-12-10)
+  gave the same numbers except the times.
 
-Times: median of five builds with the minimum and the maximum.
+## Running the evaluation
 
-Checks: `outsideImpact` = 0, `numberShifts` = 0, `staleFormulas` = 0 for all five edits; every edit got the intended
-class; for the formula edit `formulasRendered` = `formulasChanged` = 1. By the table "Что писать в статье" of R1-14
-the first row applies: "In every edit the nodes that changed lay within ↑Δ, and only formulas whose source changed were
-rendered again".
+```shell
+export SNARK_CHROMIUM=…        # if no Chrome, Chromium or Edge is found
+scripts/paper-eval.sh [runs]   # tables in build/paper-eval/result.md, data in result.json
+```
 
-How to read the numbers:
-
-- The formula cache: a cold build of the formula edit renders all 5 formulas of `cache-note`, a warm one only the
-  edited formula. The paper and the reference package have no TeX formula, so their builds render none.
-- Cold and warm builds take nearly the same time even for the formula edit: four formulas from the cache save about
-  0.2 s against a build of 8 s, most of which is the PDF.
-- The times of this run are higher than those of the earlier runs (11 s against 7 s for the paper) on the same
-  machine; only the spread within one run is meaningful. The spread is above 20 % of the median only for the warm
-  builds of the measurement edit (one build of 3.4 s). In the T4 and T5 runs one build of the processing edit stalled
-  for 583 s and 829 s; the cause is not known.
-- Changed outputs: for the edits of the paper and of `cache-note` the page, the PDF and the JATS; for the code and
-  data edits the copied file itself and the PDF, which differs only by its identifier `/ID`, derived from the version
-  hash of the package. The HTML page and the JATS of these two edits are unchanged: the article does not show the code
-  or the data.
-- |↑Δ| of the claim edit is 84: the definition is in the fragment `sections.model`, and every item of that fragment
-  and every fragment that refers to them is in ↑Δ, while only 3 nodes change. The estimate is correct but coarse at
-  the granularity of a fragment (Proposition 3(c)).
-- A styling edit cannot be measured: a stylesheet of a profile is not covered by the hash of the profile layer (only
-  its metadata is), so it gives Δ = 0.
-
-## Run of `scripts/paper-eval.sh` of 2026-12-10
-
-Commit `6eb45a2` with the T5 changes, snark 0.3.0-dev-4, OpenJDK 23.0.2, Pandoc 3.14, Chromium 158, mermaid-cli
-12.2.0, Windows 11 (10.0.26300). Exit code 0: all five conditions passed. The numbers other than the times are the same
-as those of the T3 and T4 runs above (topologies 0/0/0, graphs as in R1-12 T7, 0 source lines changed, Table 6).
-
-One cold build of the processing edit took 829 s inside `package.build` (the other builds of the row took 2.9–5.0 s);
-the T4 run had a stall of 583 s in the same row. The cause is not known (the machine sleeping at night or a stalled
-browser); the times of a run with such a build are not published.
+The script builds `snark`, runs the topology tests, computes the graphs, builds the paper twice and runs
+`scripts/paper-retarget.mjs` and `scripts/paper-recompute.mjs` with `runs` measured builds each (default 5). These two
+can also be run alone with `node`; they write `build/paper-eval/retarget.json`, `table6.csv` and `table6.json`. With
+the default it takes about 15 minutes.

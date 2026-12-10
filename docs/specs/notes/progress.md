@@ -3424,3 +3424,16 @@ three-topology comparison of reference targets in `ArticleGoldenTest`.
 - Findings: the builds of this run took about 1.5 times as long as those of the earlier runs on the same machine;
   only the spread within one run is meaningful.
 - Questions: none.
+
+## R1-14 T6. Note `docs/specs/notes/paper-eval.md`
+
+- Status: done.
+- Changed: `docs/specs/notes/paper-eval.md`, rewritten after `g0.md`: run and machine, packages, conditions, the
+  result by section of the paper (7.2–7.5), what the paper may say, notes and limits, how to run it. The numbers are
+  those of one run of `scripts/paper-eval.sh` at `f67d209` (exit code 0, 15 minutes).
+- Tests: `./gradlew check` passes; `scripts/paper-eval.sh` exits with 0.
+- Deviations: no CHANGELOG entry (a note of the specification, not a change of SNARK).
+- Findings: the spread of the build times is above 20 % of the median in two cells of Table 6 (26 % and 21 %), so the
+  times are given with their spread.
+- Questions: `profileHours` stays a placeholder until the owner gives it. The release tag (P2) and the code archive
+  with a DOI (P3) of R1-14 are open.
