@@ -92,7 +92,7 @@ CSL file of the CSL style repository with the three changes marked in it.
 |--------|---------------------|--------------------|
 | Source lines changed | 0 | 0 |
 | Profile lines (profile, citation style, theme) | 382 (`profile.yaml` 50, MDPI CSL style 270, locale 62; no theme) | 629 (`profile.yaml` 83, CSL style 68, locale 60, stylesheets 402, Mermaid 16) |
-| Hours to write the profile | [OWNER: hours spent on the MDPI profile] | — |
+| Hours to write the profile | 14 (owner, 2026-12-10) | — |
 | Diagnostics only under this profile | none | 3 errors `manifest.required`: no `title.ru`, `abstract.ru`, `keywords.ru` |
 | Build, s, median of 5 (min–max) | 11.0 (10.1–13.0) | 12.4 (10.4–13.3) |
 
@@ -114,7 +114,7 @@ CSL file of the CSL style repository with the three changes marked in it.
 By the table "Что писать в статье" of R1-14 the first row applies: `outsideImpact` = 0 and `staleFormulas` = 0 for
 every edit. Section 7.4 may say: "In every edit the nodes that changed lay within ↑Δ, and only formulas whose source
 changed were rendered again". Section 7.5 may say: "Retargeting the paper from one profile to the other changed no
-line of its sources; the MDPI profile has 382 lines and took H hours to write, once per venue", once the owner gives H.
+line of its sources; the MDPI profile has 382 lines and took 14 hours to write, once per venue".
 
 The spread of the build times is above 20 % of the median for the warm builds of the reworded paragraph (26 %) and
 the cold builds of the formula edit (21 %): the times are given with their spread and not compared.

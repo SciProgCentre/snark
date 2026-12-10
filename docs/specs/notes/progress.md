@@ -3520,3 +3520,16 @@ three-topology comparison of reference targets in `ArticleGoldenTest`.
   part. `check.lua` gives 0 errors and 8 placeholders on the paper's DOCX, and 22 errors (section numbers, counts) when
   given the template manuscript instead. `./gradlew check` passes.
 - Deviations: none. Findings: none. Questions: none.
+
+## R1-14 follow-up. Last author placeholders of the sections; brief for editing
+
+- Status: done (owner request 2026-12-10).
+- Changed: `sections/evaluation.md` (the MDPI profile took 14 hours, owner), `sections/requirements.md` (the
+  archaeology example is illustrative: no version of the manuscript, the Russian article or the repository names a
+  site, dates, values or people; the record is schematic, "finds/A17"), `docs/specs/notes/paper-eval.md` (14 hours),
+  `docs/specs/notes/paper-brief.md` (new: a self-contained brief for editing sessions).
+- Tests: the DOCX builds and its checks pass; 6 placeholders remain, all in the back matter of `document.yaml`.
+- Findings: the paper understates the implementation: the abstract ("derivation-graph queries remain model-level")
+  and Table 3 ("no derived-from edges yet"; impact and explanation "Model only") predate R1-12 and R1-13, which added
+  derived-from links, impact and basis queries and version comparison, used for Table 6.
+- Questions: should the abstract, Table 3 and Sections 6–7 be updated to the implemented graph queries?
